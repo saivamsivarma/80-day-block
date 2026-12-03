@@ -678,7 +678,7 @@ const D_PUSH = {title:'Push', focus:'Chest, shoulders, biceps · about 55 min',
 const D_LONG = {title:'Long run', focus:'Zone 2, easy the whole way',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
 const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs · about 60 min',
-  ex:[ex('Hack squat', 3, '8–10'), ex('Romanian deadlift', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Cable crunch', 3, '12–15')],
+  ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Cable crunch', 3, '12–15')],
   run:null, rec:[], note:'Heaviest day of the week. Tomorrow is rest, so go hard.'};
 const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '7–9 hours of sleep tonight'], note:'No lift, no run.'};
 const D_PULL = {title:'Pull', focus:'Back, rear delts, triceps · about 55 min',
@@ -752,12 +752,12 @@ function parseReps(str){
   const lo = Number(m[1]), hi = m[2] ? Number(m[2]) : lo;
   return {lo:Math.min(lo, hi), hi:Math.max(lo, hi), txt:(m[4] || '').trim(), sec:!!m[3]};
 }
-const ALIAS = {'wide grip lat pulldown':'lat pulldown', 'face pulls':'face pull', 'hanging knee raises':'hanging knee raise', 'seated hamstring curl':'seated leg curl', 'barbell back squat':'squat', 'ez bar curl':'ez-bar curl', 'pull-ups':'pull-up', 'lateral raises':'lateral raise', 'biceps curls':'biceps curl', 'walking lunge':'walking lunges', 'weighted pull-ups':'pull-up', 'weighted pull-up':'pull-up', 'rdl':'romanian deadlift', 'hack squads':'hack squat', 'single arm cable push down':'single arm cable pushdown'};
+const ALIAS = {'wide grip lat pulldown':'lat pulldown', 'face pulls':'face pull', 'hanging knee raises':'hanging knee raise', 'seated hamstring curl':'seated leg curl', 'barbell back squat':'squat', 'ez bar curl':'ez-bar curl', 'pull-ups':'pull-up', 'lateral raises':'lateral raise', 'biceps curls':'biceps curl', 'walking lunge':'walking lunges', 'weighted pull-ups':'pull-up', 'weighted pull-up':'pull-up', 'rdl':'romanian deadlift', 'db rdl':'db romanian deadlift', 'hack squads':'hack squat', 'single arm cable push down':'single arm cable pushdown'};
 const exKey = n => { const k = norm(n); return ALIAS[k] || k; };
 const MUSCLE_RULES = [[/rear delt|face pull|lateral raise|shoulder press|overhead press|military/, 'Shoulders'], [/triceps|pushdown|skull|\bdips?\b/, 'Triceps'], [/leg curl|hamstring|romanian|rdl|good morning/, 'Hamstrings'], [/calf/, 'Calves'], [/crunch|plank|knee raise|ab wheel|leg raise|core|sit-?up/, 'Core'], [/squat|leg press|lunge|leg extension|step-?up|split/, 'Quads'], [/hip thrust|glute|bridge/, 'Glutes'], [/curl/, 'Biceps'], [/\brow\b|pulldown|pull-?up|chin-?up|deadlift|lat\b/, 'Back'], [/press|bench|fly|flye|push-?up|chest/, 'Chest']];
 const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'];
 const muscleOf = n => { const k = norm(n); for (const [re, m] of MUSCLE_RULES) if (re.test(k)) return m; return 'Other'; };
-const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest press|incline db press|\brow\b|pull-?up|chin-?up|leg press|hip thrust|lunge|romanian|pulldown)/i;
+const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest press|incline db press|\brow\b|pull-?up|chin-?up|leg press|hip thrust|lunge|romanian|\brdl\b|pulldown)/i;
 
 /* ================= storage ================= */
 const KEY = 'blocks.v2', TKEY = 'blocks.timers', THEME_KEY = 'blocks.theme', SYNC_KEY = 'blocks.sync';
@@ -985,7 +985,7 @@ function lastSameDay(d){
   for (let i = 1; i <= 70; i++) { const x = addDays(d, -i), r = data.days[key(x)]; if (r && r.lifts.some(wkSets) && planIdx(x) === i0) return {k:key(x), lifts:r.lifts.filter(wkSets)}; }
   return null;
 }
-/* An exercise that sits in more than one program day (say Romanian deadlift on Legs A and Legs B) progresses per session, not off whichever day came last */
+/* An exercise that sits in more than one program day (say RDL on Legs A and Legs B) progresses per session, not off whichever day came last */
 function lastFor(name, d){
   const ses = exSessions(name, key(d), 6); if (ses.length < 2) return ses[0];
   const n = exKey(name); if (program().filter(p => p.ex.some(e => exKey(e.n) === n)).length < 2) return ses[0];
@@ -1107,7 +1107,7 @@ function renderGym(idx){
     : '<button class="btn gaddbtn" type="button" data-gact="addopen">' + PLUS_SVG + 'Add exercise</button>';
   box.innerHTML = head + cards + addRow + (plan.length ? '<div class="gtools"><button class="btn small" type="button" data-gact="plates">Plates for ' + (gW ? fmtN(parseFloat(gW), 2) + ' ' + U.lift : 'this weight') + '</button><button class="btn small" type="button" data-gact="warm">Warm-up plan</button></div><p class="calc" id="plateOut"></p>' : '');
 }
-const BARBELL = /barbell|back squat|front squat|deadlift|bench press|overhead press|military|hip thrust|bent.?over row/i, NOT_BAR = /\bdb\b|dumbbell|machine|cable|smith|kettlebell/i;
+const BARBELL = /barbell|back squat|front squat|deadlift|\brdl\b|bench press|overhead press|military|hip thrust|bent.?over row/i, NOT_BAR = /\bdb\b|dumbbell|machine|cable|smith|kettlebell/i;
 const isBarbell = n => BARBELL.test(n) && !NOT_BAR.test(n);
 function plateSide(w){
   const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, plates = kg ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5], u = kg ? 'kg' : 'lb';
@@ -1844,7 +1844,7 @@ const ALTS = {
   Biceps:['EZ bar curl', 'Hammer curl', 'Incline DB curl', 'Cable curl', 'Preacher curl'],
   Triceps:['Rope triceps pushdown', 'Overhead cable triceps extension', 'Skull crusher', 'Dips', 'Straight bar pushdown'],
   Quads:['Barbell back squat', 'Hack squat', 'Leg press', 'Bulgarian split squat', 'Walking lunges', 'Leg extension', 'Goblet squat'],
-  Hamstrings:['Romanian deadlift', 'Seated leg curl', 'Lying leg curl', 'DB Romanian deadlift', 'Good morning'],
+  Hamstrings:['RDL', 'Seated leg curl', 'Lying leg curl', 'DB RDL', 'Good morning'],
   Glutes:['Hip thrust', 'Glute bridge', 'Cable glute kickback'],
   Calves:['Standing calf raise', 'Seated calf raise', 'Leg press calf raise'],
   Core:['Hanging knee raise', 'Cable crunch', 'Plank', 'Ab wheel', 'Hanging leg raise']
