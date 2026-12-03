@@ -669,7 +669,7 @@ let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 /* ================= program ================= */
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
-/* Hybrid block, from Fri Dec 4: 3 strength + 3 cardio, one rest day, sessions about 45–60 min.
+/* Hybrid block, from Thu Dec 3 (week runs Thu–Wed, first session an easy run): 3 strength + 3 cardio, one rest day, sessions about 45–60 min.
    Heavy legs (Sun) and the hard run (Thu) sit four days apart; easy Zone 2 runs fill the gaps. Exercises are the ones Sai logs. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
 const D_PUSH = {title:'Push', focus:'Chest, shoulders, biceps · about 55 min',
@@ -689,14 +689,14 @@ const D_EASY = {title:'Easy run', focus:'Zone 2, about 20–25 min',
 const D_INT = {title:'Interval run', focus:'The one hard run of the week',
   ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:['10 min ab circuit: plank, dead bug, side plank', '10 min stretching'], note:'Four days after Legs, so your legs are fresh for it.'};
 const PROGRAMS = {
-  4:[D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL, D_EASY, D_INT],
-  5:[D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL,
+  4:[D_INT, D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL, D_EASY],
+  5:[D_INT, D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL,
     {title:'Shoulders + arms', focus:'Delts, biceps, triceps · about 45 min', ex:[ex('Seated DB shoulder press', 3, '8–10'), ex('DB lateral raise', 3, '12–15'), ex('Incline DB curl', 3, '10–12'), ex('Single arm cable pushdown', 3, '10–12'), ex('Cable crunch', 3, '12–15')], run:null, rec:[], note:'Replaces the easy run.'},
-    D_INT]
+    ]
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 11; /* 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 12; /* 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -873,6 +873,11 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     for (const [k, v] of Object.entries(S().ov)) if (k < key(TODAY) && Number.isInteger(map[v])) ov[k] = map[v];
     for (let d = new Date(TODAY); key(d) < st; d = addDays(d, 1)) ov[key(d)] = 3;
     S().program = null; S().preset = 4; S().ov = ov; S().start = st; if (!S().ramp) S().k5 = st; }
+  if (old < 12) { /* rotate v10/v11 order Push, Long, Legs, Rest, Pull, Easy, Int → Int, Push, Long, Legs, Rest, Pull, Easy */
+    const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v)) ov[k] = (v + 1) % 7;
+    const st0 = S().start; S().start = key(addDays(parseKey(st0), -1)); if (S().k5 === st0) S().k5 = S().start; /* same weekdays: the cycle now begins a day earlier */
+    if (S().start === '2026-12-03' && key(TODAY) <= '2026-12-03' && !(data.days['2026-12-03'] || {}).run) ov['2026-12-03'] = 6;
+    S().ov = ov; S().program = null; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
