@@ -678,16 +678,16 @@ const D_PUSH = {title:'Push', focus:'Chest, shoulders, biceps · about 55 min',
 const D_LONG = {title:'Long run', focus:'Zone 2, easy the whole way',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
 const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs · about 60 min',
-  ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Cable crunch', 3, '12–15')],
+  ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Ab wheel rollout', 3, '8–12')],
   run:null, rec:[], note:'Heaviest day of the week. Tomorrow is rest, so go hard.'};
 const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '7–9 hours of sleep tonight'], note:'No lift, no run.'};
 const D_PULL = {title:'Pull', focus:'Back, rear delts, triceps · about 55 min',
-  ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Rear delt fly', 3, '12–15'), ex('Skull crusher', 3, '8–10'), ex('Overhead cable triceps extension', 2, '10–12')],
-  run:null, rec:[], note:'Rear delt fly before triceps so it doesn\'t get skipped.'};
+  ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Rear delt fly', 3, '12–15'), ex('Skull crusher', 3, '8–10'), ex('Overhead cable triceps extension', 2, '10–12'), ex('Cable crunch', 3, '12–15')],
+  run:null, rec:[], note:'Rear delt fly before triceps so it doesn\'t get skipped. Finish with abs.'};
 const D_EASY = {title:'Easy run', focus:'Zone 2, about 20–25 min',
   ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'If your legs are a 4 or 5 on the soreness check, walk it instead.'};
 const D_INT = {title:'Interval run', focus:'The one hard run of the week',
-  ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:['10 min stretching'], note:'Four days after Legs, so your legs are fresh for it.'};
+  ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:['10 min ab circuit: plank, dead bug, side plank', '10 min stretching'], note:'Four days after Legs, so your legs are fresh for it.'};
 const PROGRAMS = {
   4:[D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL, D_EASY, D_INT],
   5:[D_PUSH, D_LONG, D_LEGS, D_REST, D_PULL,
@@ -696,7 +696,7 @@ const PROGRAMS = {
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 10; /* 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 11; /* 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -762,7 +762,7 @@ const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest pres
 /* ================= storage ================= */
 const KEY = 'blocks.v2', TKEY = 'blocks.timers', THEME_KEY = 'blocks.theme', SYNC_KEY = 'blocks.sync';
 const DEFAULT_START = '2026-11-09';
-const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:67, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:4});
+const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:4});
 const blankDoc = () => ({version:7, settings:blankSettings(), days:{}});
 function cleanLift(L){
   if (!L || typeof L.ex !== 'string' || !L.ex.trim() || typeof L.r !== 'number' || !(L.r > 0) || L.r > 600) return null;
@@ -867,6 +867,7 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     for (const [k, v] of Object.entries(S().ov)) if (k < cut && Number.isInteger(map[v])) ov[k] = map[v];
     for (let d = new Date(TODAY); key(d) < cut; d = addDays(d, 1)) if (!(key(d) in ov)) ov[key(d)] = key(addDays(d, 1)) === cut ? 5 : 4;
     S().program = null; S().ov = ov; S().start = cut; if (!S().ramp) S().k5 = cut; }
+  if (old < 11 && S().goal === 67 && S().units.body === 'kg') S().goal = 65;
   if (old < 10) { /* v9 Pull, Easy, Push, Legs, Recovery, Upper, Long → v10 Push, Long, Legs, Rest, Pull, Easy, Intervals */
     const map = [4, 5, 0, 2, 3, 0, 1], st = key(TODAY) <= '2026-12-04' ? '2026-12-04' : key(TODAY), ov = {};
     for (const [k, v] of Object.entries(S().ov)) if (k < key(TODAY) && Number.isInteger(map[v])) ov[k] = map[v];
@@ -1288,7 +1289,8 @@ function renderRun(){
   h += '<div class="runfoot">' + (run.dist ? '<span class="' + (done ? 'okline' : 'calc') + '">' + (done ? 'Done · ' : '') + fmtDist(run.dist) + (run.sec ? ' in ' + mmss(run.sec * 1000) + ' · ' + paceTxt(run.dist, run.sec) : '') + '</span>' : '<span class="calc">Log it when you finish.</span>') +
     '<span class="btnrow">' + (same(d, TODAY) && !run.sec && !timers.run ? '<button class="btn small" type="button" data-ract="timer">' + (p && p.kind === 'Intervals' ? 'Start interval timer' : rwOf(p) ? 'Start run/walk timer' : 'Start run timer') + '</button>' : '') + (p && p.dist && !run.dist ? '<button class="btn small primary" type="button" data-ract="asplan">Done as planned</button>' : '') + '</span></div>';
   if (run.dist) h += '<div class="copts" style="margin-top:10px"><span class="clbl">Effort</span><span class="seg sm">' + [1, 2, 3, 4, 5].map(v => '<button type="button" data-ract="eff" data-v="' + v + '" aria-pressed="' + (run.eff === v) + '" aria-label="' + EFF[v] + '">' + v + '</button>').join('') + '</span>' + (run.eff ? '<span class="calc">' + EFF[run.eff] + '</span>' : '') + '</div><input class="inp text" id="rNote" maxlength="140" placeholder="How did it feel? Shins, breathing, shoes…" value="' + esc(run.note || '') + '" aria-label="Run note" style="margin-top:8px">';
-  else if (p && p.dist && d >= TODAY) h += '<p class="calc" style="margin-top:8px">Fuel: eat about ' + Math.round(p.dist * bodyKg(d) * 1.67 / 10) * 10 + ' kcal extra today so the run does not leave you short.</p>';
+  else if (p && p.dist && d >= TODAY) { const gk = S().goal ? (S().units.body === 'lb' ? S().goal / 2.2046 : S().goal) : 0, cutting = gk && bodyKg(d) > gk + 1;
+    h += '<p class="calc" style="margin-top:8px">' + (cutting ? 'Fuel: have your carbs in the meal before the run. No extra food today; the run is part of your deficit.' : 'Fuel: eat about ' + Math.round(p.dist * bodyKg(d) * 1.67 / 10) * 10 + ' kcal extra today so the run does not leave you short.') + '</p>'; }
   if (timers.run && timers.run.day === key(d)) h = h.slice(0, h.indexOf('<div class="runlog">')) + runLiveHtml();
   else if (run.laps && run.laps.length) h += '<p class="calc" style="margin-top:8px">' + (p && p.kind === 'Intervals' ? 'Reps' : 'Laps') + ': <strong>' + run.laps.map(x => mmss(x * 1000)).join(' · ') + '</strong></p>';
   box.innerHTML = h;
@@ -1826,14 +1828,18 @@ function renderBwPanel(){
   else if (rate != null && goal && now < goal - 0.05) {
     const lo = U === 'lb' ? 0.2 : 0.1, hi = U === 'lb' ? 0.9 : 0.4;
     advice = rate < lo ? 'Gaining slower than planned. Eat a little more each day, about 200 kcal.' : rate > hi ? 'Gaining faster than a lean bulk needs. Trim about 200 kcal a day.' : 'On pace for a lean bulk. Keep eating the same.';
-  } else if (goal && now && now >= goal - 0.05) advice = 'Above your ' + fmtN(goal, 1) + ' ' + U + ' hold weight. Trim about 150 kcal a day until the average comes back.';
+  } else if (goal && (now || pts[pts.length - 1].v) > goal + 0.05 && !(now && now < goal)) {
+    const ref = now || pts[pts.length - 1].v, lo = U === 'lb' ? 0.3 : 0.15, hi = U === 'lb' ? 1.1 : 0.5, wk = Math.ceil((ref - goal) / (U === 'lb' ? 0.66 : 0.3));
+    advice = rate == null ? 'Slow cut to ' + fmtN(goal, 1) + ' ' + U + ': lose about ' + (U === 'lb' ? '0.5–0.8 lb' : '0.25–0.35 kg') + ' a week, roughly ' + wk + ' weeks. Eat about 300 kcal under maintenance and keep protein at 150 g.'
+      : rate > -lo ? 'Losing slower than planned. Trim about 200 kcal a day or add 3,000 steps.' : rate < -hi ? 'Losing too fast, which costs muscle. Add about 200 kcal a day.' : 'On pace for a slow cut, about ' + wk + ' weeks to go. Keep it steady.';
+  }
   $('#pBwSub').textContent = 'Last 8 weeks, zoomed to your range. Dots are weigh-ins, the line is the 7-day average.';
   box.innerHTML = '<svg class="bwchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bodyweight over the last 8 weeks">' +
     (gIn ? '<line class="goal" x1="' + P + '" x2="' + (W - P) + '" y1="' + Y(goal).toFixed(1) + '" y2="' + Y(goal).toFixed(1) + '"/>' : goal ? '<text class="glab" x="' + (W - P) + '" y="' + (goal > mx ? 14 : H - 6) + '" text-anchor="end">Goal ' + fmtN(goal, 1) + ' ' + U + (goal > mx ? ' ↑' : ' ↓') + '</text>' : '') +
     '<text class="alab" x="' + P + '" y="14">' + fmtN(mx, 1) + '</text><text class="alab" x="' + P + '" y="' + (H - 6) + '">' + fmtN(mn, 1) + '</text>' +
     pts.map(p => '<circle class="pt" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="2.5"/>').join('') +
     (avgs.length > 1 ? '<polyline points="' + avgs.map(a => X(a.i).toFixed(1) + ',' + Y(a.v).toFixed(1)).join(' ') + '"/>' : '') + '</svg>' +
-    '<div class="kv"><div><b>' + (now ? fmtN(now, 1) : fmtN(pts[pts.length - 1].v, 1)) + ' ' + U + '</b><small>' + (now ? '7-day average' : 'latest') + '</small></div><div><b>' + (rate != null ? (rate >= 0 ? '+' : '−') + fmtN(Math.abs(rate), 2) : '—') + '</b><small>' + U + ' vs last week</small></div><div><b>' + (hold ? 'Hold' : goal && now ? fmtN(Math.abs(goal - now), 1) + ' ' + U : '—') + '</b><small>' + (hold ? 'at ' + fmtN(goal, 1) + ' ' + U : 'to goal') + '</small></div></div><p class="calc" style="margin-top:10px">' + advice + '</p>';
+    '<div class="kv"><div><b>' + (now ? fmtN(now, 1) : fmtN(pts[pts.length - 1].v, 1)) + ' ' + U + '</b><small>' + (now ? '7-day average' : 'latest') + '</small></div><div><b>' + (rate != null ? (rate >= 0 ? '+' : '−') + fmtN(Math.abs(rate), 2) : '—') + '</b><small>' + U + ' vs last week</small></div><div><b>' + (hold ? 'Hold' : goal ? fmtN(Math.abs(goal - (now || pts[pts.length - 1].v)), 1) + ' ' + U : '—') + '</b><small>' + (hold ? 'at ' + fmtN(goal, 1) + ' ' + U : 'to goal') + '</small></div></div><p class="calc" style="margin-top:10px">' + advice + '</p>';
 }
 
 /* ================= exercise swap ================= */
