@@ -669,41 +669,35 @@ let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 /* ================= program ================= */
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
-const BOTH = 'Lift first, then run, or split them by 6 hours or more.';
+/* Built from Sai's logs, Nov 3 – Dec 1: lifts about 3×/week, runs almost never, back trained 3×/week while legs got 2 sessions in a month.
+   So: runs move to their own days, back drops to one main day, chest/shoulders and legs each get a real slot, and the exercises are the ones he actually picks. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Keep it slow enough to talk.';
-const D_PULL = {title:'Pull + Interval run', focus:'Back, rear delts, triceps',
-  ex:[ex('Weighted pull-up', 4, '6–8'), ex('Chest-supported row', 4, '8–10'), ex('Wide grip lat pulldown', 3, '10–12'), ex('Rear delt fly', 3, '12–15'), ex('Rope triceps pushdown', 3, '10–12'), ex('Overhead cable triceps extension', 3, '10–12')],
-  run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:[], note:BOTH};
-const D_PUSH = {title:'Push + Easy run', focus:'Chest, shoulders, biceps',
-  ex:[ex('Incline DB press', 4, '6–8'), ex('Flat machine chest press', 3, '8–10'), ex('Seated DB shoulder press', 3, '8–10'), ex('Cable lateral raise', 4, '12–15'), ex('EZ bar curl', 3, '8–10'), ex('Hammer curl', 3, '10–12')],
-  run:{kind:'Easy run', dist:1.5, note:RW}, rec:[], note:BOTH};
-const D_UPPER = {title:'Upper + Tempo run', focus:'Upper volume: chest, back, delts, arms',
-  ex:[ex('Flat machine chest press', 3, '8–10'), ex('Single arm cable row', 3, '10–12'), ex('Seated DB shoulder press', 3, '10–12'), ex('Wide grip lat pulldown', 3, '10–12'), ex('Cable lateral raise', 3, '12–15'), ex('Rope triceps pushdown', 3, '10–12'), ex('EZ bar curl', 3, '10–12')],
-  run:{kind:'Tempo run', dist:2, note:'Warm up: easy run/walk\nMain: 1 mi steady, comfortably hard\nCool down: easy to finish'}, rec:[], note:BOTH};
-const D_RESET = {title:'Recovery + Reset', focus:'Low-stress day before the long run',
-  ex:[], run:null, rec:['8–10k steps', '20–30 min mobility', 'Sauna or cold plunge', 'Light stretching', 'Hydration and sleep focus'], note:'No lift, no run. Walk, move, recover.'};
+const D_PULL = {title:'Pull', focus:'Back, rear delts, triceps',
+  ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Rear delt fly', 3, '12–15'), ex('Skull crusher', 3, '8–10'), ex('Overhead cable triceps extension', 3, '10–12')],
+  run:null, rec:[], note:'Rear delt fly before triceps so it doesn\'t get skipped.'};
+const D_EASY = {title:'Easy run', focus:'Run/walk, about 20–25 min',
+  ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Its own day so it doesn\'t stretch a gym session.'};
+const D_PUSH = {title:'Push', focus:'Chest, shoulders, biceps',
+  ex:[ex('Incline machine press', 4, '6–8'), ex('Flat machine chest press', 3, '8–10'), ex('Seated DB shoulder press', 3, '8–10'), ex('DB lateral raise', 4, '12–15'), ex('Machine preacher curl', 3, '8–10'), ex('Hammer curl', 3, '10–12')],
+  run:null, rec:[], note:''};
+const D_LEGS = {title:'Legs', focus:'Legs and abs',
+  ex:[ex('Hack squat', 3, '8–10'), ex('Romanian deadlift', 3, '8–10'), ex('Leg extension', 3, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Hip abductor', 2, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15')],
+  run:null, rec:[], note:'Do this one even on a busy week. It has been the day that gets skipped.'};
+const D_REST = {title:'Recovery', focus:'Rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility'], note:'No lift, no run.'};
+const D_UPPER = {title:'Upper', focus:'Shoulders, chest, arms, abs',
+  ex:[ex('Incline DB press', 3, '8–10'), ex('Wide grip lat pulldown', 3, '10–12'), ex('DB lateral raise', 4, '12–15'), ex('Rear delt fly', 3, '12–15'), ex('Incline DB curl', 3, '10–12'), ex('Single arm cable pushdown', 3, '10–12'), ex('Cable crunch', 3, '12–15')],
+  run:null, rec:[], note:'One back exercise only. Back already gets plenty on Pull.'};
 const D_LONG = {title:'Long run', focus:'Easy the whole way, walk breaks are fine',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
 const PROGRAMS = {
-  4:[D_PULL, D_PUSH,
-    {title:'Legs', focus:'Legs and abs: quads, hamstrings, glutes, calves',
-     ex:[ex('Barbell back squat', 4, '6–8'), ex('Romanian deadlift', 3, '8–10'), ex('Leg press', 3, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Walking lunges', 2, '10 each leg'), ex('Standing calf raise', 4, '12–15'), ex('Hanging knee raise', 3, '12–15'), ex('Cable crunch', 3, '12–15')],
-     run:null, rec:[], note:'No run today. Put everything into the lifts.'},
-    {title:'Recovery', focus:'Rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility'], note:'No lift, no run. Let the legs absorb yesterday.'},
-    D_UPPER, D_RESET, D_LONG],
-  5:[D_PULL, D_PUSH,
-    {title:'Legs A', focus:'Heavy legs and abs: quads, hamstrings, calves',
-     ex:[ex('Barbell back squat', 4, '6–8'), ex('Romanian deadlift', 3, '8–10'), ex('Leg press', 3, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 4, '12–15'), ex('Hanging knee raise', 4, '12–15')],
-     run:null, rec:[], note:'No run today. Put everything into the lifts.'},
-    D_UPPER,
-    {title:'Legs B', focus:'Leg volume and abs: quads, glutes, hamstrings',
-     ex:[ex('Hack squat', 4, '8–10'), ex('Romanian deadlift', 3, '8–10'), ex('Walking lunges', 3, '10 each leg'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 4, '12–15'), ex('Cable crunch', 4, '12–15')],
-     run:null, rec:[], note:'No run today.'},
-    D_RESET, D_LONG]
+  4:[D_PULL, D_EASY, D_PUSH, D_LEGS, D_REST, D_UPPER, D_LONG],
+  5:[D_PULL, Object.assign({}, D_PUSH, {title:'Push + Easy run', run:D_EASY.run, note:'Lift first, then run, or split them by 6 hours or more.'}), D_LEGS, D_REST, D_UPPER,
+    {title:'Arms + abs', focus:'Biceps, triceps, abs', ex:[ex('Machine preacher curl', 3, '8–10'), ex('Skull crusher', 3, '8–10'), ex('Hammer curl', 3, '10–12'), ex('Overhead cable triceps extension', 3, '10–12'), ex('Hanging leg raise', 3, '10–15'), ex('Cable crunch', 3, '12–15')], run:null, rec:[], note:'Short session, 40 minutes.'},
+    D_LONG]
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 8; /* 8 = recomp: goal weight 67 kg, hold; 6 = hybrid, four runs a week at beginner distances; 7 = 4-lift preset by default, intervals before the easy run, 5K plan on */
+const PROGRAM_VERSION = 9; /* 9 = rebuilt from logs: runs on their own days (2 a week), back once, legs protected, his preferred exercises; restarts Mon Dec 7 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -759,7 +753,7 @@ function parseReps(str){
   const lo = Number(m[1]), hi = m[2] ? Number(m[2]) : lo;
   return {lo:Math.min(lo, hi), hi:Math.max(lo, hi), txt:(m[4] || '').trim(), sec:!!m[3]};
 }
-const ALIAS = {'wide grip lat pulldown':'lat pulldown', 'face pulls':'face pull', 'hanging knee raises':'hanging knee raise', 'seated hamstring curl':'seated leg curl', 'barbell back squat':'squat', 'ez bar curl':'ez-bar curl', 'pull-ups':'pull-up', 'lateral raises':'lateral raise', 'biceps curls':'biceps curl', 'walking lunge':'walking lunges', 'weighted pull-ups':'weighted pull-up'};
+const ALIAS = {'wide grip lat pulldown':'lat pulldown', 'face pulls':'face pull', 'hanging knee raises':'hanging knee raise', 'seated hamstring curl':'seated leg curl', 'barbell back squat':'squat', 'ez bar curl':'ez-bar curl', 'pull-ups':'pull-up', 'lateral raises':'lateral raise', 'biceps curls':'biceps curl', 'walking lunge':'walking lunges', 'weighted pull-ups':'pull-up', 'weighted pull-up':'pull-up', 'rdl':'romanian deadlift', 'hack squads':'hack squat', 'single arm cable push down':'single arm cable pushdown'};
 const exKey = n => { const k = norm(n); return ALIAS[k] || k; };
 const MUSCLE_RULES = [[/rear delt|face pull|lateral raise|shoulder press|overhead press|military/, 'Shoulders'], [/triceps|pushdown|skull|\bdips?\b/, 'Triceps'], [/leg curl|hamstring|romanian|rdl|good morning/, 'Hamstrings'], [/calf/, 'Calves'], [/crunch|plank|knee raise|ab wheel|leg raise|core|sit-?up/, 'Core'], [/squat|leg press|lunge|leg extension|step-?up|split/, 'Quads'], [/hip thrust|glute|bridge/, 'Glutes'], [/curl/, 'Biceps'], [/\brow\b|pulldown|pull-?up|chin-?up|deadlift|lat\b/, 'Back'], [/press|bench|fly|flye|push-?up|chest/, 'Chest']];
 const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'];
@@ -868,7 +862,13 @@ let data, migrated = false;
 })();
 const S = () => data.settings;
 /* A new built-in split replaces a program saved under an older one */
-function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) return false; if (old < 7) { S().program = null; S().ov = {}; if (S().start === '2026-11-10') S().start = DEFAULT_START; S().preset = 4; if (!S().ramp && !S().k5) { const st = parseKey(S().start), ws = addDays(st, Math.floor(dayDiff(st, TODAY) / 7) * 7); S().k5 = key(dayDiff(ws, TODAY) <= 1 ? ws : addDays(ws, 7)); } } if (old < 8 && S().goal === 70 && S().units.body === 'kg') S().goal = 67; S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
+function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) return false; if (old < 7) { S().program = null; S().ov = {}; if (S().start === '2026-11-10') S().start = DEFAULT_START; S().preset = 4; if (!S().ramp && !S().k5) { const st = parseKey(S().start), ws = addDays(st, Math.floor(dayDiff(st, TODAY) / 7) * 7); S().k5 = key(dayDiff(ws, TODAY) <= 1 ? ws : addDays(ws, 7)); } } if (old < 8 && S().goal === 70 && S().units.body === 'kg') S().goal = 67;
+  if (old < 9) { /* old 4-lift order Pull, Push, Legs, Recovery, Upper, Reset, Long → new Pull, Easy, Push, Legs, Recovery, Upper, Long; keep his manual moves for days already planned */
+    const map = (S().preset === 5 ? [0, 1, 2, 5, 3, 3, 6] : [0, 2, 3, 4, 5, 4, 6]), ov = {}, cut = key(TODAY) < '2026-12-07' ? '2026-12-07' : key(addDays(weekStartOf(TODAY), 7));
+    for (const [k, v] of Object.entries(S().ov)) if (k < cut && Number.isInteger(map[v])) ov[k] = map[v];
+    for (let d = new Date(TODAY); key(d) < cut; d = addDays(d, 1)) if (!(key(d) in ov)) ov[key(d)] = key(addDays(d, 1)) === cut ? 5 : 4;
+    S().program = null; S().ov = ov; S().start = cut; if (!S().ramp) S().k5 = cut; }
+  S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
 const weekNo = d => Math.floor(dayDiff(START(), d) / 7) + 1;
