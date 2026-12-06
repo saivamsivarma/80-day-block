@@ -671,19 +671,18 @@ const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
 /* Dorito (V-taper) hybrid block, from Sun Dec 6: wide shoulders and lats over a small, lean waist.
    Side delts 3×/week (about 10 direct sets) and lats 2×/week (about 13 sets), trained first while fresh; upper chest kept, no weighted oblique work.
-   3 strength + 3 cardio (one run ends with a 15-min width finisher), one rest day, sessions about 45–60 min.
+   3 strength + 3 cardio (Legs day ends with a 15-min width finisher), one rest day, sessions about 45–60 min.
    Heavy legs (Sun) and the hard run (Thu) sit four days apart; easy Zone 2 runs fill the gaps. Week runs Sun–Sat. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
-const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs · about 60 min',
-  ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Ab wheel rollout', 3, '8–12')],
-  run:null, rec:['2 min stomach vacuums (5 × 20 s holds)'], note:'Heaviest day of the week. Abs here are front-of-core only: skip weighted side bends and heavy oblique work, they thicken the waist.'};
+const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs, then 15 min width · about 70 min',
+  ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Ab wheel rollout', 3, '8–12'), ex('Cable lateral raise', 3, '15–20'), ex('Single-arm lat pulldown', 2, '10–12')],
+  run:null, rec:['2 min stomach vacuums (5 × 20 s holds)'], note:'Heaviest day of the week. Finish with the width finisher: light, close to failure, 60–90 s rest. Abs here are front-of-core only: skip weighted side bends and heavy oblique work, they thicken the waist.'};
 const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '2 min stomach vacuums', '7–9 hours of sleep tonight'], note:'No lift, no run. Hit protein: the waist only shows if you stay lean.'};
 const D_PULL = {title:'Pull · Width', focus:'Lats first, rear delts, triceps · about 55 min',
   ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Straight-arm pulldown', 2, '12–15'), ex('Rear delt fly', 3, '12–15'), ex('Overhead cable triceps extension', 3, '10–12'), ex('Cable crunch', 2, '12–15')],
   run:null, rec:[], note:'Width day: lats before anything else. Pull elbows down to your hips, full stretch at the top. Rear delts make the shoulders look wide from the side too.'};
-const D_EASY = {title:'Easy run + width', focus:'Zone 2 run, then 15 min delts & lats',
-  ex:[ex('Cable lateral raise', 3, '15–20'), ex('Single-arm lat pulldown', 2, '10–12')],
-  run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Run first, then the short width finisher. Light weights, close to failure, 60–90 s rest. If your legs are a 4 or 5 on the soreness check, walk the run instead.'};
+const D_EASY = {title:'Easy run', focus:'Zone 2, about 20–25 min',
+  ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'If your legs are a 4 or 5 on the soreness check, walk it instead.'};
 const D_INT = {title:'Interval run', focus:'The one hard run of the week',
   ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:['10 min core circuit: plank, dead bug, short side planks', '10 min stretching'], note:'Four days after Legs, so your legs are fresh for it.'};
 const D_PUSH = {title:'Push · Shoulders first', focus:'Side delts, upper chest, biceps · about 55 min',
@@ -699,7 +698,7 @@ const PROGRAMS = {
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 14; /* 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs, Rest, Pull, Easy+width, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 14; /* 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs (+width finisher), Rest, Pull, Easy, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
