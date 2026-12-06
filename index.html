@@ -699,7 +699,7 @@ const PROGRAMS = {
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 13; /* 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs, Rest, Pull, Easy+width, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 14; /* 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs, Rest, Pull, Easy+width, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -885,6 +885,9 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && k <= key(TODAY)) ov[k] = (v + 4) % 7;
     const st0 = S().start, st = key(addDays(parseKey(st0), 3)); /* Dec 3 → Sun Dec 6 */
     S().start = st; if (S().k5 === st0) S().k5 = st; S().ov = ov; S().program = null; }
+  if (old < 14) { /* pin the V-taper block to Sun Dec 6 whatever the old start was, so Sunday is always Legs & Abs; drop moves for today and later */
+    const st0 = S().start; S().start = '2026-12-06'; if (S().k5 && (S().k5 === st0 || S().k5 < '2026-12-06')) S().k5 = '2026-12-06';
+    const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && k < key(TODAY)) ov[k] = v; S().ov = ov; S().program = null; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
