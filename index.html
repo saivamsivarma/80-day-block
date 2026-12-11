@@ -669,10 +669,11 @@ let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 /* ================= program ================= */
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
-/* Dorito (V-taper) hybrid block, from Sun Dec 6: wide shoulders and lats over a small, lean waist.
+/* Dorito (V-taper) hybrid block, from Fri Dec 11: wide shoulders and lats over a small, lean waist.
    Side delts 3×/week (about 10 direct sets) and lats 2×/week (about 13 sets), trained first while fresh; upper chest kept, no weighted oblique work.
    3 strength + 3 cardio (Legs day ends with a 15-min width finisher), one rest day, sessions about 45–60 min.
-   Heavy legs (Sun) and the hard run (Thu) sit four days apart; easy Zone 2 runs fill the gaps. Week runs Sun–Sat. */
+   Lifts back to back Fri Pull, Sat Push, Sun Legs; rest Mon; runs Tue easy, Wed long, Thu intervals.
+   Heavy legs (Sun) and the hard run (Thu) sit four days apart. Week runs Fri–Thu. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
 const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs, then 15 min width · about 70 min',
   ex:[ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Ab wheel rollout', 3, '8–12'), ex('Cable lateral raise', 3, '15–20'), ex('Single-arm lat pulldown', 2, '10–12')],
@@ -687,18 +688,18 @@ const D_INT = {title:'Interval run', focus:'The one hard run of the week',
   ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:['10 min core circuit: plank, dead bug, short side planks', '10 min stretching'], note:'Four days after Legs, so your legs are fresh for it.'};
 const D_PUSH = {title:'Push · Shoulders first', focus:'Side delts, upper chest, biceps · about 55 min',
   ex:[ex('DB lateral raise', 4, '12–20'), ex('Seated DB shoulder press', 3, '8–10'), ex('Incline machine press', 3, '6–8'), ex('Flat machine chest press', 2, '8–10'), ex('Machine preacher curl', 3, '8–10'), ex('Hammer curl', 2, '10–12')],
-  run:null, rec:[], note:'Lateral raises first while you\'re fresh: lead with the elbows, stop at shoulder height, last set to failure. Upper chest over flat. Eat carbs: tomorrow is the long run.'};
+  run:null, rec:[], note:'Lateral raises first while you\'re fresh: lead with the elbows, stop at shoulder height, last set to failure. Upper chest over flat. Eat well tonight: tomorrow is legs, the heaviest day.'};
 const D_LONG = {title:'Long run', focus:'Zone 2, easy the whole way',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
 const PROGRAMS = {
-  4:[D_LEGS, D_REST, D_PULL, D_EASY, D_INT, D_PUSH, D_LONG],
-  5:[D_LEGS, D_REST, D_PULL,
+  4:[D_PULL, D_PUSH, D_LEGS, D_REST, D_EASY, D_LONG, D_INT],
+  5:[D_PULL, D_PUSH, D_LEGS, D_REST,
     {title:'Width + arms', focus:'Side delts, lats, arms · about 45 min', ex:[ex('Cable lateral raise', 4, '15–20'), ex('Single-arm lat pulldown', 3, '10–12'), ex('Rear delt fly', 3, '12–15'), ex('Incline DB curl', 3, '10–12'), ex('Single arm cable pushdown', 3, '10–12')], run:null, rec:[], note:'Replaces the easy run.'},
-    D_INT, D_PUSH, D_LONG]
+    D_LONG, D_INT]
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 14; /* 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs (+width finisher), Rest, Pull, Easy, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 15; /* 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs (+width finisher), Rest, Pull, Easy, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -887,6 +888,10 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
   if (old < 14) { /* pin the V-taper block to Sun Dec 6 whatever the old start was, so Sunday is always Legs & Abs; drop moves for today and later */
     const st0 = S().start; S().start = '2026-12-06'; if (S().k5 && (S().k5 === st0 || S().k5 < '2026-12-06')) S().k5 = '2026-12-06';
     const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && k < key(TODAY)) ov[k] = v; S().ov = ov; S().program = null; }
+  if (old < 15) { /* v14 Legs, Rest, Pull, Easy, Int, Push, Long → v15 Pull, Push, Legs, Rest, Easy, Long, Int from Fri Dec 11; days before that keep the session they had */
+    const map = [2, 3, 0, 4, 6, 1, 5], st = key(TODAY) <= '2026-12-11' ? '2026-12-11' : key(TODAY), st0 = S().start, ov = {};
+    for (let d = addDays(parseKey(st), -20); key(d) < st; d = addDays(d, 1)) if (key(d) >= st0) ov[key(d)] = map[planIdx(d)];
+    S().start = st; if (S().k5) S().k5 = st; S().ov = ov; S().program = null; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
