@@ -672,7 +672,8 @@ const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
 /* Dorito (V-taper) hybrid block, from Fri Dec 11: wide shoulders and lats over a small, lean waist.
    Side delts 3×/week (about 10 direct sets) and lats 2×/week (about 13 sets), trained first while fresh; upper chest kept, no weighted oblique work.
    3 strength + 3 cardio (Legs day ends with a 15-min width finisher), one rest day, sessions about 45–60 min.
-   Lifts back to back Fri Pull, Sat Push, Sun Legs; rest Mon; runs Tue easy, Wed long, Thu intervals.
+   Default (4 lifts + 2 runs): Fri Pull, Sat Push, Sun Legs, Mon rest, Tue Width + arms, Wed long run, Thu intervals.
+   3 lifts + 3 runs option swaps Width + arms for an easy run and puts the width finisher on Legs.
    Heavy legs (Sun) and the hard run (Thu) sit four days apart. Week runs Fri–Thu. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
 const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs, then 15 min width · about 70 min',
@@ -693,13 +694,15 @@ const D_LONG = {title:'Long run', focus:'Zone 2, easy the whole way',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
 const PROGRAMS = {
   4:[D_PULL, D_PUSH, D_LEGS, D_REST, D_EASY, D_LONG, D_INT],
-  5:[D_PULL, D_PUSH, D_LEGS, D_REST,
-    {title:'Width + arms', focus:'Side delts, lats, arms · about 45 min', ex:[ex('Cable lateral raise', 4, '15–20'), ex('Single-arm lat pulldown', 3, '10–12'), ex('Rear delt fly', 3, '12–15'), ex('Incline DB curl', 3, '10–12'), ex('Single arm cable pushdown', 3, '10–12')], run:null, rec:[], note:'Replaces the easy run.'},
+  5:[D_PULL, D_PUSH,
+    Object.assign({}, D_LEGS, {focus:'Quads, hamstrings, calves, abs · about 60 min', ex:D_LEGS.ex.slice(0, 7), note:'Heaviest day of the week, rest tomorrow. Abs here are front-of-core only: skip weighted side bends and heavy oblique work, they thicken the waist.'}),
+    D_REST,
+    {title:'Width + arms', focus:'Side delts, lats, rear delts, arms · about 50 min', ex:[ex('Cable lateral raise', 4, '15–20'), ex('Single-arm lat pulldown', 3, '10–12'), ex('Rear delt fly', 3, '12–15'), ex('Incline DB curl', 3, '10–12'), ex('Single arm cable pushdown', 3, '10–12'), ex('Cable crunch', 2, '12–15')], run:null, rec:[], note:'Second shoulder and lat day of the week. Light, close to failure, 60–90 s rest. Tomorrow is the long run.'},
     D_LONG, D_INT]
 };
-const DEFAULT_PROGRAM = PROGRAMS[4];
+const DEFAULT_PROGRAM = PROGRAMS[5];
 const presetProgram = () => PROGRAMS[S().preset === 5 ? 5 : 4];
-const PROGRAM_VERSION = 15; /* 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs (+width finisher), Rest, Pull, Easy, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 16; /* 16 = 4 lifts + 2 runs by default: Pull, Push, Legs, Rest, Width + arms, Long, Intervals; 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6 (Sunday = Legs & Abs) for any old start date; 13 = Dorito / V-taper block from Sun Dec 6, cycle Legs (+width finisher), Rest, Pull, Easy, Intervals, Push, Long (same weekdays); 12 = block starts Thu Dec 3 with a run, cycle order rotated so weekdays stay the same; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -764,8 +767,8 @@ const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest pres
 
 /* ================= storage ================= */
 const KEY = 'blocks.v2', TKEY = 'blocks.timers', THEME_KEY = 'blocks.theme', SYNC_KEY = 'blocks.sync';
-const DEFAULT_START = '2026-11-09';
-const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:4});
+const DEFAULT_START = '2026-12-11';
+const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:5});
 const blankDoc = () => ({version:7, settings:blankSettings(), days:{}});
 function cleanLift(L){
   if (!L || typeof L.ex !== 'string' || !L.ex.trim() || typeof L.r !== 'number' || !(L.r > 0) || L.r > 600) return null;
@@ -817,7 +820,7 @@ function cleanSettings(s, fromOld){
     if (s.goal === 0) o.goal = 0; else if (posNum(s.goal)) o.goal = Math.round(posNum(s.goal) * 10) / 10;
     if ([0, 4, 5, 6, 8].includes(s.deload)) o.deload = s.deload;
     if (Number.isInteger(s.protein) && s.protein >= 0 && s.protein <= 400) o.protein = s.protein;
-    if (isKey(s.ramp)) o.ramp = s.ramp; if (isKey(s.race)) o.race = s.race; if (isKey(s.k5)) o.k5 = s.k5; if (s.preset === 5) o.preset = 5;
+    if (isKey(s.ramp)) o.ramp = s.ramp; if (isKey(s.race)) o.race = s.race; if (isKey(s.k5)) o.k5 = s.k5; if (s.preset === 4 || s.preset === 5) o.preset = s.preset;
     if (s.ov && typeof s.ov === 'object') { const lim = key(addDays(new Date(), -21)); for (const [k, v] of Object.entries(s.ov)) if (isKey(k) && k >= lim && Number.isInteger(v) && v >= 0 && v <= 6) o.ov[k] = v; }
   }
   const rest = fromOld ? s.gym && s.gym.rest : s.rest; if (Number.isInteger(rest) && rest >= 15 && rest <= 600) o.rest = rest;
@@ -892,6 +895,9 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     const map = [2, 3, 0, 4, 6, 1, 5], st = key(TODAY) <= '2026-12-11' ? '2026-12-11' : key(TODAY), st0 = S().start, ov = {};
     for (let d = addDays(parseKey(st), -20); key(d) < st; d = addDays(d, 1)) if (key(d) >= st0) ov[key(d)] = map[planIdx(d)];
     S().start = st; if (S().k5) S().k5 = st; S().ov = ov; S().program = null; }
+  if (old < 16) { /* switch to 4 lifts + 2 runs; drop moved sessions from today on */
+    const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && k < key(TODAY)) ov[k] = v;
+    S().preset = 5; S().ov = ov; S().program = null; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
