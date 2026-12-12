@@ -194,6 +194,7 @@ button.blkhead{width:100%;text-align:left}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
 .racelist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}.racelist li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.racelist li b{min-width:52px;font-variant-numeric:tabular-nums}.racelist li span{flex:1;min-width:0}.racelist li i{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}.racelist li.done{opacity:.5}.racelist li.done span{text-decoration:line-through}
+.tgt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:15px}.tgt span{color:var(--muted);font-size:14px}.tgtres.up{color:var(--good)}.tgtres.down{color:var(--muted)}
 .plannote{font-size:14px;color:var(--muted);padding:12px 14px;border-radius:14px;background:var(--surface-2)}
 
 /* Gym log */
@@ -672,23 +673,23 @@ let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
 /* 2027 race season + Dorito (V-taper) block, from Sat Dec 12, 2026. Week runs Sat–Fri:
-   Sat Push · Sun Long run · Mon Pull · Tue Quality run · Wed Legs & Abs · Thu Easy run + Width & arms · Fri Rest.
-   4 lifts + 3 runs, one rest day the day before the weekend's lift and long run (and before Saturday races).
+   Sat Pull · Sun Long run · Mon Push · Tue Short run (the hard one) · Wed Legs & Abs · Thu Short easy run · Fri Rest.
+   3 lifts + 3 runs, rest the day before the weekend (and before Saturday races).
    Hard run (Tue) the day before legs keeps hard days hard; legs sit four days before the long run.
-   Side delts 2×/week first in the session, lats 2×/week, upper chest kept, no weighted oblique work.
-   Run distances come from the season table below; 3 lifts + 3 runs drops the width lift and puts a finisher on Legs. */
+   Side delts 2×/week (Push first thing, Pull finisher), lats on Pull, upper chest kept, no weighted oblique work.
+   Run distances come from the season table below; 4 lifts + 3 runs adds a width & arms lift after Thursday's run. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
 const CORE_REC = ['10 min core circuit: plank, dead bug, short side planks', '10 min stretching'];
 const LEGS_EX = [ex('Hack squat', 3, '8–10'), ex('RDL', 3, '8–10'), ex('Leg extension', 2, '10–12'), ex('Seated leg curl', 3, '10–12'), ex('Standing calf raise', 3, '12–15'), ex('Hanging leg raise', 3, '10–15'), ex('Ab wheel rollout', 3, '8–12')];
 const D_PUSH = {title:'Push · Shoulders first', focus:'Side delts, upper chest, biceps · about 55 min',
   ex:[ex('DB lateral raise', 4, '12–20'), ex('Seated DB shoulder press', 3, '8–10'), ex('Incline machine press', 3, '6–8'), ex('Flat machine chest press', 2, '8–10'), ex('Machine preacher curl', 3, '8–10'), ex('Hammer curl', 2, '10–12')],
-  run:null, rec:[], note:'Lateral raises first while you\'re fresh: lead with the elbows, stop at shoulder height, last set to failure. Upper chest over flat. Tomorrow is the long run: eat carbs tonight.'};
+  run:null, rec:[], note:'Upper body only, so your legs recover from the long run. Lateral raises first while you\'re fresh: lead with the elbows, stop at shoulder height, last set to failure. Upper chest over flat.'};
 const D_LONG = {title:'Long run', focus:'Zone 2, easy the whole way',
   ex:[], run:{kind:'Long run', dist:2.5, note:RW + ' Finishing is the goal, not pace.'}, rec:['10 min stretching after the run'], note:'No lifting today.'};
-const D_PULL = {title:'Pull · Width', focus:'Lats first, rear delts, triceps · about 55 min',
-  ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Straight-arm pulldown', 2, '12–15'), ex('Rear delt fly', 3, '12–15'), ex('Overhead cable triceps extension', 3, '10–12'), ex('Cable crunch', 2, '12–15')],
-  run:null, rec:[], note:'Upper body only, so your legs recover from the long run. Lats before anything else: elbows down to your hips, full stretch at the top.'};
-const D_QUAL = {title:'Quality run', focus:'The one hard run of the week',
+const D_PULL = {title:'Pull · Width', focus:'Lats first, rear delts, triceps, side delts · about 60 min',
+  ex:[ex('Pull-up', 3, '6–10'), ex('Wide grip lat pulldown', 3, '8–12'), ex('Chest-supported row', 3, '8–10'), ex('Rear delt fly', 3, '12–15'), ex('Overhead cable triceps extension', 3, '10–12'), ex('Cable lateral raise', 3, '15–20'), ex('Cable crunch', 2, '12–15')],
+  run:null, rec:[], note:'Lats before anything else: elbows down to your hips, full stretch at the top. Finish with lateral raises for the second side-delt day. Tomorrow is the long run: eat carbs tonight.'};
+const D_QUAL = {title:'Quality run', focus:'Short run: the one hard run of the week',
   ex:[], run:{kind:'Intervals', dist:1.5, note:'Warm up: 5 min brisk walk, then easy jog\nMain set: 6 × 200 m brisk, 90 s walk between\nCool down: 5 min walk'}, rec:CORE_REC, note:'Legs tomorrow, so keep hard days hard and easy days easy.'};
 const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs · about 60 min', ex:LEGS_EX, run:null, rec:['2 min stomach vacuums (5 × 20 s holds)'],
   note:'Heaviest lift of the week, four days before the long run. Abs are front-of-core only: skip weighted side bends and heavy oblique work, they thicken the waist.'};
@@ -697,15 +698,14 @@ const D_EASYW = {title:'Easy run + width', focus:'Zone 2 run, then delts, lats a
   run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Run first (morning is fine), lift after: light, close to failure, 60–90 s rest. If your legs are a 4 or 5 on the soreness check, walk the run.'};
 const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '2 min stomach vacuums', '7–9 hours of sleep tonight'], note:'No lift, no run. Rested for the weekend. Hit protein: the waist only shows if you stay lean.'};
 const PROGRAMS = {
-  6:[D_PUSH, D_LONG, D_PULL, D_QUAL, D_LEGS, D_EASYW, D_REST],
-  4:[D_PUSH, D_LONG, D_PULL, D_QUAL,
-    Object.assign({}, D_LEGS, {focus:'Quads, hamstrings, calves, abs, then 15 min width · about 70 min', ex:LEGS_EX.concat([ex('Cable lateral raise', 3, '15–20'), ex('Single-arm lat pulldown', 2, '10–12')]), note:D_LEGS.note + ' Finish with the width finisher: light, close to failure.'}),
-    {title:'Easy run', focus:'Zone 2', ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'If your legs are a 4 or 5 on the soreness check, walk it instead.'},
-    D_REST]
+  4:[D_PULL, D_LONG, D_PUSH, D_QUAL, D_LEGS,
+    {title:'Easy run', focus:'Short Zone 2 run', ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Day after legs: if your legs are a 4 or 5 on the soreness check, walk it instead.'},
+    D_REST],
+  6:[D_PULL, D_LONG, D_PUSH, D_QUAL, D_LEGS, D_EASYW, D_REST]
 };
-const DEFAULT_PROGRAM = PROGRAMS[6];
-const presetProgram = () => PROGRAMS[S().preset === 4 ? 4 : 6];
-const PROGRAM_VERSION = 17; /* 17 = 2027 race season from Sat Dec 12: Push, Long, Pull, Quality, Legs, Easy + width, Rest; half or full Ventura; 16 = 4 lifts + 2 runs: Pull, Push, Legs, Rest, Width + arms, Long, Intervals; 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6; 13 = Dorito / V-taper block from Sun Dec 6; 12 = block starts Thu Dec 3 with a run; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const DEFAULT_PROGRAM = PROGRAMS[4];
+const presetProgram = () => PROGRAMS[S().preset === 6 ? 6 : 4];
+const PROGRAM_VERSION = 18; /* 18 = Pull, Long, Push, Quality, Legs, Easy, Rest from Sat Dec 12 (3 lifts + 3 runs), target times on runs; 17 = 2027 race season from Sat Dec 12: Push, Long, Pull, Quality, Legs, Easy + width, Rest; half or full Ventura; 16 = 4 lifts + 2 runs: Pull, Push, Legs, Rest, Width + arms, Long, Intervals; 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6; 13 = Dorito / V-taper block from Sun Dec 6; 12 = block starts Thu Dec 3 with a run; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -869,7 +869,7 @@ const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest pres
 /* ================= storage ================= */
 const KEY = 'blocks.v2', TKEY = 'blocks.timers', THEME_KEY = 'blocks.theme', SYNC_KEY = 'blocks.sync';
 const DEFAULT_START = '2026-12-12';
-const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:6, season:'half'});
+const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:4, season:'half'});
 const blankDoc = () => ({version:7, settings:blankSettings(), days:{}});
 function cleanLift(L){
   if (!L || typeof L.ex !== 'string' || !L.ex.trim() || typeof L.r !== 'number' || !(L.r > 0) || L.r > 600) return null;
@@ -921,7 +921,7 @@ function cleanSettings(s, fromOld){
     if (s.goal === 0) o.goal = 0; else if (posNum(s.goal)) o.goal = Math.round(posNum(s.goal) * 10) / 10;
     if ([0, 4, 5, 6, 8].includes(s.deload)) o.deload = s.deload;
     if (Number.isInteger(s.protein) && s.protein >= 0 && s.protein <= 400) o.protein = s.protein;
-    if (isKey(s.ramp)) o.ramp = s.ramp; if (isKey(s.race)) o.race = s.race; if (isKey(s.k5)) o.k5 = s.k5; if (s.preset === 4) o.preset = 4; if (typeof s.season === 'string') o.season = s.season === 'full' || s.season === 'half' ? s.season : '';
+    if (isKey(s.ramp)) o.ramp = s.ramp; if (isKey(s.race)) o.race = s.race; if (isKey(s.k5)) o.k5 = s.k5; if (s.preset === 6) o.preset = 6; if (typeof s.season === 'string') o.season = s.season === 'full' || s.season === 'half' ? s.season : '';
     if (s.ov && typeof s.ov === 'object') { const lim = key(addDays(new Date(), -21)); for (const [k, v] of Object.entries(s.ov)) if (isKey(k) && k >= lim && Number.isInteger(v) && v >= 0 && v <= 6) o.ov[k] = v; }
   }
   const rest = fromOld ? s.gym && s.gym.rest : s.rest; if (Number.isInteger(rest) && rest >= 15 && rest <= 600) o.rest = rest;
@@ -1003,6 +1003,10 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     const map = [2, 0, 4, 6, 5, 1, 3], st = SEASON_START, ov = {};
     for (let d = addDays(parseKey(st), -20); key(d) < st; d = addDays(d, 1)) { const v = planIdx(d); if (Number.isInteger(map[v])) ov[key(d)] = map[v]; }
     S().start = st; S().preset = 6; S().season = S().season || 'half'; S().k5 = ''; S().ramp = ''; S().race = ''; S().ov = ov; S().program = null; }
+  if (old < 18) { /* v17 Push, Long, Pull, Quality, Legs, Easy + width, Rest → v18 Pull, Long, Push, Quality, Legs, Easy, Rest; past days keep their session, moves from today on are dropped */
+    const map = [2, 1, 0, 3, 4, 5, 6], ov = {};
+    for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && (k < key(TODAY) || (k === key(TODAY) && k < SEASON_START))) ov[k] = map[v];
+    S().start = SEASON_START; S().preset = 4; S().ov = ov; S().program = null; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
@@ -1401,6 +1405,41 @@ function paceTarget(kind){
   const o = /Tempo/.test(kind) ? [-60, -40] : /Interval/.test(kind) ? [-110, -85] : /Race/.test(kind) ? [-15, 15] : /Recovery/.test(kind) ? [15, 45] : [-10, 20], f = S().units.dist === 'km' ? 1 / 1.609344 : 1;
   return mmss(Math.max(180, e + o[0]) * f * 1000) + '–' + mmss(Math.max(180, e + o[1]) * f * 1000) + ' /' + S().units.dist;
 }
+/* ===== Target times: a 5K-pace curve that gets faster every week, nudged toward what you actually run =====
+   5K pace starts at 11:30/mi and drops 5 s a week to Santa Cruz (≈10:00/mi), then 2 s a week after, never below 8:30.
+   Other paces hang off it: easy +1:45, long +2:00, recovery +2:15, tempo +0:35, short reps −0:10, 800 m reps ±0, mile reps +0:10,
+   half-marathon race +0:50, marathon race +1:30. Your logged easy and long runs from the last six weeks shift every target
+   by up to −1:00 / +1:30, so targets stay reachable but keep getting a little faster. */
+const curve5k = w => { w = Math.max(0, w); return Math.max(510, w <= 18 ? 690 - 5 * w : 600 - 2 * (w - 18)); };
+const paceWeek = d => S().season ? seasonWeek(d) : Math.max(0, weekNo(d) - 1);
+function paceShift(){
+  const e = easyPace(); if (!e) return 0;
+  return Math.max(-60, Math.min(90, Math.round(e - (curve5k(paceWeek(TODAY)) + 105))));
+}
+const fmtPace = spm => mmss((S().units.dist === 'km' ? spm / 1.609344 : spm) * 1000) + ' /' + S().units.dist;
+function runTarget(run, d, title){
+  if (!run || !run.dist) return null;
+  const P = curve5k(paceWeek(d)) + paceShift(), k = run.kind, note = run.note || '', t = title || '';
+  if (k === 'Race') {
+    const mi = run.dist, trail = /Spartan|Trail/i.test(t), alt = /Yosemite/i.test(t), fun = mi < 4 || /Breakers/i.test(t);
+    const pace = mi > 20 ? P + 90 : mi > 10 ? P + 50 + (alt ? 30 : 0) + (trail ? 150 : 0) : fun ? P + 60 : P + 25;
+    return {time:mi * pace, pace, label:fun ? 'Fun-run goal' : trail ? 'Rough goal (run by effort)' : 'Goal finish'};
+  }
+  if (/uphill/.test(note)) return {time:run.dist * (P + 120), pace:P + 120, label:'About', rep:'Hills by effort: hard up, easy down'};
+  if (k === 'Intervals') {
+    const m = note.match(/(\d+)\s*×\s*(\d+(?:\.\d+)?)\s*(m|mi)\b/), mi = m ? (m[3] === 'mi' ? Number(m[2]) : Number(m[2]) / 1609.344) : 0.25;
+    const rp = P + (mi >= 0.9 ? 10 : mi >= 0.45 ? 0 : -10);
+    return {time:run.dist * (P + 120), pace:P + 120, label:'About', rep:'Reps at ' + fmtPace(rp) + (m ? ' · each ' + (m[3] === 'mi' ? m[2] + ' mi' : m[2] + ' m') + ' in ' + mmss(mi * rp * 1000) : '')};
+  }
+  if (k === 'Tempo run') {
+    const m = note.match(/Main set:\s*(\d+(?:\.\d+)?)\s*mi/), st = m ? Math.min(run.dist, Number(m[1])) : run.dist / 2;
+    const tp = P + (/marathon effort/.test(note) ? 90 : /half-marathon/.test(note) ? 50 : 35);
+    return {time:st * tp + (run.dist - st) * (P + 105), pace:(st * tp + (run.dist - st) * (P + 105)) / run.dist, label:'Target', rep:'Steady part at ' + fmtPace(tp)};
+  }
+  const pace = P + (/Long/.test(k) ? 120 : /Recovery/.test(k) ? 135 : 105);
+  return {time:run.dist * pace, pace, label:'Target'};
+}
+const tgtLine = tg => tg.label + ' ' + mmss(tg.time * 1000) + ' · ' + fmtPace(tg.pace);
 let runOpen = false;
 function runStatus(d){ const p = planFor(d).run, r = peek(d), run = r && r.run; return {plan:p && p.dist ? p.dist : 0, dist:run && run.dist || 0, sec:run && run.sec || 0, planned:!!p}; }
 function renderRun(){
@@ -1409,7 +1448,8 @@ function renderRun(){
   const U = S().units.dist, steps = p && p.note ? p.note.split('\n').map(s => s.trim()).filter(Boolean) : [];
   $('#runMeta').textContent = run.dist ? fmtDist(run.dist) + (run.sec ? ' · ' + paceTxt(run.dist, run.sec) : '') : (p ? p.kind : 'Extra run');
   let h = p ? '<div class="runplan"><b>' + (p.dist ? fmtDist(p.dist) : p.kind) + '</b><span>' + esc(p.kind) + '</span></div>' : '';
-  { const pt = p && !run.dist ? paceTarget(p.kind) : ''; if (pt) h += '<p class="calc" style="margin-top:6px">Target pace <strong>' + pt + '</strong>' + (p.kind === 'Intervals' ? ' on the fast reps' : '') + ' · from your recent easy runs</p>'; }
+  { const tg = runTarget(p, d, planFor(d).title); if (tg) { h += '<p class="tgt"><strong>' + esc(tg.label) + ' ' + mmss(tg.time * 1000) + '</strong><span>' + fmtPace(tg.pace) + '</span></p>'; if (tg.rep) h += '<p class="calc" style="margin-top:2px">' + esc(tg.rep) + '</p>';
+      if (run.dist && run.sec && p.dist) { const want = tg.time * run.dist / p.dist, diff = Math.round(run.sec - want); h += '<p class="calc tgtres ' + (diff <= 0 ? 'up' : 'down') + '">' + (Math.abs(diff) < 5 ? 'Right on target pace' : mmss(Math.abs(diff) * 1000) + (diff < 0 ? ' faster' : ' slower') + ' than target for ' + fmtDist(run.dist)) + '</p>'; } } }
   if (steps.length > 1) h += '<ul class="runsteps">' + steps.map(s => { const m = s.match(/^([^:]{2,24}):\s*(.*)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + '</b> · ' + esc(m[2]) : esc(s)) + '</li>'; }).join('') + '</ul>';
   else if (steps.length) h += '<p class="calc" style="margin-top:6px">' + esc(steps[0]) + '</p>';
   const dv = run.dist ? distIn(run.dist) : '', mn = run.sec ? Math.floor(run.sec / 60) : '', sc = run.sec ? run.sec % 60 : '';
@@ -1498,7 +1538,7 @@ function nextInfo(){
     const done = r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(it.n)).length, sg = suggest(it.n, it.rp, done), started = r.gymIn || r.lifts.length;
     return {go:'secLift', ex:it.n, label:started ? 'Next set' : 'Up next · ' + p.title.split(' + ')[0], title:it.n + (started ? ' · set ' + (done + 1) + ' of ' + it.s : ''), sub:(started ? '' : it.s + ' × ' + it.r + ' · ') + (sg ? 'target ' + (sg.w ? fmtN(sg.w, 2) + ' ' + U.lift + ' × ' : '') + sg.r + (it.rp.sec ? ' s' : '') : started ? it.r + ' reps' : 'first time, pick a starting weight')};
   }
-  if (p.run && p.run.dist && rs.dist < p.run.dist * 0.95) { const pt = paceTarget(p.run.kind); return {go:'secRun', label:p.ex.length ? 'Next · run' : 'Up next', title:p.run.kind + ' · ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? 'Target pace ' + pt : 'Start the run timer when you head out'}; }
+  if (p.run && p.run.dist && rs.dist < p.run.dist * 0.95) { const tg = runTarget(p.run, d, p.title), pt = tg ? tgtLine(tg) : ''; return {go:'secRun', label:p.ex.length ? 'Next · run' : 'Up next', title:p.run.kind + ' · ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? pt : 'Start the run timer when you head out'}; }
   const left = p.rec.filter((_, i) => !(r.rec && r.rec[i])).length;
   if (left) return {go:'secRec', label:'Recovery', title:left + (left === 1 ? ' item' : ' items') + ' left', sub:p.rec.filter((_, i) => !(r.rec && r.rec[i])).slice(0, 2).join(' · ')};
   if (p.ex.length || p.run || p.rec.length) return {ok:true, label:'Today', title:'All done', sub:'Tomorrow: ' + planFor(addDays(d, 1)).title};
@@ -1690,7 +1730,7 @@ function renderSettings(){
   $('#goalU').textContent = S().units.body; $('#goalW').value = S().goal || '';
   $('#protT').value = S().protein || '';
   $('#rampSw').innerHTML = segH('data-rgoal', [['off', 'Off'], ['half', 'Half'], ['full', 'Full']], S().season || 'off').replace('class="seg"', 'class="seg sm"'); $('#raceDate').value = S().race || '';
-  $('#presetSeg').innerHTML = segH('data-preset', [[6, '4 lifts + 3 runs'], [4, '3 lifts + 3 runs']], S().preset === 4 ? 4 : 6).replace('class="seg"', 'class="seg sm"');
+  $('#presetSeg').innerHTML = segH('data-preset', [[4, '3 lifts + 3 runs'], [6, '4 lifts + 3 runs']], S().preset === 6 ? 6 : 4).replace('class="seg"', 'class="seg sm"');
   $('#raceList').innerHTML = S().season ? '<ul class="racelist">' + seasonRaces().map(r => { const dd = parseKey(r.d), n = dayDiff(TODAY, dd); return '<li' + (n < 0 ? ' class="done"' : '') + '><b>' + esc(fMD.format(dd)) + '</b><span>' + esc(r.n) + ' · ' + fmtDist(r.mi) + '</span><i>' + (n < 0 ? 'done' : n === 0 ? 'today' : n < 14 ? n + ' days' : Math.round(n / 7) + ' wks') + '</i></li>'; }).join('') + '</ul>' : '';
   { const ws = weekStartOf(TODAY), a = weekRunPlan(ws), bits = [];
     if (S().season) { const w = seasonWeek(TODAY), nr = nextRace(TODAY); bits.push((w < 0 ? 'Starts ' + fShort.format(parseKey(SEASON_START)) + '.' : 'Week ' + (w + 1) + ': ' + fmtDist(a.t) + ' of running, long run ' + fmtDist(a.long) + '.') + (nr ? ' Next race: ' + nr.n + ', ' + fShort.format(parseKey(nr.d)) + '.' : ' Season done.'));
@@ -1725,7 +1765,7 @@ $('#v-set').addEventListener('click', async e => {
   else if (t.dataset.ud) { S().units.dist = t.dataset.ud; saveSettings(); renderSettings(); }
   else if (t.dataset.rest) { S().rest = Number(t.dataset.rest); saveSettings(); renderSettings(); }
   else if (t.dataset.rgoal) { const g = t.dataset.rgoal; S().season = g === 'half' || g === 'full' ? g : ''; S().k5 = ''; S().ramp = ''; saveSettings(); renderSettings(); toast(g === 'full' ? 'Training for the Ventura Marathon' : g === 'half' ? 'Training for the Ventura Half' : 'Runs back to the base plan'); }
-  else if (t.dataset.preset) { const v = Number(t.dataset.preset) === 4 ? 4 : 6; if (v === (S().preset === 4 ? 4 : 6) && !S().program) return; const had = !!S().program; S().preset = v; S().program = null; S().ov = {}; saveSettings(); renderSettings(); toast((v === 6 ? 'Four lifts, three runs a week' : 'Three lifts, three runs a week') + (had ? '. Your program edits were reset.' : '')); }
+  else if (t.dataset.preset) { const v = Number(t.dataset.preset) === 4 ? 4 : 6; if (v === (S().preset === 6 ? 6 : 4) && !S().program) return; const had = !!S().program; S().preset = v; S().program = null; S().ov = {}; saveSettings(); renderSettings(); toast((v === 6 ? 'Four lifts, three runs a week' : 'Three lifts, three runs a week') + (had ? '. Your program edits were reset.' : '')); }
   else if (t.id === 'swAuto') { S().autoRest = !S().autoRest; saveSettings(); renderSettings(); }
   else if (t.id === 'swNotify') {
     if (!S().notify) {
