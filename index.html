@@ -672,10 +672,10 @@ let TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
 /* ================= program ================= */
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const ex = (n, s, r, g) => g ? {n, s, r, g} : {n, s, r};
-/* 2027 race season + Dorito (V-taper) block, from Sat Dec 12, 2026. Week runs Sat–Fri:
-   Sat Pull · Sun Long run · Mon Push · Tue Short run (the hard one) · Wed Legs & Abs · Thu Short easy run · Fri Rest.
-   3 lifts + 3 runs, rest the day before the weekend (and before Saturday races).
-   Hard run (Tue) the day before legs keeps hard days hard; legs sit four days before the long run.
+/* 2027 race season + Dorito (V-taper) block, from Sun Dec 13, 2026. Week runs Sun–Sat:
+   Sun Pull · Mon Long run · Tue Push · Wed Short run (the hard one) · Thu Legs & Abs · Fri Short easy run · Sat Rest.
+   3 lifts + 3 runs. Saturday races land on the rest day; Sunday races replace Pull and the next day is recovery.
+   Hard run (Wed) the day before legs keeps hard days hard; legs sit four days before the long run.
    Side delts 2×/week (Push first thing, Pull finisher), lats on Pull, upper chest kept, no weighted oblique work.
    Run distances come from the season table below; 4 lifts + 3 runs adds a width & arms lift after Thursday's run. */
 const RW = 'Run/walk: jog 2 min, walk 1 min, repeat. Zone 2: slow enough to talk in full sentences.';
@@ -696,7 +696,7 @@ const D_LEGS = {title:'Legs & Abs', focus:'Quads, hamstrings, calves, abs · abo
 const D_EASYW = {title:'Easy run + width', focus:'Zone 2 run, then delts, lats and arms · about 70 min in all',
   ex:[ex('Cable lateral raise', 4, '15–20'), ex('Single-arm lat pulldown', 3, '10–12'), ex('Rear delt fly', 3, '12–15'), ex('Incline DB curl', 2, '10–12'), ex('Single arm cable pushdown', 2, '10–12')],
   run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Run first (morning is fine), lift after: light, close to failure, 60–90 s rest. If your legs are a 4 or 5 on the soreness check, walk the run.'};
-const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '2 min stomach vacuums', '7–9 hours of sleep tonight'], note:'No lift, no run. Rested for the weekend. Hit protein: the waist only shows if you stay lean.'};
+const D_REST = {title:'Rest', focus:'Full rest day', ex:[], run:null, rec:['8–10k steps', '15–20 min mobility', '2 min stomach vacuums', '7–9 hours of sleep tonight'], note:'No lift, no run. Hit protein: the waist only shows if you stay lean.'};
 const PROGRAMS = {
   4:[D_PULL, D_LONG, D_PUSH, D_QUAL, D_LEGS,
     {title:'Easy run', focus:'Short Zone 2 run', ex:[], run:{kind:'Easy run', dist:1.5, note:RW}, rec:['10 min stretching'], note:'Day after legs: if your legs are a 4 or 5 on the soreness check, walk it instead.'},
@@ -705,7 +705,7 @@ const PROGRAMS = {
 };
 const DEFAULT_PROGRAM = PROGRAMS[4];
 const presetProgram = () => PROGRAMS[S().preset === 6 ? 6 : 4];
-const PROGRAM_VERSION = 18; /* 18 = Pull, Long, Push, Quality, Legs, Easy, Rest from Sat Dec 12 (3 lifts + 3 runs), target times on runs; 17 = 2027 race season from Sat Dec 12: Push, Long, Pull, Quality, Legs, Easy + width, Rest; half or full Ventura; 16 = 4 lifts + 2 runs: Pull, Push, Legs, Rest, Width + arms, Long, Intervals; 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6; 13 = Dorito / V-taper block from Sun Dec 6; 12 = block starts Thu Dec 3 with a run; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
+const PROGRAM_VERSION = 19; /* 19 = same order, shifted to start Sun Dec 13 (Sun Pull, Mon Long run … Sat Rest); 18 = Pull, Long, Push, Quality, Legs, Easy, Rest from Sat Dec 12 (3 lifts + 3 runs), target times on runs; 17 = 2027 race season from Sat Dec 12: Push, Long, Pull, Quality, Legs, Easy + width, Rest; half or full Ventura; 16 = 4 lifts + 2 runs: Pull, Push, Legs, Rest, Width + arms, Long, Intervals; 15 = block from Fri Dec 11: Pull, Push, Legs (+width), Rest, Easy, Long, Intervals; 14 = block pinned to start Sun Dec 6; 13 = Dorito / V-taper block from Sun Dec 6; 12 = block starts Thu Dec 3 with a run; 11 = abs 3×/week, slow cut to 65 kg for visible abs; 10 = Push, Long run, Legs & Abs, Rest, Pull, Easy run, Intervals; block starts Fri Dec 4 */
 const RUN_KINDS = ['Easy run', 'Tempo run', 'Intervals', 'Long run', 'Recovery run'];
 const dowOf = d => (d.getDay() + 6) % 7;
 const program = () => S().program || presetProgram();
@@ -745,10 +745,10 @@ function k5Run(run, d){
   if (/Easy|Recovery/.test(run.kind)) return Object.assign({}, run, {dist:w.e, note:test ? 'Short and relaxed. Save your legs for the 5K test.' : rw + 'Keep it slow enough to talk.'});
   return run;
 }
-/* ===== 2027 race season: week-by-week runs from Sat Dec 12, 2026 (weeks run Sat–Fri) =====
-   Row: [easy run mi (Thu), quality run (Tue) [kind, mi, main set], long run mi (Sun), tag]. Tags: test = 5K time trial, rec = recovery, trail.
+/* ===== 2027 race season: week-by-week runs from Sun Dec 13, 2026 (weeks run Sun–Sat) =====
+   Row: [easy run mi (Fri), quality run (Wed) [kind, mi, main set], long run mi (Mon), tag]. Tags: test = 5K time trial, rec = recovery, trail.
    Half and Full are the same until Bay to Breakers (week 23); Full then builds to a 18-mile long run three weeks before Ventura. */
-const SEASON_START = '2026-12-12';
+const SEASON_START = '2026-12-13';
 const RACES = [
   {d:'2027-04-18', n:'Santa Cruz Westside Half', mi:13.1, a:1, t:'8:00 AM', note:'Boardwalk start, out along West Cliff Drive to Wilder Ranch and back. 3-hour cutoff (15 min/mi). Start slower than feels right.'},
   {d:'2027-05-01', n:'Wicked Wine Run 5K', mi:3.1, t:'11:00 AM', note:'Maxville Winery, St Helena. A fun run: keep it easy, Yosemite Half is next Saturday.'},
@@ -775,9 +775,9 @@ const SEASON_HALF = [
   [3, Q('Intervals', 3.5, IV(4, '800 m at 5K–10K effort', '120 s jog')), 7], [3, Q('Tempo run', 4, '2.5 mi steady, comfortably hard'), 8],
   [3, Q('Intervals', 3.5, HILL(6, 60)), 6], [3.5, Q('Tempo run', 4.5, '3 mi at half-marathon effort'), 9],
   [3.5, Q('Intervals', 4, IV(5, '800 m at 5K–10K effort', '120 s jog')), 10], [3, Q('Tempo run', 3.5, '2 mi at half-marathon effort'), 6],
-  /* 18: Santa Cruz Half Sun Apr 18 */ [2.5, RECQ, 13.1], [2.5, Q('Easy run', 3, STR(4)), 5],
-  /* 20: Napa 5K Sat May 1 */ [2, Q('Easy run', 3, STR(4)), 4], /* 21: Yosemite Half Sat May 8 */ [3, RECQ, 2, 'rec'],
-  /* 22: Bay to Breakers Sun May 16 */ [3, Q('Easy run', 3, STR(4)), 7.5],
+  /* 18: Santa Cruz Half Sun Apr 18 */ [2.5, RECQ, 2, 'rec'], [2.5, Q('Easy run', 3, STR(4)), 5],
+  /* 19 ends with Napa 5K Sat May 1; 20 ends with Yosemite Half Sat May 8 */ [2, Q('Easy run', 3, STR(4)), 4], /* 21 */ [3, RECQ, 2, 'rec'],
+  /* 22: Bay to Breakers Sun May 16 */ [3, Q('Easy run', 3, STR(4)), 2, 'rec'],
   [3, Q('Tempo run', 3.5, '2 mi steady, comfortably hard'), 6], [3, Q('Intervals', 4, IV(5, '800 m at 5K–10K effort', '120 s jog')), 7],
   [3.5, Q('Tempo run', 4, '2.5 mi steady, comfortably hard'), 8], [3, Q('Easy run', 3, STR(6)), 6],
   [3.5, Q('Intervals', 4, IV(6, '800 m at 5K–10K effort', '120 s jog')), 9], [4, Q('Tempo run', 4.5, '3 mi at half-marathon effort'), 10],
@@ -785,10 +785,10 @@ const SEASON_HALF = [
   [4, Q('Tempo run', 5, '3.5 mi at half-marathon effort'), 11], [4.5, Q('Intervals', 5, IV(4, '1 mi at 10K effort', '180 s jog')), 12],
   [3.5, Q('Easy run', 3.5, STR(6)), 9], [4, Q('Tempo run', 5, '4 mi at half-marathon effort'), 12],
   [3, Q('Tempo run', 3.5, '2 mi at half-marathon effort'), 7],
-  /* 36: Ventura Sun Aug 22 */ [2.5, RECQ, 13.1],
+  /* 36: Ventura Sun Aug 22 */ [2.5, RECQ, 2, 'rec'],
   [3, Q('Intervals', 4, HILL(6, 60)), 6, 'trail'], [3.5, Q('Intervals', 5, HILL(8, 90)), 9, 'trail'],
   [4, Q('Intervals', 5, HILL(8, 90)), 10, 'trail'], [2, Q('Tempo run', 3, '1.5 mi steady, comfortably hard'), 6, 'trail'],
-  /* 41: Spartan Trail Half Sat Sep 25 */ [3, RECQ, 2, 'rec']
+  /* 41: after Spartan Trail Half Sat Sep 25 */ [3, RECQ, 2, 'rec']
 ];
 const SEASON_FULL = SEASON_HALF.slice(0, 23).concat([
   [3, Q('Tempo run', 4, '2 mi steady, comfortably hard'), 7], [3, Q('Intervals', 4, IV(5, '800 m at 5K–10K effort', '120 s jog')), 8],
@@ -798,7 +798,7 @@ const SEASON_FULL = SEASON_HALF.slice(0, 23).concat([
   [5, Q('Tempo run', 6, '3 mi comfortably hard'), 15], [5, Q('Tempo run', 7, '5 mi at marathon effort'), 16],
   [5, Q('Intervals', 6, IV(4, '1 mi at 10K effort', '180 s jog')), 18], [4, Q('Tempo run', 6, '4 mi at marathon effort'), 13],
   [3, Q('Tempo run', 4, '2 mi at marathon effort'), 8],
-  /* 36: Ventura Marathon Sun Aug 22 */ [2, RECQ, 26.2],
+  /* 36: Ventura Marathon Sun Aug 22 */ [2, RECQ, 2, 'rec'],
   [3, Q('Easy run', 3, 'Easy, no watch'), 4], [3, Q('Intervals', 4, HILL(6, 60)), 7, 'trail'],
   [3.5, Q('Intervals', 5, HILL(8, 90)), 9, 'trail'], [2, Q('Tempo run', 3, '1.5 mi steady, comfortably hard'), 6, 'trail'],
   [3, RECQ, 2, 'rec']
@@ -868,7 +868,7 @@ const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest pres
 
 /* ================= storage ================= */
 const KEY = 'blocks.v2', TKEY = 'blocks.timers', THEME_KEY = 'blocks.theme', SYNC_KEY = 'blocks.sync';
-const DEFAULT_START = '2026-12-12';
+const DEFAULT_START = '2026-12-13';
 const blankSettings = () => ({u:0, start:DEFAULT_START, units:{lift:'lb', dist:'mi', body:'kg'}, goal:65, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:PROGRAM_VERSION, protein:150, ramp:'', race:'', k5:'', preset:4, season:'half'});
 const blankDoc = () => ({version:7, settings:blankSettings(), days:{}});
 function cleanLift(L){
@@ -1007,6 +1007,9 @@ function upgradeProgram(){ const old = S().pv || 1; if (old >= PROGRAM_VERSION) 
     const map = [2, 1, 0, 3, 4, 5, 6], ov = {};
     for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && (k < key(TODAY) || (k === key(TODAY) && k < SEASON_START))) ov[k] = map[v];
     S().start = SEASON_START; S().preset = 4; S().ov = ov; S().program = null; }
+  if (old < 19) { /* cycle shifted a day: starts Sun Dec 13; earlier days keep their session, today and later follow the new cycle */
+    const ov = {}; for (const [k, v] of Object.entries(S().ov)) if (Number.isInteger(v) && k < key(TODAY)) ov[k] = v;
+    S().start = SEASON_START; S().ov = ov; }
   S().pv = PROGRAM_VERSION; S().u = Date.now(); lsSet(KEY, data); return true; }
 upgradeProgram();
 const START = () => parseKey(S().start);
