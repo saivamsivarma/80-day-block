@@ -1,0 +1,7 @@
+{
+  "name": "blocks-tests",
+  "private": true,
+  "description": "Checks for the Blocks app. Not needed to run it.",
+  "scripts": { "test": "node run.js" },
+  "devDependencies": { "playwright": "^1.40.0" }
+}
