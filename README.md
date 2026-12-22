@@ -2,11 +2,11 @@
 
 Gym and run tracker for a 2027 race season with a "Dorito" (V-taper) lifting block: three lifting days back to back (push, legs & abs, pull) and three runs (a short easy run, a midweek long run and a short hard run) with target times that get faster each week built week by week toward Santa Cruz Westside Half, Wicked Wine Run 5K, Yosemite Half, Bay to Breakers 12K, Ventura (half or full marathon) and Spartan Trail Half, with lighter leg days around races and a recovery checklist.
 
-- Today: a week of day blocks that fill as you log, weight/protein/legs check-ins, then the day's session: exercise cards with every set next to last time's, -/+ for weight and reps, warm-up and superset sets, a full-screen rest timer, run logging with pace, and a recovery checklist
+- Today: a week of day blocks that fill as you log, weight/protein/legs check-ins, then the day's session: exercise cards with every set next to last time's, -/+ for weight and reps, warm-up and superset sets, stalled-lift suggestions, a full-screen rest timer, run logging with pace, and a recovery checklist
 - Week: what is planned or logged each day, weekly totals and the countdown to the next race
 - Progress: readiness for the next key race (long runs and easy pace against the plan, finish estimate), weekly running distance, sets per muscle, lift records and recent sessions
 - Setup: edit the program, units, rest timer, appearance, cloud sync and backup
 
 Open it on your phone at https://saivamsivarma.github.io/80-day-block/ and use Add to Home Screen. It works offline after the first visit.
 
-Data stays in your browser unless you turn on Cloud sync (Setup → Cloud sync), which stores it in your own free Supabase project.
+Blocks reminds you to save a backup when the last one is more than two weeks old. Data stays in your browser unless you turn on Cloud sync (Setup → Cloud sync), which stores it in your own free Supabase project.

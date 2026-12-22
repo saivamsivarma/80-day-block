@@ -227,6 +227,10 @@ button.blkhead{width:100%;text-align:left}
 .exdots i.on{background:var(--accent);border-color:var(--accent)}
 .exdots.ok i.on{background:var(--good);border-color:var(--good)}
 .exnote{margin:10px 14px 0;padding:8px 10px;border-radius:10px;background:var(--pr-bg);color:var(--pr-fg);font-size:14px}
+.exstall{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 14px 0;min-height:46px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--pr-bg);color:var(--pr-fg);font-size:14px;font-weight:600}
+.exstall button{height:34px;padding:0 12px;border-radius:8px;background:var(--surface);color:var(--fg);font-size:13px;font-weight:600;white-space:nowrap}
+.stl{color:var(--pr-fg);font-weight:600}
+.lnk{color:var(--accent);font-weight:600;padding:6px 0;margin:-6px 0}
 .setcap{display:flex;justify-content:space-between;gap:10px;margin:12px 14px 6px;font-size:12px;color:var(--muted)}
 .setlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .setlist li+li{border-top:1px solid var(--line)}
@@ -374,10 +378,11 @@ button.setrow:active{background:var(--surface-2)}
 .kv div{padding:10px;border-radius:12px;background:var(--surface-2)}
 .kv b{display:block;font-family:var(--font-data);font-size:16px;font-weight:600;white-space:nowrap}
 .kv small{font-size:12px;line-height:1.3;display:block;color:var(--muted)}
-.vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
 .vbar{position:relative;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
 .vbar u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--good) 18%,transparent)}
 .vbar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px}
+.vbar i.hf{background:color-mix(in srgb,var(--accent) 45%,var(--surface))}
 .vrow.zero{color:var(--muted)}
 .vrow b{font-family:var(--font-data);text-align:right;font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -523,8 +528,12 @@ button.setrow:active{background:var(--surface-2)}
 .tpill i{flex:1}
 .hasrest .app{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 .hasrest .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+.tbar{gap:8px}
+.tpill{min-width:0;white-space:nowrap}
+.tpill em{font-style:normal;font-family:var(--font-body);font-size:13px;font-weight:500;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.tpill.run{height:44px;border-radius:14px;background:var(--accent);color:var(--accent-ink);padding-right:16px;text-align:left}
 .tpill b{font-family:var(--font-body);font-weight:600}
-.tpill button{height:30px;padding:0 10px;border-radius:999px;background:rgba(127,127,127,.28);color:inherit;font-family:var(--font-body);font-size:12px;font-weight:600}
+.tpill button[data-skip]{height:30px;padding:0 10px;border-radius:999px;background:rgba(127,127,127,.28);color:inherit;font-family:var(--font-body);font-size:12px;font-weight:600}
 .tfull{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);text-align:center}
 .tfull .ttop{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center}
 .tfull .tmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%}
@@ -562,6 +571,7 @@ button.setrow:active{background:var(--surface-2)}
   <section id="v-today">
     <div class="prestart" id="tPre" hidden></div>
     <div class="prestart missrow" id="tMiss" hidden></div>
+    <div class="prestart missrow" id="tBk" hidden></div>
     <header>
       <div class="topbar">
         <label class="dp"><span id="dpLabel"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="dp" aria-label="Pick a date"></label>
@@ -648,8 +658,8 @@ button.setrow:active{background:var(--surface-2)}
       <div class="sgroup"><h2>Appearance</h2><div class="sbox" id="apBox"></div></div>
       <div class="sgroup"><h2>Cloud sync</h2><div class="sbox" id="syncBox"></div></div>
       <div class="sgroup"><h2>Backup</h2><div class="sbox">
-        <p class="calc">Everything lives on this phone unless cloud sync is on. Copy a backup now and then.</p>
-        <div class="btnrow"><button class="btn small" type="button" id="bkCopy">Copy backup</button><button class="btn small" type="button" id="bkFile">Download file</button></div>
+        <p class="calc">Everything lives on this phone unless cloud sync is on. <strong id="bkLast"></strong></p>
+        <div class="btnrow"><button class="btn small" type="button" id="bkCopy">Copy backup</button><button class="btn small" type="button" id="bkFile">Save file</button></div>
         <label class="field">Restore from a backup<textarea id="bkIn" placeholder="Paste a backup here" rows="3"></textarea></label>
         <div class="btnrow"><button class="btn small" type="button" id="bkRestore">Restore</button></div>
       </div></div>
@@ -935,6 +945,11 @@ const exKey = n => { const k = norm(n); return ALIAS[k] || k; };
 const MUSCLE_RULES = [[/rear delt|face pull|lateral raise|shoulder press|overhead press|military/, 'Shoulders'], [/triceps|pushdown|skull|\bdips?\b/, 'Triceps'], [/leg curl|hamstring|romanian|rdl|good morning/, 'Hamstrings'], [/calf/, 'Calves'], [/crunch|plank|knee raise|ab wheel|leg raise|core|sit-?up/, 'Core'], [/squat|leg press|lunge|leg extension|step-?up|split/, 'Quads'], [/hip thrust|glute|bridge/, 'Glutes'], [/curl/, 'Biceps'], [/\brow\b|pulldown|pull-?up|chin-?up|deadlift|lat\b/, 'Back'], [/press|bench|fly|flye|push-?up|chest/, 'Chest']];
 const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'];
 const muscleOf = n => { const k = norm(n); for (const [re, m] of MUSCLE_RULES) if (re.test(k)) return m; return 'Other'; };
+/* Muscles that help on a lift get half a set. First match wins */
+const HELPERS = [[/leg curl|leg extension|calf|raise|\bfly|flye|face pull|curl|crunch|plank|ab wheel|core|sit-?up|pushdown|triceps|skull|straight.?arm/, []], [/shoulder press|overhead press|military/, ['Triceps']], [/\bdips?\b/, ['Chest', 'Shoulders']],
+  [/romanian|\brdl\b|good morning/, ['Glutes']], [/deadlift/, ['Hamstrings', 'Glutes']], [/hip thrust|bridge/, ['Hamstrings']], [/squat|leg press|lunge|step-?up/, ['Glutes']],
+  [/\brow\b/, ['Biceps', 'Shoulders']], [/pulldown|pull-?up|chin-?up/, ['Biceps']], [/press|bench|push-?up/, ['Triceps', 'Shoulders']]];
+const helpersOf = n => { const k = norm(n); for (const [re, m] of HELPERS) if (re.test(k)) return m; return []; };
 const COMPOUND = /(squat|deadlift|bench|shoulder press|overhead press|chest press|incline db press|\brow\b|pull-?up|chin-?up|leg press|hip thrust|lunge|romanian|\brdl\b|pulldown)/i;
 
 /* ================= storage ================= */
@@ -1000,6 +1015,7 @@ function cleanSettings(s, fromOld){
   if (!fromOld && s.notify === true) o.notify = true;
   if (s.exset && typeof s.exset === 'object') for (const [k, v] of Object.entries(s.exset)) if (k.length <= 60 && v && typeof v === 'object') {
     const e = {}; if (typeof v.note === 'string' && v.note.trim()) e.note = v.note.slice(0, 140); if (Number.isInteger(v.rest) && v.rest >= 15 && v.rest <= 600) e.rest = v.rest;
+    if (typeof v.r === 'string' && /^\d{1,2}–\d{1,2}$/.test(v.r)) e.r = v.r; if (isKey(v.st)) e.st = v.st; if (isKey(v.lt)) e.lt = v.lt;
     if (Object.keys(e).length) o.exset[k] = e;
   }
   if (!fromOld) { o.program = cleanProgram(s.program); o.pv = Number.isInteger(s.pv) ? s.pv : 1; }
@@ -1120,11 +1136,16 @@ let tfOpen = false, tfGo = 0, tfWake = null, lateAt = 0, tfBig = !!lsGet('blocks
 const TF_C = 2 * Math.PI * 54;
 function wake(on){ try { if (on && !tfWake && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(l => { tfWake = l; l.addEventListener('release', () => { if (tfWake === l) tfWake = null; }); }, () => {}); else if (!on && tfWake) { tfWake.release(); tfWake = null; } } catch (e) {} }
 function startRest(sec){ timers.rest = {end:Date.now() + sec * 1000, dur:sec}; saveTimers(); audio(); tfOpen = true; renderTimer(); }
+/* The dock bar: rest and run timers side by side, on every tab */
+function renderBar(){
+  const bar = $('#tbar'), t = timers.rest, u = timers.run, sig = (t ? 'r' : '') + (u ? 'u' : '');
+  if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; bar.hidden = !sig; document.body.classList.toggle('hasrest', !!sig);
+    bar.innerHTML = (u ? '<button class="tpill run" type="button" data-tk="run" aria-label="Open the run timer"><b>Run</b><span id="tbR"></span><i></i><em id="tbS"></em></button>' : '') + (t ? '<span class="tpill" data-tk="rest"><b>Rest</b><span id="tbT"></span><i></i><button type="button" data-skip="1">Skip</button></span>' : ''); }
+  if (t) $('#tbT').textContent = mmss(t.end - Date.now());
+  if (u) { const now = Date.now(), iv = u.iv; $('#tbR').textContent = mmss(now - u.start); $('#tbS').textContent = t ? '' : iv ? (iv.phase === 'work' ? 'Rep ' + (u.laps.length + 1) + ' of ' + iv.n : iv.phase === 'rest' ? 'Next rep ' + mmss(iv.restEnd - now) : u.laps.length >= iv.n ? 'Cool down' : 'Warm up') : u.rw ? rwText(u, now).replace(' left', '') : u.laps.length ? 'Lap ' + (u.laps.length + 1) : ''; }
+}
 function renderTimer(){
-  const t = timers.rest, bar = $('#tbar');
-  if (t) { if (!bar.firstChild) bar.innerHTML = '<span class="tpill" data-tk="rest"><b>Rest</b><span id="tbT"></span><i></i><button type="button" data-skip="1">Skip</button></span>'; $('#tbT').textContent = mmss(t.end - Date.now()); bar.hidden = false; }
-  else if (!bar.hidden) { bar.hidden = true; bar.innerHTML = ''; }
-  document.body.classList.toggle('hasrest', !!t);
+  const t = timers.rest; renderBar();
   const el = $('#tfull'), now = Date.now();
   if (!t && tfGo && now - tfGo < 2600) {
     el.className = 'tfull go' + (tfBig ? ' big' : ''); el.hidden = false; $('#tfLabel').textContent = 'Rest over'; $('#tfTime').textContent = 'Go'; $('#tfOf').textContent = '';
@@ -1163,7 +1184,7 @@ function tick(){
   renderTimer(); tickGym(); tickRun();
 }
 setInterval(tick, 500);
-$('#tbar').addEventListener('click', e => { if (e.target.closest('[data-skip]')) { delete timers.rest; saveTimers(); renderTimer(); return; } if (e.target.closest('[data-tk]')) { tfOpen = true; renderTimer(); } });
+$('#tbar').addEventListener('click', e => { if (e.target.closest('[data-skip]')) { delete timers.rest; saveTimers(); renderTimer(); return; } const k = e.target.closest('[data-tk]'); if (!k) return; if (k.dataset.tk === 'run') { rtOpen = true; renderRunFull(); } else { tfOpen = true; renderTimer(); } });
 $('#tfMin').addEventListener('click', () => { tfOpen = false; tfGo = 0; renderTimer(); });
 $('#tfCtl').addEventListener('click', e => {
   const b = e.target.closest('[data-tf]'); if (!b) return; const a = b.dataset.tf, t = timers.rest;
@@ -1219,9 +1240,33 @@ function lastFor(name, d){
   const i = planIdx(d), hit = ses.find(x => planIdx(parseKey(x.k)) === i); if (hit) hit.same = true;
   return hit || ses[0];
 }
+/* Stalled: the last three full sessions beat neither the best set nor the best average from before them. Deload and light race-week sessions don't count,
+   and after a reset the lift gets four sessions to climb back before it is flagged again */
+function stalled(name, beforeKey){
+  const o = S().exset[exKey(name)] || {}, ses = exSessions(name, beforeKey || '9999', 14).filter(x => { const d = parseKey(x.k); return !(d >= START() && (isDeload(d) || /\(light\)/.test(planFor(d).title))); });
+  if (ses.length < 4 || dayDiff(parseKey(ses[0].k), TODAY) > 28) return 0;
+  if (o.st && ses.filter(x => x.k > o.st).length < 4) return 0;
+  const top = x => Math.max(...x.sets.map(L => liftScore(L.w, L.r))), avg = x => x.sets.reduce((a, L) => a + liftScore(L.w, L.r), 0) / x.sets.length, up = (a, b) => a > b * 1.003;
+  let n = 0;
+  for (let i = 0; i < ses.length - 1; i++) { const old = ses.slice(i + 1), bt = Math.max(...old.map(top)), ba = Math.max(...old.map(avg)); if (up(top(ses[i]), bt) || up(avg(ses[i]), ba)) break; n++; }
+  return n >= 3 ? n : 0;
+}
+/* The other end of the rep range from where it is stuck */
+const altReps = r => { const p = parseReps(r); return p.sec ? '' : p.hi >= 15 ? '10–12' : p.hi >= 12 ? '6–8' : p.hi >= 9 ? '5–7' : '8–10'; };
+const lighter = w => Math.max(liftInc(), Math.round(w * 0.9 / liftInc()) * liftInc());
+function openStall(it){
+  const last = lastFor(it.n, cur), top = last ? Math.max(...last.sets.map(L => L.w || 0)) : 0, alt = altReps(it.r), n = stalled(it.n, key(cur)), U = S().units.lift, own = exCfg(it.n).r;
+  openExSheet(it.n, '<p>No progress in ' + n + ' sessions. Pick one change and give it a few weeks.</p><ul class="rlist">' +
+    (top ? '<li><button type="button" data-stall="light"><span class="nm">Go lighter, then rebuild<small>' + fmtN(lighter(top), 2) + ' ' + U + ' × ' + it.rp.hi + ' today, about 10% down. Add weight again as you hit every rep.</small></span></button></li>' : '') +
+    (alt ? '<li><button type="button" data-stall="reps" data-r="' + alt + '"><span class="nm">Work at ' + alt + ' reps<small>' + (parseReps(alt).hi < it.rp.hi ? 'Heavier sets' : 'Lighter sets') + ' for this exercise from now on, instead of ' + esc(it.r) + '.</small></span></button></li>' : '') +
+    '<li><button type="button" data-stall="swap"><span class="nm">Swap it today<small>Same muscle, different movement.</small></span></button></li></ul>' +
+    (own ? '<button class="btn" type="button" data-stall="plan">Back to the program\'s reps</button>' : '') + '<button class="btn" type="button" data-stall="keep">Keep going as is</button>');
+  stallFor = it;
+}
+let stallFor = null;
 function exCfg(name){
   const o = S().exset[exKey(name)] || {};
-  return {note:o.note || '', rest:o.rest || (COMPOUND.test(name) ? Math.max(S().rest, 150) : S().rest)};
+  return {note:o.note || '', r:o.r || '', lt:o.lt || '', rest:o.rest || (COMPOUND.test(name) ? Math.max(S().rest, 150) : S().rest)};
 }
 function setExCfg(name, patch){
   const all = S().exset, k = exKey(name), o = Object.assign({}, all[k] || {}, patch);
@@ -1240,6 +1285,7 @@ function gymPlan(d, r){
   return list.filter(it => !skip.has(exKey(it.n)) || r.lifts.some(L => exKey(L.ex) === exKey(it.n))).map(it => {
     if (!it.s) { const last = exSessions(it.n, key(d), 1)[0]; it.s = last ? last.sets.length : 3; }
     if (!it.r) it.r = COMPOUND.test(it.n) ? '6–10' : '8–12';
+    it.r = exCfg(it.n).r || it.r;
     it.rp = parseReps(it.r); return it;
   });
 }
@@ -1256,6 +1302,7 @@ let gAct = null, gEdit = null, gW = '', gR = '', gRir = null, gWu = false, gSS =
 function suggest(name, rp, setNo){
   const last = lastFor(name, cur); if (!last) return null;
   const sets = last.sets, ref = sets[Math.min(setNo, sets.length - 1)], top = sets.reduce((a, b) => (b.w || 0) > (a.w || 0) ? b : a);
+  if (top.w && exCfg(name).lt === key(cur)) return {w:lighter(top.w), r:rp.hi, why:'reset'};
   if (rp.sec || rp.lo === rp.hi) return {w:ref.w, r:ref.r, why:'same'};
   if (isDeload(cur)) return {w:ref.w, r:Math.max(1, Math.min(ref.r, rp.lo)), why:'deload'};
   if (sets.every(L => L.r >= rp.hi) && top.w) return {w:Math.round((top.w + liftInc()) * 100) / 100, r:rp.lo, why:'up'};
@@ -1316,6 +1363,8 @@ function renderGym(idx){
     let h = open + '<div class="exhead"><div class="exname"><b>' + esc(name) + '</b><small>' + grp + esc(muscleOf(name)) + ', ' + tgt + ' × ' + esc(it.r) + ', rest ' + fmtRest(c.rest) + (it.orig ? '. Swapped from ' + esc(it.orig) : '') + '</small></div>' + dots + '</div>';
     h += '<div class="extools"><button type="button" data-gact="hist">History</button>' + (it.plan && !mine.length ? '<button type="button" data-gact="swap">Swap</button>' : '') +
       (plateLoaded(name) ? '<button type="button" data-gact="warm">Warm-up</button>' + (SLED.test(name) ? '<button type="button" data-gact="plates">Plates</button>' : '') : '') + '</div><p class="exout" id="plateOut" hidden></p>';
+    { const st = c.lt === key(d) ? 0 : stalled(name, key(d)); /* stays put after the first set, so the Add button doesn't move */
+      if (st) h += '<p class="exstall"><span>No progress in ' + st + ' sessions</span>' + (done ? '' : '<button type="button" data-gact="stall">What to try</button>') + '</p>'; }
     if (c.note) h += '<p class="exnote">' + esc(c.note) + '</p>';
     h += '<p class="setcap"><span>This session</span><span>' + (last ? 'Last ' + (last.same ? esc(planFor(d).title.split(' + ')[0]) : 'time') + ', ' + fMD.format(parseKey(last.k)) : 'First time') + '</span></p>';
     let n = 0;
@@ -1324,7 +1373,7 @@ function renderGym(idx){
         (L.rir != null ? '<small>RIR ' + L.rir + '</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + (!L.wu && was[n - 1] ? '<span class="was">' + setTxt(was[n - 1]) + '</span>' : '') + '</button></li>'; }).join('');
     for (let q = done; q < tgt; q++) {
       const nxt = q === done, tg = nxt ? nextTarget(name, r) : null;
-      const why = !tg ? '' : tg.why === 'up' ? 'Up ' + fmtN(liftInc(), 1) + ' ' + U.lift + ': you hit ' + rp.hi + ' on every set' : tg.why === 'rep' ? 'One more rep than last time' : tg.why === 'deload' ? 'Deload: stop 3–4 reps short' : '';
+      const why = !tg ? '' : tg.why === 'up' ? 'Up ' + fmtN(liftInc(), 1) + ' ' + U.lift + ': you hit ' + rp.hi + ' on every set' : tg.why === 'rep' ? 'One more rep than last time' : tg.why === 'deload' ? 'Deload: stop 3–4 reps short' : tg.why === 'reset' ? 'Lighter on purpose: clean reps, then build back' : '';
       h += '<li><div class="setrow"><span class="sn ' + (nxt ? 'next' : 'pend') + '">' + (q + 1) + '</span><span class="sv tg">' + (nxt ? (tg ? 'Aim for ' + setLong(tg.w, tg.r, rp.sec) + (why ? '<small>' + why + '</small>' : '') : 'Pick a starting weight') : '') + '</span>' + (was[q] ? '<span class="was">' + setTxt(was[q]) + '</span>' : '') + '</div></li>';
     }
     h += '</ol>';
@@ -1437,6 +1486,7 @@ function exHistHtml(name, fromDay){
   return '<p class="calc">' + esc(muscleOf(name)) + '</p>' + chart +
     '<label class="field">Your notes<textarea data-exf="note" maxlength="140" rows="2" placeholder="Seat 4, pin 6, close grip…">' + esc(c.note) + '</textarea></label>' +
     '<div class="field">Rest after each set<span class="seg sm">' + [60, 90, 120, 150, 180, 240].map(s => '<button type="button" data-exrest="' + s + '" aria-pressed="' + (c.rest === s) + '">' + fmtRest(s) + '</button>').join('') + '</span></div>' +
+    (c.r ? '<p class="calc">Working at ' + c.r + ' reps instead of the program\'s range. <button class="lnk" type="button" data-exreps="1">Use the program\'s</button></p>' : '') +
     (ses.length ? '<p class="rgroup">Recent sessions</p><ul class="rlist">' + ses.slice(0, 6).map(s => '<li><span class="nm">' + fShort.format(parseKey(s.k)) + '</span><span class="pt">' + s.sets.map(setTxt).join(' · ') + '</span></li>').join('') + '</ul>' : '<p class="rnote">No sessions logged yet.</p>') +
     (canSkip ? '<button class="btn" type="button" data-exskip="1">Skip it today</button>' : '');
 }
@@ -1451,7 +1501,15 @@ $('#exSheet').addEventListener('click', e => {
   if (e.target === e.currentTarget) { closeExSheet(); return; }
   const rb = e.target.closest('[data-exrest]');
   if (rb && exSheetName) { setExCfg(exSheetName, {rest:Number(rb.dataset.exrest)}); rb.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === rb)); return; }
+  if (e.target.closest('[data-exreps]') && exSheetName) { setExCfg(exSheetName, {r:''}); toast('Back to the program\'s reps'); closeExSheet(); return; }
   if (e.target.closest('[data-exskip]') && exSheetName) { const r = rec(cur), k = exKey(exSheetName); r.gs = (r.gs || []).filter(x => x !== k).concat(k); if (r.gx) { r.gx = r.gx.filter(n => exKey(n) !== k); if (!r.gx.length) delete r.gx; } save(); toast(exSheetName + ' skipped today'); closeExSheet(); renderStat(); }
+});
+$('#exSheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-stall]'); if (!b || !stallFor) return; const it = stallFor, a = b.dataset.stall, day = key(cur); stallFor = null;
+  if (a === 'swap') { openSwap(it); return; }
+  setExCfg(it.n, a === 'light' ? {st:day, lt:day} : a === 'reps' ? {st:day, r:b.dataset.r} : a === 'plan' ? {st:day, r:''} : {st:day});
+  closeExSheet(); gymActivate(it.n, peek(cur) || blankRec()); renderGym();
+  toast(a === 'light' ? 'Lighter today. Build it back up from here.' : a === 'reps' ? it.n + ' is now ' + b.dataset.r + ' reps' : a === 'plan' ? 'Back to the program\'s reps' : 'Okay, no reminder for four sessions');
 });
 $('#exSheet').addEventListener('change', e => { if (e.target.dataset.exf === 'note' && exSheetName) { setExCfg(exSheetName, {note:e.target.value.trim().slice(0, 140)}); toast('Note saved'); } });
 
@@ -1459,11 +1517,12 @@ $('#gymLog').addEventListener('click', e => {
   const b = e.target.closest('[data-gact]'), card = e.target.closest('.excard'), r0 = peek(cur) || blankRec();
   if (!b) return;
   const a = b.dataset.gact;
-  if (a === 'start') { const r = rec(cur); r.gymIn = nowHM(); delete r.gOut; save(); audio(); renderGym(); renderStat(); return; }
+  if (a === 'start') { const r = rec(cur); r.gymIn = nowHM(); delete r.gOut; save(); audio(); renderGym(); renderStat(); renderBkNudge(); return; }
   if (a === 'open') { openCard(card, r0); return; }
   if (a === 'next') { gymActivate(b.dataset.name, r0); renderGym(); $('.excard.active').scrollIntoView({block:'start', behavior:'smooth'}); return; }
   if (a === 'more') { gMore = true; renderGym(); return; }
   if (a === 'swap') { const it = gymPlan(cur, r0).find(x => exKey(x.n) === exKey(card.dataset.name)); if (it) openSwap(it); return; }
+  if (a === 'stall') { const it = gymPlan(cur, r0).find(x => exKey(x.n) === exKey(card.dataset.name)); if (it) openStall(it); return; }
   if (a === 'hist') { openExSheet(card.dataset.name, exHistHtml(card.dataset.name, true), card.dataset.name); return; }
   if (a === 'w-' || a === 'w+') { const v = Math.max(0, (parseFloat(gW) || 0) + (a === 'w+' ? 1 : -1) * liftInc()); gW = v ? String(Math.round(v * 100) / 100) : ''; $('#gW').value = gW; plateHint(); vib(6); return; }
   if (a === 'r-' || a === 'r+') { const st = parseReps((gymPlan(cur, r0).find(it => exKey(it.n) === gAct) || {}).r).sec ? 5 : 1, v = Math.max(1, (parseInt(gR, 10) || 0) + (a === 'r+' ? st : -st)); gR = String(v); $('#gR').value = gR; vib(6); return; }
@@ -1508,14 +1567,21 @@ function tickGym(){
 }
 
 /* ================= run ================= */
+/* Was this an easy run? Planned days answer that. Runs the program knows nothing about (before week 1, or extra) count unless they look hard:
+   effort 4 or 5, short timed reps, or a note that says so. A 5K test is never easy pace. */
+function easyRun(d, run){
+  const p = d >= START() ? planFor(d) : null;
+  if (p && p.run) return /Easy|Long|Recovery/.test(p.run.kind) && p.title !== '5K test run';
+  const l = (run.laps || []).slice().sort((a, b) => a - b);
+  return !(run.eff >= 4) && !(l.length >= 3 && l[l.length >> 1] < 360) && !/interval|tempo|race|repeat|sprint/i.test(run.note || '');
+}
 /* Easy pace (seconds per mile) from timed easy and long runs in the last 6 weeks; other targets are offsets from it */
 function easyPace(asOf){
   const at = asOf || TODAY;
   let s = 0, m = 0, s2 = 0, m2 = 0;
   for (const [k, r] of Object.entries(data.days)) {
     if (!r.run || !r.run.dist || !r.run.sec) continue; const d = parseKey(k), ago = dayDiff(d, at); if (ago < 0 || ago > 42) continue;
-    const kind = d >= START() && planFor(d).run ? planFor(d).run.kind : '';
-    s2 += r.run.sec; m2 += r.run.dist; if (!kind || /Easy|Long|Recovery/.test(kind)) { s += r.run.sec; m += r.run.dist; }
+    s2 += r.run.sec; m2 += r.run.dist; if (easyRun(d, r.run)) { s += r.run.sec; m += r.run.dist; }
   }
   const e = m ? s / m : m2 ? s2 / m2 : 0; return e >= 240 && e <= 1500 ? e : 0;
 }
@@ -1710,7 +1776,7 @@ function renderToday(){
   $('#tNote').textContent = p.note; $('#tNoteBtn').hidden = !p.note; showNote(/^(Race week|Just after|Lighter legs)/.test(p.note || ''));
   { const nr = S().season ? nextRace(d) : null, n = nr ? dayDiff(d, parseKey(nr.d)) : 0, el = $('#tRace'); el.hidden = !(n >= 1 && n <= 14); if (!el.hidden) el.textContent = nr.n + (n === 1 ? ' is tomorrow' : ' in ' + n + ' days'); }
   runOpen = false;
-  if (ckOpen !== 'pr') ckOpen = ''; renderChecks(); renderMiss(); renderTools(); computeAuto(); applyFolds();
+  if (ckOpen !== 'pr') ckOpen = ''; renderChecks(); renderMiss(); renderBkNudge(); renderTools(); computeAuto(); applyFolds();
   renderStat(); renderGym(); renderRun(); renderRec();
   $('#dpLabel').textContent = (wk >= 1 ? 'Week ' + wk + ', ' : 'Before week 1, ') + fMD.format(d);
   $('#dp').value = key(d);
@@ -1922,15 +1988,15 @@ function renderProgress(){
   $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. The pale bar is this week\'s plan.' + (S().season ? '' : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
   $('#pRunKv').innerHTML = '<div><b>' + fmtN(distIn(thisWk), 1) + '/' + fmtN(distIn(planWk), 1) + '</b><small>this week, ' + U.dist + '</small></div><div><b>' + (longest ? fmtDist(longest) : '—') + '</b><small>longest run</small></div><div><b>' + (pD ? paceTxt(pD, pS) : '—') + '</b><small>4-week pace</small></div>';
   // sets per muscle this week
-  const ws = weekStartOf(TODAY), sets = {}; let tot = 0;
-  for (let i = 0; i < 7; i++) { const r = peek(addDays(ws, i)); if (!r) continue; for (const L of r.lifts) { if (L.wu) continue; const m = muscleOf(L.ex); sets[m] = (sets[m] || 0) + 1; tot++; } }
-  const groups = MUSCLES.concat(sets.Other ? ['Other'] : []), vmx = Math.max(22, ...Object.values(sets));
-  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + ', ' + tot + ' working sets. The shaded band is 10–20 sets, a common range for growth.';
-  $('#pVol').innerHTML = !tot ? '<p class="rnote">No sets logged this week yet. Each muscle\'s weekly sets show here as you train.</p>' : groups.map(g => { const n = sets[g] || 0; return '<div class="vrow' + (n ? '' : ' zero') + '"><span>' + g + '</span><span class="vbar"><u style="left:' + (10 / vmx * 100) + '%;width:' + (10 / vmx * 100) + '%"></u><i style="width:' + (n / vmx * 100) + '%"></i></span><b>' + n + '</b></div>'; }).join('');
+  const ws = weekStartOf(TODAY), sets = {}, half = {}; let tot = 0;
+  for (let i = 0; i < 7; i++) { const r = peek(addDays(ws, i)); if (!r) continue; for (const L of r.lifts) { if (L.wu) continue; const m = muscleOf(L.ex); sets[m] = (sets[m] || 0) + 1; tot++; for (const x of helpersOf(L.ex)) half[x] = (half[x] || 0) + 0.5; } }
+  const groups = MUSCLES.concat(sets.Other ? ['Other'] : []), vmx = Math.max(22, ...groups.map(g => (sets[g] || 0) + (half[g] || 0)));
+  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + ', ' + tot + ' working sets. Solid is direct work, pale is half credit for helping on another lift. The band is 10–20 sets, a common range for growth.';
+  $('#pVol').innerHTML = !tot ? '<p class="rnote">No sets logged this week yet. Each muscle\'s weekly sets show here as you train.</p>' : groups.map(g => { const n = sets[g] || 0, t = n + (half[g] || 0); return '<div class="vrow' + (t ? '' : ' zero') + '"><span>' + g + '</span><span class="vbar"><u style="left:' + (10 / vmx * 100) + '%;width:' + (10 / vmx * 100) + '%"></u><i class="hf" style="width:' + (t / vmx * 100) + '%"></i><i style="width:' + (n / vmx * 100) + '%"></i></span><b aria-label="' + n + ' direct, ' + fmtN(t) + ' with half credit">' + fmtN(t) + '</b></div>'; }).join('');
   // records
   const idx = liftIndex(), list = Object.entries(idx.best).sort((a, b) => b[1].last.localeCompare(a[1].last));
   $('#pRecMore').hidden = list.length <= 6; $('#pRecMore').textContent = recAll ? 'Show fewer' : 'Show all ' + list.length + ' lifts'; $('#pRec').classList.toggle('cut', list.length > 6);
-  $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + '</small></span><span class="pt"><b>' + (b.w ? fmtN(b.sc, 0) : '—') + '</b> ' + (b.w ? U.lift : '') + '</span></button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
+  $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + (stalled(b.lastName) ? '. <span class="stl">Stalled for ' + stalled(b.lastName) + ' sessions</span>' : '') + '</small></span><span class="pt"><b>' + (b.w ? fmtN(b.sc, 0) : '—') + '</b> ' + (b.w ? U.lift : '') + '</span></button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
   renderCal();
 }
 let calOff = 0, recAll = false;
@@ -1994,7 +2060,7 @@ function renderSettings(){
     '<div class="urow"><span>Notify when rest ends</span>' + swH('swNotify', S().notify, 'Notify when rest ends') + '</div>';
   $('#apBox').innerHTML = '<div class="urow"><span>Mode</span>' + segH('data-mode', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme.mode) + '</div>' +
     '<div class="urow"><span>Accent</span><span class="swatches">' + ACCENTS.map(([v, l, c]) => '<button type="button" data-accent="' + v + '" aria-pressed="' + (theme.accent === v) + '" aria-label="' + l + '" style="background:' + c + '"></button>').join('') + '</span></div>';
-  renderSync();
+  renderSync(); renderBackup();
 }
 $('#v-set').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -2028,8 +2094,30 @@ function twoTap(btn, label, fn){
   setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 4000);
 }
 const backupText = () => JSON.stringify(data);
-$('#bkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(backupText()); toast('Backup copied. Paste it somewhere safe.'); } catch (e) { $('#bkIn').value = backupText(); $('#bkIn').select(); toast('Copy the text in the box below.'); } });
-$('#bkFile').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], {type:'application/json'})); a.download = 'blocks-' + key(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove(); });
+/* Last backup on this device. With cloud sync on, a sync counts */
+const lastBackup = () => Math.max(Number(lsGet('blocks.bk', 0)) || 0, sync && sync.last || 0);
+const backedUp = () => { lsSet('blocks.bk', Date.now()); renderBackup(); if (view === 'today') renderBkNudge(); };
+const daysAgo = ms => { const n = dayDiff(new Date(ms), new Date()); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? n + ' days ago' : 'on ' + fMD.format(new Date(ms)); };
+/* Phones get the share sheet so the file can go to Files, Drive or a message; everything else downloads it */
+async function saveBackup(){
+  const name = 'blocks-' + key(new Date()) + '.json', text = backupText();
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare) {
+    const f = new File([text], name, {type:'application/json'});
+    if (navigator.canShare({files:[f]})) { try { await navigator.share({files:[f]}); backedUp(); toast('Backup saved'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); backedUp(); toast('Backup downloaded');
+}
+function renderBackup(){ const t = lastBackup(); $('#bkLast').textContent = t ? (sync && sync.last === t ? 'Last synced ' : 'Last backup ') + daysAgo(t) + '.' : 'No backup yet.'; }
+/* Nudge on Today once there is something worth losing and two weeks have passed; never in the middle of a workout */
+function renderBkNudge(){
+  const el = $('#tBk'), n = Object.values(data.days).filter(r => r.lifts.length || r.run).length, r = peek(TODAY), t = lastBackup(), now = Date.now();
+  const due = n >= 5 && now - t > 14 * 864e5 && now - (Number(lsGet('blocks.bksnz', 0)) || 0) > 7 * 864e5;
+  el.hidden = !(due && same(cur, TODAY) && $('#tMiss').hidden && !timers.run && !(r && r.gymIn && !r.gOut)); if (el.hidden) return;
+  el.innerHTML = '<div><b>' + (t ? 'Last ' + (sync && sync.last === t ? 'sync' : 'backup') + ' was ' + daysAgo(t) : 'Your log has no backup') + '</b><span>' + n + ' logged days live only on this phone' + (sync ? ' until sync works again' : '') + '.</span></div><span class="btnrow"><button class="btn small primary" type="button" data-bk="now">Back up now</button><button class="btn small" type="button" data-bk="later">Later</button></span>';
+}
+$('#tBk').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'now') saveBackup(); else { lsSet('blocks.bksnz', Date.now()); renderBkNudge(); } });
+$('#bkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(backupText()); backedUp(); toast('Backup copied. Paste it somewhere safe.'); } catch (e) { $('#bkIn').value = backupText(); $('#bkIn').select(); toast('Copy the text in the box below.'); } });
+$('#bkFile').addEventListener('click', saveBackup);
 $('#bkRestore').addEventListener('click', e => {
   let doc = null; try { doc = clean(JSON.parse($('#bkIn').value)); } catch (x) {}
   if (!doc) { toast('That doesn\'t look like a Blocks backup.'); return; }
@@ -2050,7 +2138,7 @@ const SET_DESC = {
   'Rest timer':() => fmtRest(S().rest) + (S().autoRest ? ', starts after each set' : ', started by hand'),
   'Appearance':() => ({system:'Auto', light:'Light', dark:'Dark'}[theme.mode] || 'Auto') + ', ' + (ACCENTS.find(a => a[0] === theme.accent) || ACCENTS[0])[1].toLowerCase(),
   'Cloud sync':() => sync ? 'On' : 'Off, data stays on this phone',
-  'Backup':() => 'Copy, download or restore your data', 'Install on your phone':() => 'Add Blocks to your Home Screen', 'Erase':() => 'Delete all workout data'};
+  'Backup':() => lastBackup() ? 'Last saved ' + daysAgo(lastBackup()) : 'No backup yet', 'Install on your phone':() => 'Add Blocks to your Home Screen', 'Erase':() => 'Delete all workout data'};
 const setGroups = [...document.querySelectorAll('#setMain > .sgroup')];
 let setSec = null;
 const renderSetMenu = () => { $('#setMenu').innerHTML = setGroups.map((g, i) => { const t = g.querySelector('h2').textContent; return '<button class="navrow" type="button" data-sec="' + i + '"><span>' + t + '<small>' + (SET_DESC[t] ? esc(SET_DESC[t]()) : '') + '</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'; }).join(''); };
@@ -2421,7 +2509,7 @@ function renderMiss(){
 $('#tMiss').addEventListener('click', e => {
   const b = e.target.closest('[data-miss]'), m = missInfo(); if (!b || !m) return;
   if (b.dataset.miss === 'shift') { pushBack(m.y); toast('Week shifted. Today is ' + planFor(TODAY).title.split(' + ')[0] + '.'); }
-  else { lsSet('blocks.miss', key(m.y)); renderMiss(); }
+  else { lsSet('blocks.miss', key(m.y)); renderMiss(); renderBkNudge(); }
 });
 
 /* ================= move a session ================= */
