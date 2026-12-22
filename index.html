@@ -433,6 +433,11 @@ button.setrow:active{background:var(--surface-2)}
 
 /* Dock */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--dock);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.kb .dock{display:none}
+.kb .app{padding-bottom:45vh}
+.kb .toast{bottom:16px}
+.kb .tfull.set .tmid,.kb .tfull.set .tctl{display:none}
+.kb .tfull.set .tset{margin-top:8px}
 .dock-in{max-width:520px;margin:0 auto;padding-inline:16px}
 .navbtn{height:48px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center}
 .navbtn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -552,6 +557,30 @@ button.setrow:active{background:var(--surface-2)}
 .hot .rfseg.reps i.cur{box-shadow:inset 0 0 0 2.5px var(--accent-ink)}
 .hot .btn,.hot .backbtn{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);color:inherit}
 .hot .btn.primary{background:var(--accent-ink);color:var(--accent)}
+.rftools{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.rftools .btn{height:40px}
+@media (max-height:620px){.rftools{margin-bottom:8px}.rftools .btn{height:34px}.rf .rfseg{margin-top:12px}.rf .rftime{font-size:84px}}
+.rfhold{display:none;position:relative;overflow:hidden;width:100%;max-width:420px;height:84px;border-radius:20px;background:var(--surface-2);font-size:18px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rfhold::before{content:'';position:absolute;inset:0;background:var(--accent);opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.rfhold.on::before{transform:scaleX(1);transition:transform 1s linear}
+.rfhold span{position:relative}
+.hot .rfhold{background:color-mix(in srgb,var(--accent-ink) 18%,transparent);color:inherit}
+.hot .rfhold::before{background:var(--accent-ink)}
+.rf.locked .ttop .backbtn,.rf.locked .rftools,.rf.locked .rfctl{display:none}
+.rf.locked .ttop{justify-content:flex-end}
+.rf.locked .rfhold{display:block}
+.urow small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.lkup{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.lkup b{font-size:15px}
+.lkup .btnrow{margin-top:10px}
+.lkup .btn:not(.primary){background:var(--surface)}
+.rfcue{font-size:14px;opacity:.8;margin-bottom:12px}
+.savewarn{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;max-width:496px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bad);color:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.savewarn[hidden]{display:none}
+.savewarn div{flex:1;min-width:0}
+.savewarn b{display:block;font-size:15px}
+.savewarn span{font-size:14px;line-height:1.35}
+.savewarn .btn{flex:none;background:var(--bg);color:var(--fg)}
 /* Race plan */
 .rpgoal{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:var(--fg);color:var(--bg)}
 .rpgoal small{display:block;font-size:13px;opacity:.75}
@@ -783,11 +812,11 @@ button.setrow:active{background:var(--surface-2)}
         <p class="calc">Everything lives on this phone unless cloud sync is on. <strong id="bkLast"></strong></p>
         <div class="btnrow"><button class="btn small" type="button" id="bkCopy">Copy backup</button><button class="btn small" type="button" id="bkFile">Save file</button></div>
         <label class="field">Restore from a backup<textarea id="bkIn" placeholder="Paste a backup here" rows="3"></textarea></label>
-        <div class="btnrow"><button class="btn small" type="button" id="bkRestore">Restore</button></div>
+        <div class="btnrow"><button class="btn small" type="button" id="bkRestore">Restore</button><button class="btn small" type="button" id="bkUndo" hidden></button></div>
       </div></div>
       <div class="sgroup"><h2>Install on your phone</h2><div class="sbox"><p class="calc">iPhone: open this page in Safari, tap Share, then Add to Home Screen. Android: open the browser menu and tap Install app.</p></div></div>
       <div class="sgroup"><h2>Erase</h2><div class="sbox">
-        <p class="calc">Deletes every workout, run and weigh-in on this phone. The program itself stays.</p>
+        <p class="calc">Deletes every workout, run and weigh-in, in cloud sync too. The program itself stays. You can undo it from Backup for a week.</p>
         <div class="btnrow"><button class="btn small danger" type="button" id="eraseAll">Erase all data</button></div>
       </div></div>
     </div>
@@ -825,7 +854,10 @@ button.setrow:active{background:var(--surface-2)}
 <div class="tfull" id="rfull" hidden role="dialog" aria-modal="true" aria-label="Run timer">
   <div class="ttop"><button class="backbtn" type="button" id="rfMin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Minimize</button><p class="eyebrow" id="rfLabel"></p></div>
   <div class="tmid"><p class="rfword" id="rfWord"></p><span class="rftime" id="rfTime" role="timer">0:00</span><p class="rfstate" id="rfState"></p><div class="rfseg" id="rfSeg"></div><p class="rflaps" id="rfLaps"></p></div>
+  <p class="rfcue" id="rfCue" hidden>You can lock the phone. Cues will still reach you.</p>
+  <div class="rftools"><button class="btn small" type="button" id="rfVoice"></button><button class="btn small" type="button" id="rfLock">Lock touches</button></div>
   <div class="rfctl" id="rfCtl"></div>
+  <button class="rfhold" type="button" id="rfHold"><span>Hold to unlock</span></button>
 </div>
 <div class="sheet" id="exSheet" hidden role="dialog" aria-modal="true" aria-labelledby="exTitle">
   <div class="sheet-in">
@@ -833,6 +865,7 @@ button.setrow:active{background:var(--surface-2)}
     <div id="exBody" class="exbody"></div>
   </div>
 </div>
+<div class="savewarn" id="saveWarn" role="alert" hidden><div><b>Your last change wasn't saved</b><span id="saveTxt"></span></div><button class="btn small" type="button" id="saveFix">Back up</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
 <script>
 'use strict';
@@ -858,7 +891,7 @@ const fWd = new Intl.DateTimeFormat('en-US', {weekday:'short'});
 const fShort = new Intl.DateTimeFormat('en-US', {weekday:'short', month:'short', day:'numeric'});
 const fMD = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric'});
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const PLUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -1141,6 +1174,7 @@ function cleanSettings(s, fromOld){
     if (typeof v.r === 'string' && /^\d{1,2}–\d{1,2}$/.test(v.r)) e.r = v.r; if (isKey(v.st)) e.st = v.st; if (isKey(v.lt)) e.lt = v.lt;
     if (Object.keys(e).length) o.exset[k] = e;
   }
+  if (Number.isFinite(s.wiped) && s.wiped > 0) o.wiped = s.wiped;
   if (!fromOld) { o.program = cleanProgram(s.program); o.pv = Number.isInteger(s.pv) ? s.pv : 1; }
   return o;
 }
@@ -1231,13 +1265,33 @@ const weekNo = d => Math.floor(dayDiff(START(), d) / 7) + 1;
 const peek = d => data.days[key(d)] || null;
 function rec(d){ const k = key(d); if (!data.days[k]) data.days[k] = {lifts:[]}; data.days[k].u = Date.now(); return data.days[k]; }
 const blankRec = () => ({lifts:[]});
-function save(){ lsSet(KEY, data); queueSync(); }
+/* If the phone refuses the write, give up the undo copy to make room, and if that isn't enough say so right away */
+function save(){
+  const ok = lsSet(KEY, data) || (dropPrev() && lsSet(KEY, data));
+  if (ok === saveBad) { saveBad = !ok; const el = $('#saveWarn'); el.hidden = ok; if (!ok) $('#saveTxt').textContent = 'This phone\'s storage is full or blocked. ' + (sync ? 'Keep the app open until it syncs, or back up now.' : 'Back up now, or you\'ll lose it when the app closes.'); }
+  queueSync();
+}
+let saveBad = false;
+/* One copy of the log from before the last restore or erase, kept for a week */
+const PREV = 'blocks.prev';
+const dropPrev = () => { try { if (localStorage.getItem(PREV) == null) return false; localStorage.removeItem(PREV); return true; } catch (e) { return false; } };
+const keepPrev = what => lsSet(PREV, {at:Date.now(), what, doc:data});
+const prevCopy = () => { const p = lsGet(PREV, null); if (!p || !p.doc || Date.now() - p.at > 7 * 864e5) { if (p) dropPrev(); return null; } return p; };
+function undoPrev(){
+  const p = prevCopy(), doc = p && clean(p.doc); if (!doc) return;
+  /* keep anything logged since: after an erase the day started blank, so join it to the old one; after a restore it already holds everything */
+  for (const [k, v] of Object.entries(data.days)) if ((v.u || 0) > p.at + 1500 && !dayEmpty(v)) { const o = doc.days[k]; doc.days[k] = o && p.what === 'erase' ? Object.assign({}, o, v, {lifts:o.lifts.concat(v.lifts)}) : v; }
+  replaceAll(doc); dropPrev(); setView(view); toast('Your log is back');
+}
+/* Swap in a whole log. The wipe mark tells cloud sync not to bring back days from before it */
+function replaceAll(doc){ stampAll(doc); doc.settings.wiped = doc.settings.u; data = doc; save(); }
 function saveSettings(){ S().u = Date.now(); save(); }
 let toastT = null, toastFn = null;
-function toast(msg, undo){
+function toast(msg, undo, label){
+  $('#toastBtn').textContent = label || 'Undo';
   const t = $('#toast'); $('#toastMsg').textContent = msg; toastFn = undo || null;
   $('#toastBtn').hidden = !undo; t.classList.toggle('hasbtn', !!undo); t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show'); toastFn = null; }, undo ? 5000 : 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.remove('show'); toastFn = null; }, label ? 12000 : undo ? 5000 : 2600);
 }
 $('#toastBtn').addEventListener('click', () => { const f = toastFn; toastFn = null; $('#toast').classList.remove('show'); if (f) f(); });
 const fmtDist = mi => S().units.dist === 'km' ? fmtN(mi * 1.609344, 2) + ' km' : fmtN(mi, 2) + ' mi';
@@ -1337,11 +1391,11 @@ function tick(){
   const now = Date.now();
   if (timers.rest && now >= timers.rest.end) {
     const late = now - timers.rest.end; delete timers.rest; alEnd = 0; /* ran its course: leave the locked-phone alert alone */ saveTimers(); chime(2); vib([200, 100, 200]);
-    if (document.hidden) { if (S().notify && canNotify() && Notification.permission === 'granted') notify('Rest over', 'Time for your next set.'); lateAt = now - late; }
+    if (document.hidden) { if (S().notify && !(push.on && sync) && canNotify() && Notification.permission === 'granted') notify('Rest over', 'Time for your next set.'); lateAt = now - late; }
     else if (late > 4000) toast('Rest ended ' + mmss(late) + ' ago');
     else if (tfOpen) tfGo = now; else toast('Rest over. Next set.');
   }
-  renderTimer(); tickGym(); tickRun();
+  renderTimer(); tickGym(); tickRun(); retryCues(now);
 }
 setInterval(tick, 500);
 $('#tbar').addEventListener('click', e => { if (e.target.closest('[data-skip]')) { delete timers.rest; saveTimers(); renderTimer(); return; } const k = e.target.closest('[data-tk]'); if (!k) return; if (k.dataset.tk === 'run') { rtOpen = true; renderRunFull(); } else { tfOpen = true; renderTimer(); } });
@@ -2327,6 +2381,7 @@ $('#v-set').addEventListener('click', async e => {
   else if (t.id === 'swAuto') { S().autoRest = !S().autoRest; saveSettings(); renderSettings(); }
   else if (t.id === 'swLock') lockToggle();
   else if (t.dataset.lock === 'test') lockTest();
+  else if (t.dataset.lock === 'check') lockCheck();
   else if (t.dataset.lock === 'sql') { try { await navigator.clipboard.writeText(ALERT_SQL); toast('Alert script copied'); } catch (x) { toast('Couldn\'t copy. Try again.'); } }
   else if (t.id === 'swNotify') {
     if (!S().notify) {
@@ -2363,7 +2418,7 @@ async function saveBackup(){
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); backedUp(); toast('Backup downloaded');
 }
-function renderBackup(){ const t = lastBackup(); $('#bkLast').textContent = t ? (sync && sync.last === t ? 'Last synced ' : 'Last backup ') + daysAgo(t) + '.' : 'No backup yet.'; }
+function renderBackup(){ const p = prevCopy(); $('#bkUndo').hidden = !p; if (p) $('#bkUndo').textContent = 'Undo ' + p.what + ' from ' + daysAgo(p.at).replace(/^on /, ''); const t = lastBackup(); $('#bkLast').textContent = t ? (sync && sync.last === t ? 'Last synced ' : 'Last backup ') + daysAgo(t) + '.' : 'No backup yet.'; }
 /* Nudge on Today once there is something worth losing and two weeks have passed; never in the middle of a workout */
 function renderBkNudge(){
   const el = $('#tBk'), n = Object.values(data.days).filter(r => r.lifts.length || r.run).length, r = peek(TODAY), t = lastBackup(), now = Date.now();
@@ -2373,13 +2428,14 @@ function renderBkNudge(){
 }
 $('#tBk').addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; if (b.dataset.bk === 'now') saveBackup(); else { lsSet('blocks.bksnz', Date.now()); renderBkNudge(); } });
 $('#bkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(backupText()); backedUp(); toast('Backup copied. Paste it somewhere safe.'); } catch (e) { $('#bkIn').value = backupText(); $('#bkIn').select(); toast('Copy the text in the box below.'); } });
-$('#bkFile').addEventListener('click', saveBackup);
+$('#bkFile').addEventListener('click', saveBackup); $('#saveFix').addEventListener('click', saveBackup);
+$('#bkUndo').addEventListener('click', undoPrev);
 $('#bkRestore').addEventListener('click', e => {
   let doc = null; try { doc = clean(JSON.parse($('#bkIn').value)); } catch (x) {}
   if (!doc) { toast('That doesn\'t look like a Blocks backup.'); return; }
-  twoTap(e.target, 'Tap again to replace everything', () => { stampAll(doc); data = doc; save(); $('#bkIn').value = ''; toast('Backup restored'); setView('set'); });
+  twoTap(e.target, 'Tap again to replace everything', () => { const kept = keepPrev('restore'); replaceAll(doc); $('#bkIn').value = ''; setView('set'); toast('Backup restored', kept ? undoPrev : null); });
 });
-$('#eraseAll').addEventListener('click', e => twoTap(e.target, 'Tap again to erase everything', () => { data.days = {}; S().exset = {}; saveSettings(); toast('All workout data erased'); }));
+$('#eraseAll').addEventListener('click', e => twoTap(e.target, 'Tap again to erase everything', () => { const kept = keepPrev('erase'), doc = {version:data.version, settings:Object.assign({}, S(), {exset:{}}), days:{}}; replaceAll(doc); renderBackup(); toast('All workout data erased', kept ? undoPrev : null); }));
 
 /* ================= program editor ================= */
 let edDay = 0;
@@ -2471,8 +2527,9 @@ end $$;
 
 grant execute on function public.block80_get(text) to anon, authenticated;
 grant execute on function public.block80_put(text, jsonb) to anon, authenticated;`;
-/* Locked-phone rest alerts: the app hands over a sealed push message and how long to wait; the database sends it on time */
-const ALERT_SQL = `-- Blocks rest alerts: sends one waiting alert per sync code when its rest is over.
+/* Locked-phone alerts: the app hands over sealed push messages and how long to wait; the database sends each one on time */
+const ALERT_SQL = `-- Blocks alerts, version 2: rest alerts and run cues that arrive with the phone locked.
+-- Safe to run again, and safe to run over version 1.
 create extension if not exists http with schema extensions;
 create extension if not exists pg_cron;
 
@@ -2485,15 +2542,41 @@ create table if not exists public.block80_alert (
   status int,
   note text
 );
+create table if not exists public.block80_cue (
+  code text not null,
+  n int not null,
+  due timestamptz not null,
+  endpoint text not null,
+  auth text not null,
+  body text not null,
+  primary key (code, n)
+);
 alter table public.block80_alert enable row level security;
--- No policies on purpose: only the functions below can touch this table.
+alter table public.block80_cue enable row level security;
+-- No policies on purpose: only the functions below can touch these tables.
 
--- Wakes when the next alert is due (cron allows waits of up to 59 seconds, so a long rest takes a few short hops).
+-- Only real push services can be sent to.
+create or replace function public.block80_push_ok(p_endpoint text)
+returns boolean language sql immutable as $$
+  select length(p_endpoint) <= 1000 and p_endpoint ~ '^https://(fcm[.]googleapis[.]com|([a-z0-9-]+[.])*push[.]apple[.]com|updates[.]push[.]services[.]mozilla[.]com|([a-z0-9-]+[.])*notify[.]windows[.]com)/';
+$$;
+
+create or replace function public.block80_post(p_endpoint text, p_auth text, p_body text, p_ttl text, p_topic text)
+returns int language sql security definer set search_path = public, extensions as $$
+  select r.status from http((
+    'POST', p_endpoint,
+    array[http_header('TTL', p_ttl), http_header('Urgency', 'high'), http_header('Topic', p_topic),
+          http_header('Content-Encoding', 'aes128gcm'), http_header('Authorization', p_auth)],
+    'application/octet-stream', bytea_to_text(decode(p_body, 'base64')))::http_request) r;
+$$;
+
+-- Wakes when the next alert is due (cron allows waits of up to 59 seconds, so a long wait takes a few short hops).
 create or replace function public.block80_alert_plan()
 returns void language plpgsql security definer set search_path = public, extensions as $$
 declare secs numeric;
 begin
-  select ceil(extract(epoch from min(due) - clock_timestamp())) into secs from block80_alert where due is not null;
+  select ceil(extract(epoch from min(d) - clock_timestamp())) into secs from (
+    select due d from block80_alert where due is not null union all select due from block80_cue) x;
   if secs is null then
     perform cron.unschedule(jobid) from cron.job where jobname = 'block80-rest';
   else
@@ -2503,19 +2586,20 @@ end $$;
 
 create or replace function public.block80_alert_send()
 returns void language plpgsql security definer set search_path = public, extensions as $$
-declare a record; res int;
+declare a record;
 begin
   perform pg_advisory_xact_lock(8080);
   for a in select * from block80_alert where due <= clock_timestamp() for update loop
     begin
-      select r.status into res from http((
-        'POST', a.endpoint,
-        array[http_header('TTL', '60'), http_header('Urgency', 'high'), http_header('Topic', 'rest'),
-              http_header('Content-Encoding', 'aes128gcm'), http_header('Authorization', a.auth)],
-        'application/octet-stream', bytea_to_text(decode(a.body, 'base64')))::http_request) r;
-      update block80_alert set due = null, status = res, note = null where code = a.code;
+      update block80_alert set due = null, status = block80_post(a.endpoint, a.auth, a.body, '60', 'rest'), note = null where code = a.code;
     exception when others then
       update block80_alert set due = null, status = 0, note = left(sqlerrm, 200) where code = a.code;
+    end;
+  end loop;
+  for a in delete from block80_cue where due <= clock_timestamp() returning * loop
+    begin -- a cue that is half a minute late is worse than none
+      if a.due > clock_timestamp() - interval '30 seconds' then perform block80_post(a.endpoint, a.auth, a.body, '30', 'run'); end if;
+    exception when others then null;
     end;
   end loop;
   perform block80_alert_plan();
@@ -2525,8 +2609,8 @@ create or replace function public.block80_alert_set(p_code text, p_wait int, p_e
 returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not exists (select 1 from block80_sync where code = p_code and length(p_code) >= 24) then raise exception 'unknown sync code'; end if;
-  if p_endpoint !~ '^https://(fcm[.]googleapis[.]com|([a-z0-9-]+[.])*push[.]apple[.]com|updates[.]push[.]services[.]mozilla[.]com|([a-z0-9-]+[.])*notify[.]windows[.]com)/' then raise exception 'not a push service'; end if;
-  if length(p_endpoint) > 1000 or length(p_auth) > 1500 or length(p_body) > 6000 then raise exception 'alert too long'; end if;
+  if not block80_push_ok(p_endpoint) then raise exception 'not a push service'; end if;
+  if length(p_auth) > 1500 or length(p_body) > 6000 then raise exception 'alert too long'; end if;
   perform pg_advisory_xact_lock(8080);
   insert into block80_alert (code, due, endpoint, auth, body) values (p_code, now() + make_interval(secs => least(greatest(p_wait, 1), 900)), p_endpoint, p_auth, p_body)
   on conflict (code) do update set due = excluded.due, endpoint = excluded.endpoint, auth = excluded.auth, body = excluded.body, status = null, note = null;
@@ -2543,11 +2627,45 @@ returns jsonb language sql security definer set search_path = public as $$
   select jsonb_build_object('waiting', due is not null, 'status', status, 'note', note) from public.block80_alert where code = p_code;
 $$;
 
+-- Run cues: a whole run's worth at once, replacing any from before.
+create or replace function public.block80_cues_set(p_code text, p_endpoint text, p_auth text, p_items jsonb)
+returns int language plpgsql security definer set search_path = public, extensions as $$
+declare k int;
+begin
+  if not exists (select 1 from block80_sync where code = p_code and length(p_code) >= 24) then raise exception 'unknown sync code'; end if;
+  if not block80_push_ok(p_endpoint) then raise exception 'not a push service'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 80 or length(p_auth) > 1500
+     or exists (select 1 from jsonb_array_elements(p_items) x where length(x->>'b') > 6000) then raise exception 'too many cues'; end if;
+  perform pg_advisory_xact_lock(8080);
+  delete from block80_cue where code = p_code;
+  insert into block80_cue (code, n, due, endpoint, auth, body)
+    select p_code, i, now() + least(greatest((x->>'w')::numeric, 1), 10800) * interval '1 second', p_endpoint, p_auth, x->>'b'
+    from jsonb_array_elements(p_items) with ordinality t(x, i);
+  get diagnostics k = row_count;
+  perform block80_alert_plan();
+  return k;
+end $$;
+
+-- Drops cues due within p_within seconds (the app is open and has it covered), or all of them.
+create or replace function public.block80_cues_skip(p_code text, p_within int default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(8080);
+  delete from public.block80_cue where code = p_code and (p_within is null or due <= now() + make_interval(secs => p_within));
+end $$;
+
+create or replace function public.block80_alert_version()
+returns int language sql immutable as $$ select 2 $$;
+
+revoke all on function public.block80_post(text, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.block80_alert_send() from public, anon, authenticated;
 revoke all on function public.block80_alert_plan() from public, anon, authenticated;
 grant execute on function public.block80_alert_set(text, int, text, text, text) to anon, authenticated;
 grant execute on function public.block80_alert_clear(text) to anon, authenticated;
 grant execute on function public.block80_alert_status(text) to anon, authenticated;
+grant execute on function public.block80_cues_set(text, text, text, jsonb) to anon, authenticated;
+grant execute on function public.block80_cues_skip(text, int) to anon, authenticated;
+grant execute on function public.block80_alert_version() to anon, authenticated;
 notify pgrst, 'reload schema';`;
 let sync = (() => { const v = lsGet(SYNC_KEY, null); return v && v.url && v.key && v.code ? v : null; })();
 let syncing = false, syncAgain = false, syncErr = '', syncT = null;
@@ -2568,9 +2686,10 @@ async function rpc(cfg, fn, body, keep){
 }
 function stampAll(doc){ const now = Date.now(); for (const r of Object.values(doc.days)) r.u = now; doc.settings.u = now; }
 function mergeRemote(rem){
-  let changed = false;
-  for (const [k, v] of Object.entries(rem.days)) { const l = data.days[k]; if (!l || (v.u || 0) > (l.u || 0)) { data.days[k] = v; changed = true; } }
+  let changed = false; const wiped = Math.max(S().wiped || 0, rem.settings.wiped || 0);
+  for (const [k, v] of Object.entries(rem.days)) { if ((v.u || 0) < wiped) continue; const l = data.days[k]; if (!l || (v.u || 0) > (l.u || 0)) { data.days[k] = v; changed = true; } }
   if ((rem.settings.u || 0) > (S().u || 0)) { data.settings = rem.settings; changed = true; }
+  if (wiped) { S().wiped = wiped; for (const k of Object.keys(data.days)) if ((data.days[k].u || 0) < wiped) { delete data.days[k]; changed = true; } }
   upgradeProgram();
   return changed;
 }
@@ -2614,7 +2733,7 @@ $('#syncBox').addEventListener('click', async e => {
   const b = e.target.closest('[data-sync]'); if (!b) return; const a = b.dataset.sync;
   if (a === 'now') syncNow(true);
   else if (a === 'link') { try { await navigator.clipboard.writeText(makeLink()); toast('Link copied. Paste it into Setup on your other device.'); } catch (x) { toast('Couldn\'t copy. Try again.'); } }
-  else if (a === 'off') twoTap(b, 'Tap again to turn off', () => { sync = null; saveSyncCfg(); renderSync(); toast('Sync is off. Your data stays on this phone.'); });
+  else if (a === 'off') twoTap(b, 'Tap again to turn off', () => { dropAlert(); dropCues(timers.run); sync = null; saveSyncCfg(); renderSync(); toast('Sync is off. Your data stays on this phone.'); });
   else if (a === 'sql') { try { await navigator.clipboard.writeText(SQL); toast('Setup script copied'); } catch (x) { toast('Couldn\'t copy. Try again.'); } }
   else if (a === 'join') { const c = parseLink($('#syLink').value); if (!c) { toast('That link isn\'t valid. Copy it again from your other device.'); return; } sync = c; saveSyncCfg(); renderSync(); syncNow(true); }
   else if (a === 'new') {
@@ -2663,7 +2782,7 @@ async function sealPush(sub, text){
   const out = bytes(salt, new Uint8Array([0, 0, 16, 0, 65]), pub, ct); return btoa(String.fromCharCode(...out));
 }
 async function sendAlert(wait, title, body){
-  const sub = await pushSub(), sealed = await sealPush(sub, JSON.stringify({t:title, b:body})), auth = await pushAuth(sub.endpoint);
+  const sub = await pushSub(), sealed = await sealPush(sub, JSON.stringify({t:title, b:body, g:'rest'})), auth = await pushAuth(sub.endpoint);
   await rpc(sync, 'block80_alert_set', {p_code:sync.code, p_wait:Math.max(1, Math.round(typeof wait === 'function' ? wait() : wait)), p_endpoint:sub.endpoint, p_auth:auth, p_body:sealed}, true);
 }
 function armAlert(now){
@@ -2676,23 +2795,70 @@ function armAlert(now){
 }
 const clearAlert = () => rpc(sync, 'block80_alert_clear', {p_code:sync.code}, true).catch(() => {});
 function dropAlert(){ clearTimeout(alT); alSeq++; alEnd = 0; if (sync) clearAlert(); }
+/* Every cue a run has left, as times from now on: jog and walk changes, halfway, planned time, or the end of a rep's recovery */
+function cueList(t){
+  const iv = t.iv, now = Date.now(), out = [];
+  if (iv) return iv.phase === 'rest' ? [{at:iv.restEnd, t:'Rep ' + (t.laps.length + 1) + ' of ' + iv.n, b:'Go.'}] : [];
+  const pl = planFor(parseKey(t.day)), g = pl.run ? runTarget(pl.run, parseKey(t.day), pl.title) : null, goal = g ? g.time : 0, lim = Math.min(10800, goal ? Math.max(goal * 1.5, goal + 900) : 3600);
+  if (t.rw) for (let c = t.rw.j + t.rw.w, k = 0; k * c < lim; k++) { if (k) out.push({at:t.start + k * c * 1000, t:'Jog', b:spoken(t.rw.j)}); out.push({at:t.start + (k * c + t.rw.j) * 1000, t:'Walk', b:spoken(t.rw.w)}); }
+  /* halfway and done ride along with a nearby change instead of buzzing twice */
+  for (const [s, txt] of goal ? [[goal / 2, 'Halfway'], [goal, 'That\'s your planned time']] : []) { const at = t.start + s * 1000, near = out.find(x => Math.abs(x.at - at) < 12000); if (near) near.b += '. ' + txt + '.'; else out.push({at, t:txt, b:t.rw ? '' : 'Easy to finish.'}); }
+  return out.filter(x => x.at > now + 2000).sort((a, b) => a.at - b.at).slice(0, 80);
+}
+/* One request at a time, and only the newest counts, so a rep started early can't leave its old cue behind.
+   push.cue means the database may still hold cues: a stop without signal keeps trying until they are gone */
+let cueSeq = 0, cueTry = 0, cueQ = Promise.resolve();
+const cueJob = f => { const my = ++cueSeq; cueTry = Date.now(); return cueQ = cueQ.then(() => my === cueSeq ? f(() => my === cueSeq) : 0).catch(() => {}); };
+function armCues(){
+  const t = timers.run; if (!t || !push.on || !sync) return; if (!cueList(t).length) { dropCues(t); return; }
+  const cfg = sync;
+  return cueJob(async live => {
+    try {
+      const items = cueList(t), sub = await pushSub(), auth = await pushAuth(sub.endpoint), sealed = await Promise.all(items.map(x => sealPush(sub, JSON.stringify({t:x.t, b:x.b, g:'run'}))));
+      if (!live() || !items.length) return; push.cue = true; savePush();
+      await rpc(cfg, 'block80_cues_set', {p_code:cfg.code, p_endpoint:sub.endpoint, p_auth:auth, p_items:items.map((x, i) => ({w:Math.round(Math.max(1, (x.at - Date.now()) / 1000) * 10) / 10, b:sealed[i]}))}, true);
+      push.v = 2; savePush(); if (live() && timers.run) { timers.run.cq = items.map(x => x.at); saveTimers(); renderRunFull(); }
+    } catch (e) { if (/setup script/.test(e.message)) { push.v = 1; push.cue = false; savePush(); toast('Run cues with the phone locked need the updated script. See Setup, Rest timer.'); } }
+  });
+}
+function dropCues(t){
+  if (t) delete t.cq; const busy = cueSeq; if (!sync || (!push.cue && !busy)) return;
+  const cfg = sync;
+  return cueJob(async () => { if (!push.cue) return; await rpc(cfg, 'block80_cues_skip', {p_code:cfg.code}, true); push.cue = false; savePush(); });
+}
+function retryCues(now){
+  if (document.hidden || !sync || now - cueTry < 15000) return; const t = timers.run;
+  if (t && !t.cq && push.on && push.v !== 1 && cueList(t).length) armCues(); else if (push.cue && !(t && t.cq)) dropCues(t);
+}
+/* While the app is on screen it speaks for itself, so it takes back each push just before it is due. Lock the phone and nothing takes them back */
+function tickCues(t, now){
+  if (!t.cq) return; let ch = false; while (t.cq.length && t.cq[0] <= now) { t.cq.shift(); ch = true; }
+  if (!document.hidden && sync && t.cq.length && t.cq[0] - now < 4000) { rpc(sync, 'block80_cues_skip', {p_code:sync.code, p_within:Math.ceil((t.cq[0] - now) / 1000) + 3}, true).catch(() => {}); t.cq.shift(); ch = true; }
+  if (ch) saveTimers();
+}
 /* Settings: turn on, set up the database once, and prove it works with a real alert */
 function lockHtml(){
-  let h = '<div class="urow"><span>Alert with the phone locked</span>' + swH('swLock', push.on, 'Alert with the phone locked') + '</div>';
+  let h = '<div class="urow"><span>Alerts with the phone locked<small>End of rest, and jog/walk cues on runs</small></span>' + swH('swLock', push.on, 'Alerts with the phone locked') + '</div>';
   if (!sync) return h + '<p class="calc">Needs cloud sync, because your Supabase project sends the alert.</p>';
   if (pushSetup) h += '<p class="calc">One step first: copy this script, paste it into the SQL editor in your Supabase project and run it. Then turn the switch on.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy alert script</button></div>';
+  if (push.on && push.v !== 2) h += '<div class="lkup"><b>Run cues need an updated script</b><p>Copy it, paste it into the SQL editor in your Supabase project and run it. It replaces the old one.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy updated script</button><button class="btn small" type="button" data-lock="check">I ran it</button></div></div>';
   if (push.on) h += '<div class="btnrow"><button class="btn small" type="button" data-lock="test">Send a test alert</button></div>';
   return h + (pushNote ? '<p class="status">' + esc(pushNote) + '</p>' : '');
 }
 async function lockToggle(){
-  if (push.on) { push.on = false; savePush(); dropAlert(); pushNote = ''; renderSettings(); return; }
+  if (push.on) { push.on = false; savePush(); dropAlert(); dropCues(timers.run); pushNote = ''; renderSettings(); return; }
   if (!sync) { toast('Turn on cloud sync first'); return; }
   if (!canPush()) { toast('Add Blocks to your Home Screen, then open it from there.'); return; }
   let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
   if (p !== 'granted') { toast('Notifications are blocked. Allow them in your phone settings.'); return; }
-  try { await rpc(sync, 'block80_alert_status', {p_code:sync.code}); await pushSub(); push.on = true; savePush(); pushSetup = false; pushNote = 'On. Send a test alert to check it.'; }
+  try { await rpc(sync, 'block80_alert_status', {p_code:sync.code}); await pushSub(); push.on = true; try { push.v = await rpc(sync, 'block80_alert_version', {}) >= 2 ? 2 : 1; } catch (x) { push.v = 1; } savePush(); pushSetup = false; pushNote = 'On. Send a test alert to check it.'; }
   catch (e) { pushSetup = /setup script/.test(e.message); pushNote = pushSetup ? '' : e.message; }
   renderSettings();
+}
+async function lockCheck(){
+  try { const v = await rpc(sync, 'block80_alert_version', {}); push.v = v >= 2 ? 2 : 1; pushNote = push.v === 2 ? 'Run cues are ready.' : 'Still the old script. Run the updated one and check again.'; }
+  catch (e) { push.v = 1; pushNote = /setup script/.test(e.message) ? 'Not there yet. Run the updated script and check again.' : e.message; }
+  savePush(); if (push.v === 2 && timers.run) armCues(); renderSettings();
 }
 async function lockTest(){
   pushNote = 'Lock your phone now. The alert should arrive in about 10 seconds.'; renderSettings();
@@ -2822,9 +2988,25 @@ function runLiveHtml(){
   return h + '<div class="btnrow rtctl"><button class="btn" type="button" data-ract="full">Full screen</button><button class="btn primary" type="button" data-ract="stop">Stop and save</button><button class="btn danger" type="button" data-ract="discard">Discard</button></div>';
 }
 let rtOpen = false;
+/* Cues you can hear: jog and walk changes, reps, halfway and done. The first one is spoken on the tap that starts the run, which phones require */
+const hasVoice = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const voiceOn = () => hasVoice && lsGet('blocks.voice', true) !== false;
+const spoken = s => { const m = Math.floor(s / 60), r = Math.round(s % 60), a = m ? m + (m === 1 ? ' minute' : ' minutes') : '', b = r ? r + ' seconds' : ''; return [a, b].filter(Boolean).join(' '); };
+function say(txt){ if (!voiceOn()) return; try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) {} }
+/* Keeps pocket taps from ending the run. A one-second hold unlocks */
+let rfLocked = false, holdT = null;
+$('#rfLock').addEventListener('click', () => { rfLocked = true; vib(10); renderRunFull(); });
+$('#rfVoice').addEventListener('click', () => { const on = !voiceOn(); lsSet('blocks.voice', on); if (on) say('Voice on'); else try { speechSynthesis.cancel(); } catch (e) {} renderRunFull(); });
+{ const b = $('#rfHold'), end = () => { clearTimeout(holdT); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', () => { b.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(() => { end(); rfLocked = false; vib(20); renderRunFull(); }, 1000); });
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, end); b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { rfLocked = false; renderRunFull(); } }); }
 function renderRunFull(){
   const el = $('#rfull'), t = timers.run;
+  if (!t) rfLocked = false;
   if (!t || !rtOpen) { el.hidden = true; return; }
+  $('#rfCue').hidden = !(t.cq && push.on) || rfLocked;
+  { const v = $('#rfVoice'); v.hidden = !hasVoice; v.textContent = voiceOn() ? 'Voice on' : 'Voice off'; v.setAttribute('aria-pressed', voiceOn()); }
   const now = Date.now(), iv = t.iv, done = t.laps.length, d = parseKey(t.day), pl = planFor(d), p = pl.run, tg = p ? runTarget(p, d, pl.title) : null, el0 = (now - t.start) / 1000, goal = tg ? tg.time : 0;
   let word, big, sub, hot = false, seg = '';
   if (iv) {
@@ -2841,7 +3023,7 @@ function renderRunFull(){
     word = p ? p.kind : 'Run'; big = mmss(now - t.start); sub = done ? 'Lap ' + (done + 1) + ', ' + mmss(now - t.lapAt) : tg ? fmtPace(tg.pace) + ' is the target' : 'Easy and steady';
     if (goal) seg = '<i class="j" style="flex:1"><u style="width:' + Math.min(100, el0 / goal * 100).toFixed(1) + '%"></u></i>';
   }
-  el.className = 'tfull rf' + (hot ? ' hot' : '');
+  el.className = 'tfull rf' + (hot ? ' hot' : '') + (rfLocked ? ' locked' : '');
   const set = (q, v) => { const e = $(q); if (e.textContent !== v) e.textContent = v; };
   set('#rfLabel', p && p.dist ? fmtDist(p.dist) : 'Run'); set('#rfWord', word); set('#rfTime', big); set('#rfState', sub);
   const sg = $('#rfSeg'); sg.className = 'rfseg' + (iv ? ' reps' : ''); sg.hidden = !seg; if (sg.dataset.h !== seg) { sg.innerHTML = seg; sg.dataset.h = seg; }
@@ -2856,9 +3038,13 @@ $('#rfCtl').addEventListener('click', e => { const b = e.target.closest('[data-r
 function tickRun(){
   renderRunFull();
   const t = timers.run; if (!t) return;
-  const now = Date.now(), iv = t.iv;
-  if (iv && iv.phase === 'rest' && now >= iv.restEnd) { iv.phase = 'work'; iv.t0 = now; saveTimers(); chime(3); vib([300, 100, 300]); if (view === 'today') renderRun(); }
-  if (!iv && t.rw) { const jog = rwState(t, now).jog; if (t.rwJog !== jog) { if (t.rwJog != null) { chime(jog ? 2 : 1); vib(jog ? [200, 100, 200] : [400]); } t.rwJog = jog; saveTimers(); } }
+  const now = Date.now(), iv = t.iv; tickCues(t, now);
+  if (iv && iv.phase === 'rest' && now >= iv.restEnd) { const late = now - iv.restEnd; iv.phase = 'work'; iv.t0 = iv.restEnd; /* counts from the cue, even if the phone was locked */ saveTimers(); chime(3); vib([300, 100, 300]); if (late < 3000) say('Rep ' + (t.laps.length + 1) + ' of ' + iv.n + '. Go.'); if (view === 'today') renderRun(); }
+  if (!iv && t.rw) { const st0 = rwState(t, now), jog = st0.jog, into = (jog ? t.rw.j : t.rw.w) * 1000 - st0.left; if (t.rwJog !== jog) { if (t.rwJog != null && into < 3000) { chime(jog ? 2 : 1); vib(jog ? [200, 100, 200] : [400]); say(jog ? 'Jog. ' + spoken(t.rw.j) : 'Walk. ' + spoken(t.rw.w)); } t.rwJog = jog; saveTimers(); } }
+  if (!iv) { /* halfway and planned time, once each */
+    const pl = planFor(parseKey(t.day)), g = pl.run ? runTarget(pl.run, parseKey(t.day), pl.title) : null, e = (now - t.start) / 1000, at = g ? (e >= g.time ? 2 : e >= g.time / 2 ? 1 : 0) : 0;
+    if (at > (t.said || 0)) { t.said = at; saveTimers(); if (e - (at === 2 ? g.time : g.time / 2) < 3) say(at === 1 ? 'Halfway.' : 'That\'s your planned time.'); }
+  }
   const el = $('#rtEl'); if (el) el.textContent = mmss(now - t.start);
   if (!iv && t.rw) { const s0 = $('#rtState'); if (s0) s0.textContent = rwText(t, now); }
   const st = $('#rtState'); if (st && iv) st.textContent = iv.phase === 'work' ? 'Rep ' + (t.laps.length + 1) + ' of ' + iv.n + ' · ' + mmss(now - iv.t0) : iv.phase === 'rest' ? 'Walk or jog · next rep in ' + mmss(iv.restEnd - now) : t.laps.length >= iv.n ? 'All ' + iv.n + ' reps done. Cool down, then stop.' : 'Warm up, then start your first rep.';
@@ -2866,18 +3052,18 @@ function tickRun(){
 function runAct(a){
   const t = timers.run, now = Date.now();
   if (a === 'full') { rtOpen = true; renderRunFull(); return; }
-  if (a === 'timer') { rtOpen = true; const iv = ivPlan(planFor(cur).run); timers.run = {start:now, day:key(cur), laps:[], lapAt:now, iv:iv ? {n:iv.n, rest:iv.rest, phase:'idle'} : null, rw:iv ? null : rwOf(planFor(cur).run)}; audio(); }
+  if (a === 'timer') { rtOpen = true; const iv = ivPlan(planFor(cur).run); timers.run = {start:now, day:key(cur), laps:[], lapAt:now, iv:iv ? {n:iv.n, rest:iv.rest, phase:'idle'} : null, rw:iv ? null : rwOf(planFor(cur).run)}; audio(); say(iv ? 'Warm up. Start your first rep when you\'re ready.' : timers.run.rw ? 'Jog. ' + spoken(timers.run.rw.j) : 'Run started.'); }
   else if (!t) return;
   else if (a === 'lap') { t.laps.push(Math.round((now - t.lapAt) / 1000)); t.lapAt = now; vib(10); }
   else if (a === 'repgo') { t.iv.phase = 'work'; t.iv.t0 = now; vib(10); }
-  else if (a === 'repdone') { t.laps.push(Math.max(1, Math.round((now - t.iv.t0) / 1000))); if (t.laps.length >= t.iv.n) t.iv.phase = 'idle'; else { t.iv.phase = 'rest'; t.iv.restEnd = now + t.iv.rest * 1000; } vib(10); }
+  else if (a === 'repdone') { t.laps.push(Math.max(1, Math.round((now - t.iv.t0) / 1000))); if (t.laps.length >= t.iv.n) { t.iv.phase = 'idle'; say('All ' + t.iv.n + ' reps done. Cool down.'); } else { t.iv.phase = 'rest'; t.iv.restEnd = now + t.iv.rest * 1000; say('Recover. ' + spoken(t.iv.rest)); } vib(10); }
   else if (a === 'stop') {
     const sec = Math.max(1, Math.round((now - t.start) / 1000)), laps = t.laps.slice(0, 40), had = peek(cur) && peek(cur).run && peek(cur).run.dist;
-    const tk = t.day; delete timers.run; rtOpen = false; saveTimers(); renderRunFull(); if (key(cur) !== tk) { cur = parseKey(tk); if (view === 'today') renderToday(); } saveRun(laps.length ? {sec, laps} : {sec}); wake(!!timers.rest);
+    const tk = t.day; dropCues(t); delete timers.run; rtOpen = false; saveTimers(); renderRunFull(); if (key(cur) !== tk) { cur = parseKey(tk); if (view === 'today') renderToday(); } saveRun(laps.length ? {sec, laps} : {sec}); wake(!!timers.rest);
     toast(had ? 'Run saved' : 'Time saved. Enter the distance.'); if (!had) { const i = $('#rDist'); if (i) i.focus(); } return;
   }
-  else if (a === 'discard') { delete timers.run; rtOpen = false; wake(!!timers.rest); }
-  saveTimers(); renderRun(); tickRun(); if (timers.run) wake(true);
+  else if (a === 'discard') { dropCues(t); delete timers.run; rtOpen = false; wake(!!timers.rest); }
+  saveTimers(); renderRun(); tickRun(); if (timers.run) { wake(true); if (a === 'timer' || a === 'repgo' || a === 'repdone') armCues(); }
 }
 
 /* ================= protein tally ================= */
@@ -3005,6 +3191,19 @@ function openReview(off){
     '<div class="rcnext"><small>Next week</small><b>' + (race ? esc(race.n) + ' on ' + fWd.format(parseKey(race.d)) : nl + (nl === 1 ? ' lift' : ' lifts') + ' and ' + fmtDist(Math.round(nw.t * 10) / 10)) + '</b><span>' + (race ? nl + (nl === 1 ? ' lift' : ' lifts') + ' and ' + fmtDist(Math.round(nw.t * 10) / 10) + ' in all' : 'Longest run ' + fmtDist(nw.long)) + (isDeload(nx) ? '. Deload week: half the sets.' : '') + '</span></div>');
 }
 
+/* ================= keyboard =================
+   iPhones push anything docked to the bottom up above the keyboard, where it covers the field being typed in. So the dock hides while typing. */
+{ const typing = el => !!(el && el.matches && el.matches('textarea,input:not([type=date]):not([type=checkbox]):not([type=range])')), vv = window.visualViewport; let open = false;
+  const show = () => {
+    const el = document.activeElement; if (!vv || !typing(el) || !document.body.classList.contains('kb') || el.closest('.tfull,.sheet')) return;
+    const r = el.getBoundingClientRect(), top = vv.offsetTop + 70, bot = vv.offsetTop + vv.height - 28; if (r.bottom > bot || r.top < top) window.scrollBy(0, r.top - (vv.offsetTop + vv.height * 0.4)); };
+  const settle = () => setTimeout(() => { if (vv && vv.offsetTop > 1 && vv.scale < 1.01) { window.scrollBy(0, -1); window.scrollBy(0, 1); } }, 300); /* iPhones can leave the bar shifted after the keyboard closes */
+  if (matchMedia('(pointer:coarse)').matches) {
+    document.addEventListener('focusin', e => { if (typing(e.target)) { document.body.classList.add('kb'); setTimeout(show, 350); } });
+    document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) { document.body.classList.remove('kb'); open = false; settle(); } }, 100));
+    if (vv) vv.addEventListener('resize', () => { if (vv.height < innerHeight - 120) { open = true; if (typing(document.activeElement)) document.body.classList.add('kb'); show(); } else if (open) { open = false; document.body.classList.remove('kb'); settle(); } }); /* closed with a back swipe, still focused */
+  } }
+
 /* ================= start ================= */
 applyTheme();
 document.addEventListener('visibilitychange', () => {
@@ -3014,7 +3213,10 @@ document.addEventListener('visibilitychange', () => {
   if (lateAt) { toast('Rest ended ' + mmss(Date.now() - lateAt) + ' ago'); lateAt = 0; }
   renderTimer(); if (sync) syncNow(false);
 });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('A new version is ready', () => location.reload(), 'Reload'); });
+}
 setView('today');
 /* Phones drop a home-screen app between sets; reopening mid-workout lands back on the current exercise */
 { const r = peek(TODAY); if (r && r.gymIn && !r.gOut && r.lifts.length && $('.excard.active')) $('.excard.active').scrollIntoView({block:'start'}); }
