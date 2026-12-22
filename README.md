@@ -9,4 +9,4 @@ Gym and run tracker for a 2027 race season with a "Dorito" (V-taper) lifting blo
 
 Open it on your phone at https://saivamsivarma.github.io/80-day-block/ and use Add to Home Screen. It works offline after the first visit.
 
-Blocks reminds you to save a backup when the last one is more than two weeks old. Data stays in your browser unless you turn on Cloud sync (Setup → Cloud sync), which stores it in your own free Supabase project.
+Blocks reminds you to save a backup when the last one is more than two weeks old. Data stays in your browser unless you turn on Cloud sync (Setup → Cloud sync), which stores it in your own free Supabase project. With sync on, Setup → Rest timer can also alert you when a rest ends while the phone is locked; the alert is encrypted on your phone and sent by that same project.

@@ -1258,13 +1258,14 @@ function notify(title, body){ try { navigator.serviceWorker.ready.then(reg => re
 let tfOpen = false, tfGo = 0, tfWake = null, lateAt = 0, tfBig = !!lsGet('blocks.tbig', false);
 const TF_C = 2 * Math.PI * 54;
 function wake(on){ try { if (on && !tfWake && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(l => { tfWake = l; l.addEventListener('release', () => { if (tfWake === l) tfWake = null; }); }, () => {}); else if (!on && tfWake) { tfWake.release(); tfWake = null; } } catch (e) {} }
-function startRest(sec){ timers.rest = {end:Date.now() + sec * 1000, dur:sec}; saveTimers(); audio(); tfOpen = true; renderTimer(); }
+function startRest(sec){ timers.rest = {end:Date.now() + sec * 1000, dur:sec}; saveTimers(); audio(); tfOpen = true; renderTimer(); armAlert(true); }
 /* The dock bar: rest and run timers side by side, on every tab */
 function renderBar(){
   const bar = $('#tbar'), t = timers.rest, u = timers.run, sig = (t ? 'r' : '') + (u ? 'u' : '');
   if (bar.dataset.sig !== sig) { bar.dataset.sig = sig; bar.hidden = !sig; document.body.classList.toggle('hasrest', !!sig);
     bar.innerHTML = (u ? '<button class="tpill run" type="button" data-tk="run" aria-label="Open the run timer"><b>Run</b><span id="tbR"></span><i></i><em id="tbS"></em></button>' : '') + (t ? '<span class="tpill" data-tk="rest"><b>Rest</b><span id="tbT"></span><i></i><button type="button" data-skip="1">Skip</button></span>' : ''); }
   if (t) $('#tbT').textContent = mmss(t.end - Date.now());
+  if (alEnd && (!t || (!document.hidden && t.end - Date.now() < 3500))) dropAlert(); /* skipped, or you are looking at the app: no push needed */
   if (u) { const now = Date.now(), iv = u.iv; $('#tbR').textContent = mmss(now - u.start); $('#tbS').textContent = t ? '' : iv ? (iv.phase === 'work' ? 'Rep ' + (u.laps.length + 1) + ' of ' + iv.n : iv.phase === 'rest' ? 'Next rep ' + mmss(iv.restEnd - now) : u.laps.length >= iv.n ? 'Cool down' : 'Warm up') : u.rw ? rwText(u, now).replace(' left', '') : u.laps.length ? 'Lap ' + (u.laps.length + 1) : ''; }
 }
 function renderTimer(){
@@ -1335,7 +1336,7 @@ function setCtl(h){ const c = $('#tfCtl'); if (c.dataset.sig !== h) { c.innerHTM
 function tick(){
   const now = Date.now();
   if (timers.rest && now >= timers.rest.end) {
-    const late = now - timers.rest.end; delete timers.rest; saveTimers(); chime(2); vib([200, 100, 200]);
+    const late = now - timers.rest.end; delete timers.rest; alEnd = 0; /* ran its course: leave the locked-phone alert alone */ saveTimers(); chime(2); vib([200, 100, 200]);
     if (document.hidden) { if (S().notify && canNotify() && Notification.permission === 'granted') notify('Rest over', 'Time for your next set.'); lateAt = now - late; }
     else if (late > 4000) toast('Rest ended ' + mmss(late) + ' ago');
     else if (tfOpen) tfGo = now; else toast('Rest over. Next set.');
@@ -1352,7 +1353,7 @@ $('#tfCtl').addEventListener('click', e => {
   if (a === 'plus') { t.end += 15000; t.dur += 15; }
   else if (a === 'minus') { t.end -= 15000; t.dur = Math.max(15, t.dur - 15); if (t.end <= Date.now()) delete timers.rest; }
   else if (a === 'skip') { delete timers.rest; if (tfBig || !focusCtx()) tfOpen = false; }
-  saveTimers(); renderTimer();
+  saveTimers(); renderTimer(); if (timers.rest) armAlert();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#exSheet').hidden) closeExSheet(); else if (tfOpen) { tfOpen = false; tfGo = 0; renderTimer(); } } });
 
@@ -2309,7 +2310,7 @@ function renderSettings(){
   $('#restBox').innerHTML = '<div class="field">Default rest<span class="seg sm">' + [60, 90, 120, 150, 180].map(s => '<button type="button" data-rest="' + s + '" aria-pressed="' + (S().rest === s) + '">' + fmtRest(s) + '</button>').join('') + '</span></div>' +
     '<p class="calc">Big compound lifts rest at least 2:30. Set rest for one exercise under History in the log.</p>' +
     '<div class="urow"><span>Start rest after each set</span>' + swH('swAuto', S().autoRest, 'Start rest after each set') + '</div>' +
-    '<div class="urow"><span>Notify when rest ends</span>' + swH('swNotify', S().notify, 'Notify when rest ends') + '</div>';
+    '<div class="urow"><span>Notify when rest ends</span>' + swH('swNotify', S().notify, 'Notify when rest ends') + '</div>' + lockHtml();
   $('#apBox').innerHTML = '<div class="urow"><span>Mode</span>' + segH('data-mode', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme.mode) + '</div>' +
     '<div class="urow"><span>Accent</span><span class="swatches">' + ACCENTS.map(([v, l, c]) => '<button type="button" data-accent="' + v + '" aria-pressed="' + (theme.accent === v) + '" aria-label="' + l + '" style="background:' + c + '"></button>').join('') + '</span></div>';
   renderSync(); renderBackup();
@@ -2324,6 +2325,9 @@ $('#v-set').addEventListener('click', async e => {
   else if (t.dataset.rgoal) { const g = t.dataset.rgoal; S().season = g === 'half' || g === 'full' ? g : ''; S().k5 = ''; S().ramp = ''; saveSettings(); renderSettings(); toast(g === 'full' ? 'Training for the Ventura Marathon' : g === 'half' ? 'Training for the Ventura Half' : 'Runs back to the base plan'); }
   else if (t.dataset.preset) { const v = Number(t.dataset.preset) === 4 ? 4 : 6; if (v === (S().preset === 6 ? 6 : 4) && !S().program) return; const had = !!S().program; S().preset = v; S().program = null; S().ov = {}; saveSettings(); renderSettings(); toast((v === 6 ? 'Four lifts, three runs a week' : 'Three lifts, three runs a week') + (had ? '. Your program edits were reset.' : '')); }
   else if (t.id === 'swAuto') { S().autoRest = !S().autoRest; saveSettings(); renderSettings(); }
+  else if (t.id === 'swLock') lockToggle();
+  else if (t.dataset.lock === 'test') lockTest();
+  else if (t.dataset.lock === 'sql') { try { await navigator.clipboard.writeText(ALERT_SQL); toast('Alert script copied'); } catch (x) { toast('Couldn\'t copy. Try again.'); } }
   else if (t.id === 'swNotify') {
     if (!S().notify) {
       if (!canNotify()) { toast('This browser can\'t show notifications. Add the app to your Home Screen first.'); return; }
@@ -2467,14 +2471,92 @@ end $$;
 
 grant execute on function public.block80_get(text) to anon, authenticated;
 grant execute on function public.block80_put(text, jsonb) to anon, authenticated;`;
+/* Locked-phone rest alerts: the app hands over a sealed push message and how long to wait; the database sends it on time */
+const ALERT_SQL = `-- Blocks rest alerts: sends one waiting alert per sync code when its rest is over.
+create extension if not exists http with schema extensions;
+create extension if not exists pg_cron;
+
+create table if not exists public.block80_alert (
+  code text primary key,
+  due timestamptz,
+  endpoint text not null,
+  auth text not null,
+  body text not null,
+  status int,
+  note text
+);
+alter table public.block80_alert enable row level security;
+-- No policies on purpose: only the functions below can touch this table.
+
+-- Wakes when the next alert is due (cron allows waits of up to 59 seconds, so a long rest takes a few short hops).
+create or replace function public.block80_alert_plan()
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare secs numeric;
+begin
+  select ceil(extract(epoch from min(due) - clock_timestamp())) into secs from block80_alert where due is not null;
+  if secs is null then
+    perform cron.unschedule(jobid) from cron.job where jobname = 'block80-rest';
+  else
+    perform cron.schedule('block80-rest', least(greatest(secs, 1), 59)::int || ' seconds', 'select public.block80_alert_send()');
+  end if;
+end $$;
+
+create or replace function public.block80_alert_send()
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare a record; res int;
+begin
+  perform pg_advisory_xact_lock(8080);
+  for a in select * from block80_alert where due <= clock_timestamp() for update loop
+    begin
+      select r.status into res from http((
+        'POST', a.endpoint,
+        array[http_header('TTL', '60'), http_header('Urgency', 'high'), http_header('Topic', 'rest'),
+              http_header('Content-Encoding', 'aes128gcm'), http_header('Authorization', a.auth)],
+        'application/octet-stream', bytea_to_text(decode(a.body, 'base64')))::http_request) r;
+      update block80_alert set due = null, status = res, note = null where code = a.code;
+    exception when others then
+      update block80_alert set due = null, status = 0, note = left(sqlerrm, 200) where code = a.code;
+    end;
+  end loop;
+  perform block80_alert_plan();
+end $$;
+
+create or replace function public.block80_alert_set(p_code text, p_wait int, p_endpoint text, p_auth text, p_body text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from block80_sync where code = p_code and length(p_code) >= 24) then raise exception 'unknown sync code'; end if;
+  if p_endpoint !~ '^https://(fcm[.]googleapis[.]com|([a-z0-9-]+[.])*push[.]apple[.]com|updates[.]push[.]services[.]mozilla[.]com|([a-z0-9-]+[.])*notify[.]windows[.]com)/' then raise exception 'not a push service'; end if;
+  if length(p_endpoint) > 1000 or length(p_auth) > 1500 or length(p_body) > 6000 then raise exception 'alert too long'; end if;
+  perform pg_advisory_xact_lock(8080);
+  insert into block80_alert (code, due, endpoint, auth, body) values (p_code, now() + make_interval(secs => least(greatest(p_wait, 1), 900)), p_endpoint, p_auth, p_body)
+  on conflict (code) do update set due = excluded.due, endpoint = excluded.endpoint, auth = excluded.auth, body = excluded.body, status = null, note = null;
+  perform block80_alert_plan();
+end $$;
+
+create or replace function public.block80_alert_clear(p_code text)
+returns void language sql security definer set search_path = public as $$
+  update public.block80_alert set due = null where code = p_code;
+$$;
+
+create or replace function public.block80_alert_status(p_code text)
+returns jsonb language sql security definer set search_path = public as $$
+  select jsonb_build_object('waiting', due is not null, 'status', status, 'note', note) from public.block80_alert where code = p_code;
+$$;
+
+revoke all on function public.block80_alert_send() from public, anon, authenticated;
+revoke all on function public.block80_alert_plan() from public, anon, authenticated;
+grant execute on function public.block80_alert_set(text, int, text, text, text) to anon, authenticated;
+grant execute on function public.block80_alert_clear(text) to anon, authenticated;
+grant execute on function public.block80_alert_status(text) to anon, authenticated;
+notify pgrst, 'reload schema';`;
 let sync = (() => { const v = lsGet(SYNC_KEY, null); return v && v.url && v.key && v.code ? v : null; })();
 let syncing = false, syncAgain = false, syncErr = '', syncT = null;
 const saveSyncCfg = () => { if (sync) lsSet(SYNC_KEY, sync); else try { localStorage.removeItem(SYNC_KEY); } catch (e) {} };
 function queueSync(){ if (!sync) return; clearTimeout(syncT); syncT = setTimeout(() => syncNow(false), 3000); }
 function sHeaders(k){ const h = {'Content-Type':'application/json', apikey:k}; if (!/^sb_/.test(k)) h.Authorization = 'Bearer ' + k; return h; }
-async function rpc(cfg, fn, body){
+async function rpc(cfg, fn, body, keep){
   let r;
-  try { r = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {method:'POST', headers:sHeaders(cfg.key), body:JSON.stringify(body), cache:'no-store'}); }
+  try { r = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {method:'POST', headers:sHeaders(cfg.key), body:JSON.stringify(body), cache:'no-store', keepalive:!!keep}); }
   catch (e) { throw new Error(navigator.onLine === false ? 'You\'re offline. It syncs again when you\'re back online.' : 'Couldn\'t reach Supabase. Check the project URL.'); }
   const t = await r.text();
   if (!r.ok) {
@@ -2543,6 +2625,84 @@ $('#syncBox').addEventListener('click', async e => {
   }
 });
 
+
+/* ================= locked-phone rest alerts =================
+   A locked phone stops this page, so the alert has to come from outside. When a rest starts the app encrypts the message for this phone (RFC 8291),
+   signs it (VAPID) and leaves it with your own Supabase project, which passes it to the phone's push service when the rest is over. */
+let push = lsGet('blocks.push', null) || {on:false}, alT = null, alSeq = 0, alEnd = 0, pushNote = '', pushSetup = false;
+const savePush = () => lsSet('blocks.push', push);
+const canPush = () => canNotify() && 'PushManager' in window && !!(window.crypto && crypto.subtle);
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const utf8 = t => new TextEncoder().encode(t);
+const bytes = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function pushSub(){
+  if (!push.jwk) { const k = await crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign', 'verify']); push.pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey)); push.jwk = await crypto.subtle.exportKey('jwk', k.privateKey); delete push.jwt; savePush(); }
+  const pm = (await navigator.serviceWorker.ready).pushManager; let s = await pm.getSubscription();
+  if (s && s.options && s.options.applicationServerKey && b64u(s.options.applicationServerKey) !== push.pub) { await s.unsubscribe(); s = null; }
+  return s || pm.subscribe({userVisibleOnly:true, applicationServerKey:unb64(push.pub)});
+}
+/* The signature is good for 12 hours and gets reused; push services don't like a fresh one every time */
+async function pushAuth(endpoint){
+  const aud = new URL(endpoint).origin, now = Math.floor(Date.now() / 1000);
+  if (!push.jwt || push.aud !== aud || push.exp - now < 3600) {
+    const key = await crypto.subtle.importKey('jwk', push.jwk, {name:'ECDSA', namedCurve:'P-256'}, false, ['sign']), exp = now + 12 * 3600;
+    const head = b64u(utf8('{"typ":"JWT","alg":"ES256"}')) + '.' + b64u(utf8(JSON.stringify({aud, exp, sub:location.origin + location.pathname})));
+    push.jwt = head + '.' + b64u(await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, key, utf8(head))); push.aud = aud; push.exp = exp; savePush();
+  }
+  return 'vapid t=' + push.jwt + ', k=' + push.pub;
+}
+async function sealPush(sub, text){
+  const j = sub.toJSON().keys, ua = unb64(j.p256dh), secret = unb64(j.auth), salt = crypto.getRandomValues(new Uint8Array(16));
+  const me = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, true, ['deriveBits']), pub = new Uint8Array(await crypto.subtle.exportKey('raw', me.publicKey));
+  const dh = await crypto.subtle.deriveBits({name:'ECDH', public:await crypto.subtle.importKey('raw', ua, {name:'ECDH', namedCurve:'P-256'}, false, [])}, me.privateKey, 256);
+  const hkdf = async (ikm, slt, info, n) => new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF', hash:'SHA-256', salt:slt, info}, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+  const ikm = await hkdf(dh, secret, bytes(utf8('WebPush: info\0'), ua, pub), 32);
+  const key = await crypto.subtle.importKey('raw', await hkdf(ikm, salt, utf8('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:await hkdf(ikm, salt, utf8('Content-Encoding: nonce\0'), 12)}, key, bytes(utf8(text), new Uint8Array([2]))));
+  const out = bytes(salt, new Uint8Array([0, 0, 16, 0, 65]), pub, ct); return btoa(String.fromCharCode(...out));
+}
+async function sendAlert(wait, title, body){
+  const sub = await pushSub(), sealed = await sealPush(sub, JSON.stringify({t:title, b:body})), auth = await pushAuth(sub.endpoint);
+  await rpc(sync, 'block80_alert_set', {p_code:sync.code, p_wait:Math.max(1, Math.round(typeof wait === 'function' ? wait() : wait)), p_endpoint:sub.endpoint, p_auth:auth, p_body:sealed}, true);
+}
+function armAlert(now){
+  if (!push.on || !sync || !timers.rest) return; clearTimeout(alT); const n = ++alSeq;
+  alT = setTimeout(async () => {
+    const left = () => timers.rest ? (timers.rest.end - Date.now()) / 1000 : 0; if (left() < 5) return;
+    const end = timers.rest.end;
+    try { await sendAlert(left, 'Rest over', restNext()); if (n === alSeq) alEnd = end; else if (!timers.rest) clearAlert(); } catch (e) { pushNote = e.message; }
+  }, now ? 0 : 700);
+}
+const clearAlert = () => rpc(sync, 'block80_alert_clear', {p_code:sync.code}, true).catch(() => {});
+function dropAlert(){ clearTimeout(alT); alSeq++; alEnd = 0; if (sync) clearAlert(); }
+/* Settings: turn on, set up the database once, and prove it works with a real alert */
+function lockHtml(){
+  let h = '<div class="urow"><span>Alert with the phone locked</span>' + swH('swLock', push.on, 'Alert with the phone locked') + '</div>';
+  if (!sync) return h + '<p class="calc">Needs cloud sync, because your Supabase project sends the alert.</p>';
+  if (pushSetup) h += '<p class="calc">One step first: copy this script, paste it into the SQL editor in your Supabase project and run it. Then turn the switch on.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy alert script</button></div>';
+  if (push.on) h += '<div class="btnrow"><button class="btn small" type="button" data-lock="test">Send a test alert</button></div>';
+  return h + (pushNote ? '<p class="status">' + esc(pushNote) + '</p>' : '');
+}
+async function lockToggle(){
+  if (push.on) { push.on = false; savePush(); dropAlert(); pushNote = ''; renderSettings(); return; }
+  if (!sync) { toast('Turn on cloud sync first'); return; }
+  if (!canPush()) { toast('Add Blocks to your Home Screen, then open it from there.'); return; }
+  let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
+  if (p !== 'granted') { toast('Notifications are blocked. Allow them in your phone settings.'); return; }
+  try { await rpc(sync, 'block80_alert_status', {p_code:sync.code}); await pushSub(); push.on = true; savePush(); pushSetup = false; pushNote = 'On. Send a test alert to check it.'; }
+  catch (e) { pushSetup = /setup script/.test(e.message); pushNote = pushSetup ? '' : e.message; }
+  renderSettings();
+}
+async function lockTest(){
+  pushNote = 'Lock your phone now. The alert should arrive in about 10 seconds.'; renderSettings();
+  try {
+    await sendAlert(10, 'Test alert', 'Rest alerts work with your phone locked.');
+    for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 2500)); const x = await rpc(sync, 'block80_alert_status', {p_code:sync.code}); if (x && !x.waiting) { pushNote = x.status >= 200 && x.status < 300 ? 'Sent. If nothing appeared, check notification settings for Blocks.' : x.status === 404 || x.status === 410 ? 'This phone\'s alert registration expired. Turn the switch off and on.' : 'The push service refused it (' + (x.status || x.note || 'no answer') + ').'; break; } }
+  } catch (e) { pushNote = e.message; }
+  if (view === 'set') renderSettings();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && timers.rest && !alEnd) armAlert(true); });
 
 /* ================= bodyweight ================= */
 const bwU = () => S().units.body;

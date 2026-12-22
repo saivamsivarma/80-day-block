@@ -1,5 +1,5 @@
 // Blocks offline cache. Bump CACHE when the app changes.
-const CACHE = 'blocks-v54';
+const CACHE = 'blocks-v55';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -22,6 +22,11 @@ self.addEventListener('fetch', e => {
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
     return hit || net;
   }));
+});
+// Rest alerts sent while the phone is locked. The message was encrypted by the app on this phone.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.t || 'Rest over', {body: d.b || 'Time for your next set.', tag: 'rest', renotify: true, icon: 'icon-192.png', vibrate: [200, 100, 200]}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
