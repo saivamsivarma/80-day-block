@@ -310,7 +310,7 @@ button.setrow:active{background:var(--surface-2)}
 .wkhead .navbtn{width:44px;height:44px;border-radius:12px;background:transparent}
 .wkhead .navbtn:active{background:var(--surface-2)}
 .wkhead .navbtn:last-child{margin-right:-10px}
-.wkhead .navbtn:disabled,.calhead .navbtn:disabled{opacity:.3}
+.wkhead .navbtn:disabled{opacity:.3}
 .wktot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .wktot div{padding:12px 14px}
 .wktot div+div{border-left:1px solid var(--line)}
@@ -325,6 +325,32 @@ button.setrow:active{background:var(--surface-2)}
 .wkm small{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:2px;font-size:14px;color:var(--muted)}
 .wkm .ok{color:var(--good);font-weight:600}
 .wkm .late{color:var(--bad);font-weight:600}
+.wkbtns{margin-top:16px;flex-wrap:wrap}
+.wkbtns .btn{flex:1 1 auto;padding:0 10px;white-space:nowrap}
+.wknote{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px 10px 14px;border-radius:12px;background:var(--accent-soft);font-size:15px;line-height:1.35}
+.wknote span{flex:1;min-width:0}
+.wknote button{flex:none;height:36px;padding:0 12px;border-radius:9px;background:var(--surface);font-size:14px;font-weight:600}
+.wklist.pick button{padding:5px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:16px}
+.wklist.pick button[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.wklist.pick button:disabled{opacity:.45}
+.wklist.pick svg{stroke:var(--accent)}
+.wklist button.moved{border-radius:14px;animation:moved 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.wklist button.moved{animation:none}}
+@keyframes moved{0%,35%{background:var(--accent-soft)}100%{background:transparent}}
+.wkmonth{margin-top:14px}
+.wkmonth .cal{margin-top:0}
+.psum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.psum button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:11px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.psum small{font-size:13px;color:var(--muted)}
+.psum b{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;line-height:1.25;white-space:nowrap}
+.psum b i{font-style:normal;font-size:14px;font-weight:600;color:var(--muted)}
+.psum em{font-style:normal;font-size:13px;color:var(--muted)}
+.psum em.up{color:var(--good);font-weight:600}
+.psum em.dn{color:var(--pr-fg);font-weight:600}
+@media (max-width:350px){.psum button{padding:10px 9px}.psum b{font-size:17px}.psum em{font-size:12px}}
+.panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.panel h2:focus{outline:none}
+.volnote{margin-top:6px;font-size:13px}
 .wklist svg{width:18px;height:18px;stroke:var(--box-line);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Progress */
@@ -378,11 +404,12 @@ button.setrow:active{background:var(--surface-2)}
 .kv div{padding:10px;border-radius:12px;background:var(--surface-2)}
 .kv b{display:block;font-family:var(--font-data);font-size:16px;font-weight:600;white-space:nowrap}
 .kv small{font-size:12px;line-height:1.3;display:block;color:var(--muted)}
-.vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
 .vbar{position:relative;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
 .vbar u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--good) 18%,transparent)}
 .vbar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px}
-.vbar i.hf{background:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+.vbar i.pl{background:color-mix(in srgb,var(--accent) 34%,var(--surface-2))}
+.vrow b i{font-style:normal;font-weight:500;color:var(--muted)}
 .vrow.zero{color:var(--muted)}
 .vrow b{font-family:var(--font-data);text-align:right;font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -499,7 +526,7 @@ button.setrow:active{background:var(--surface-2)}
 .tlog .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .extools .fo{background:var(--accent);color:var(--accent-ink)}
 /* Season */
-.wkmode{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}
+.wkmode{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:14px}
 .season{margin-top:16px}
 .srow{display:grid;grid-template-columns:34px minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;height:18px;text-align:left}
 .srow>span:first-child{font-size:12px;font-weight:600;color:var(--muted)}
@@ -530,7 +557,7 @@ button.setrow:active{background:var(--surface-2)}
 .bo{fill:none;stroke:transparent;stroke-width:2}
 .bm{cursor:pointer;outline:none}
 .bm.on .bo,.bm:focus-visible .bo{stroke:var(--fg)}
-.bodyout{min-height:46px;margin:10px 0 14px;font-size:15px;color:var(--muted);text-align:center}
+.bodyout{min-height:84px;margin:10px 0 14px;font-size:15px;color:var(--muted);text-align:center}
 .bodyout b{color:var(--fg);font-weight:600}
 .bodyout small{display:block;font-size:13px}
 /* Run screen */
@@ -653,9 +680,6 @@ button.setrow:active{background:var(--surface-2)}
 .missrow .btnrow{width:100%}
 .platehint{margin:8px 0 0;font-family:var(--font-data);font-size:12.5px;color:var(--muted)}
 .platehint b{color:var(--fg);font-weight:600}
-.calhead{display:flex;align-items:center;gap:8px;margin-top:10px}
-.calhead p{flex:1;text-align:center;font-weight:600;font-size:15px}
-.calhead .navbtn{width:44px;height:40px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
 .cal span.dow{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
 .cal button{aspect-ratio:1/1;min-height:40px;border-radius:11px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--font-data);font-size:13px;color:var(--fg)}
@@ -665,13 +689,18 @@ button.setrow:active{background:var(--surface-2)}
 .cal button u{display:flex;gap:3px;height:6px;text-decoration:none}
 .cal button u i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .cal button u i.rn{background:var(--good)}
-.cal button u i.no{background:none;box-shadow:inset 0 0 0 1.5px var(--faint)}
+.cal button u i.no{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 65%,var(--surface-2))}
+.cal button u i.no.rn{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--good) 65%,var(--surface-2))}
+.cal button.miss u i.no,.cal button.out u i.no{box-shadow:inset 0 0 0 1.5px var(--faint)}
+.cal button.race{background:var(--fg);color:var(--bg);font-weight:700}
 .callegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
 .callegend span{display:flex;align-items:center;gap:5px}
 .callegend i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .callegend i.rn{background:var(--good)}
 .callegend i.sq{width:10px;height:10px;border-radius:3px}
 .callegend i.sq.pl{background:var(--pale)}
+#pnVol .callegend i.sq.pl{background:color-mix(in srgb,var(--accent) 34%,var(--surface-2))}
+.callegend i.sq.gr{background:color-mix(in srgb,var(--good) 26%,var(--surface-2))}
 .callegend i.sq.rc{background:var(--fg)}
 .callegend i.no{background:none;box-shadow:inset 0 0 0 1.5px var(--faint)}
 .sumd{font-size:12px;font-weight:600;margin-left:6px}
@@ -774,7 +803,7 @@ button.setrow:active{background:var(--surface-2)}
   </section>
 
   <section id="v-week" hidden>
-    <div class="seg wkmode" id="wkMode" hidden><button type="button" data-wm="week">Week</button><button type="button" data-wm="season">Season</button></div>
+    <div class="seg wkmode" id="wkMode"><button type="button" data-wm="week">Week</button><button type="button" data-wm="month">Month</button><button type="button" data-wm="season">Season</button></div>
     <div class="wkhead">
       <div><h1 class="page-title" id="wkTitle"></h1><p id="wkLabel"></p></div>
       <button class="navbtn" type="button" id="wkPrev" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -782,18 +811,20 @@ button.setrow:active{background:var(--surface-2)}
     </div>
     <div class="season" id="wkSeason" hidden></div>
     <div class="wktot" id="wkTot"></div>
+    <div class="wkmonth" id="wkMonth" hidden><div class="cal" id="pCal"></div><p class="callegend"><span><i></i>Lift</span><span><i class="rn"></i>Run</span><span><i class="no"></i>Planned</span><span id="calRace"><i class="sq rc"></i>Race</span></p></div>
+    <div class="wknote" id="wkNote" hidden></div>
     <ul class="wklist" id="wkList"></ul>
-    <div class="btnrow" id="wkBtns" style="margin-top:16px"><button class="btn" type="button" id="wkReview">Week review</button><button class="btn" type="button" id="wkEdit">Edit program</button></div>
+    <div class="btnrow wkbtns" id="wkBtns"><button class="btn" type="button" id="wkMove">Move days</button><button class="btn" type="button" id="wkReview">Week review</button><button class="btn" type="button" id="wkEdit">Edit program</button></div>
   </section>
 
   <section id="v-prog" hidden>
     <h1 class="page-title">Progress</h1>
+    <div class="psum" id="pSum"></div>
     <div class="panel" id="pRace" hidden><h2 id="pRaceName"></h2><p class="sub" id="pRaceSub"></p><div id="pRaceBox"></div></div>
-    <div class="panel"><h2>Bodyweight</h2><p class="sub" id="pBwSub"></p><div id="pBw"></div></div>
-    <div class="panel"><h2>Running</h2><p class="sub" id="pRunSub"></p><div class="bars" id="pRunBars"></div><div class="kv" id="pRunKv"></div></div>
-    <div class="panel"><h2>Sets per muscle</h2><p class="sub" id="pVolSub"></p><div id="pBody"></div><div id="pVol"></div></div>
-    <div class="panel"><h2>Lift records</h2><p class="sub">Best estimated 1-rep max and your last eight sessions. Tap one for its history.</p><ul class="rlist" id="pRec"></ul><button class="more" type="button" id="pRecMore" hidden></button></div>
-    <div class="panel"><h2>Calendar</h2><p class="sub" id="pCalSub"></p><div class="calhead"><button class="navbtn" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="calLabel"></p><button class="navbtn" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal" id="pCal"></div><p class="callegend"><span><i></i>Lift</span><span><i class="rn"></i>Run</span><span><i class="no"></i>Planned, not logged</span></p></div>
+    <div class="panel" id="pnBw"><h2>Bodyweight</h2><p class="sub" id="pBwSub"></p><div id="pBw"></div></div>
+    <div class="panel" id="pnRun"><h2>Running</h2><p class="sub" id="pRunSub"></p><div class="bars" id="pRunBars"></div><div class="kv" id="pRunKv"></div></div>
+    <div class="panel" id="pnVol"><h2>Sets per muscle</h2><p class="sub" id="pVolSub"></p><div id="pBody"></div><div id="pVol"></div><p class="callegend"><span><i class="sq"></i>Done</span><span><i class="sq pl"></i>Rest of your plan</span><span><i class="sq gr"></i>10–20 sets</span></p><p class="rnote volnote">Helping on another lift counts as half a set. 10–20 a week is a common range for growth.</p></div>
+    <div class="panel" id="pnRec"><h2>Lift records</h2><p class="sub">Best estimated 1-rep max and your last eight sessions. Tap one for its history.</p><ul class="rlist" id="pRec"></ul><button class="more" type="button" id="pRecMore" hidden></button></div>
   </section>
 
   <section id="v-set" hidden>
@@ -1112,7 +1143,7 @@ function parseReps(str){
 }
 const ALIAS = {'wide grip lat pulldown':'lat pulldown', 'face pulls':'face pull', 'hanging knee raises':'hanging knee raise', 'seated hamstring curl':'seated leg curl', 'barbell back squat':'squat', 'ez bar curl':'ez-bar curl', 'pull-ups':'pull-up', 'lateral raises':'lateral raise', 'biceps curls':'biceps curl', 'walking lunge':'walking lunges', 'weighted pull-ups':'pull-up', 'weighted pull-up':'pull-up', 'rdl':'romanian deadlift', 'db rdl':'db romanian deadlift', 'hack squads':'hack squat', 'single arm cable push down':'single arm cable pushdown'};
 const exKey = n => { const k = norm(n); return ALIAS[k] || k; };
-const MUSCLE_RULES = [[/rear delt|face pull|lateral raise|shoulder press|overhead press|military/, 'Shoulders'], [/triceps|pushdown|skull|\bdips?\b/, 'Triceps'], [/leg curl|hamstring|romanian|rdl|good morning/, 'Hamstrings'], [/calf/, 'Calves'], [/crunch|plank|knee raise|ab wheel|leg raise|core|sit-?up/, 'Core'], [/squat|leg press|lunge|leg extension|step-?up|split/, 'Quads'], [/hip thrust|glute|bridge/, 'Glutes'], [/curl/, 'Biceps'], [/\brow\b|pulldown|pull-?up|chin-?up|deadlift|lat\b/, 'Back'], [/press|bench|fly|flye|push-?up|chest/, 'Chest']];
+const MUSCLE_RULES = [[/rear delt|face pull|lateral raise|shoulder press|overhead press|military/, 'Shoulders'], [/triceps|pushdown|skull|\bdips?\b/, 'Triceps'], [/leg curl|hamstring|romanian|rdl|good morning/, 'Hamstrings'], [/calf/, 'Calves'], [/crunch|plank|knee raise|ab wheel|leg raise|core|sit-?up/, 'Core'], [/squat|leg press|lunge|leg extension|step-?up|split/, 'Quads'], [/hip thrust|glute|bridge/, 'Glutes'], [/curl/, 'Biceps'], [/\brow\b|pulldown|pull-?up|chin-?up|deadlift|\blats?\b/, 'Back'], [/press|bench|fly|flye|push-?up|chest/, 'Chest']];
 const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Core'];
 const muscleOf = n => { const k = norm(n); for (const [re, m] of MUSCLE_RULES) if (re.test(k)) return m; return 'Other'; };
 /* Muscles that help on a lift get half a set. First match wins */
@@ -2130,6 +2161,7 @@ const VIEWS = {today:'#v-today', week:'#v-week', prog:'#v-prog', set:'#v-set'};
 function setView(v){
   view = v;
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== v;
+  if (v !== 'week') swapOff();
   document.querySelectorAll('.tab').forEach(t => { if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   if (v === 'today') renderToday(); else if (v === 'week') renderWeek(); else if (v === 'prog') renderProgress(); else if (v === 'set') { closeEditor(); setSec = null; applySetSec(); renderSettings(); }
   window.scrollTo(0, 0);
@@ -2161,13 +2193,15 @@ function renderSeason(){
     return '<button type="button" class="srow' + (now ? ' now' : '') + (r.end < TODAY ? ' past' : '') + '" data-off="' + r.off + '" aria-label="Week of ' + fMD.format(r.ws) + ', ' + fmtDist(Math.round(r.plan * 10) / 10) + ' planned"><span>' + lab + '</span><span class="sbar"><i style="width:' + (r.plan / mx * 100).toFixed(1) + '%"></i>' + (r.ran ? '<u style="width:' + (r.ran / mx * 100).toFixed(1) + '%"></u>' : '') + '</span><em>' + (now || r.plan === mx ? fmtN(distIn(r.plan), 0) + ' ' + S().units.dist : '') + '</em></button>' +
       r.race.map(x => { const n = dayDiff(TODAY, parseKey(x.d)), done = n < 0, rr = done && peek(parseKey(x.d)); return '<button type="button" data-race="' + x.d + '" class="srace' + (x.a ? ' key' : '') + (done ? ' done' : '') + '"><span class="sdate"><small>' + fMo.format(parseKey(x.d)) + '</small><b>' + parseKey(x.d).getDate() + '</b></span><span><b>' + esc(x.n) + '</b><small>' + fmtDist(x.mi) + (done ? (rr && rr.run && rr.run.sec ? ', finished in ' + mmss(rr.run.sec * 1000) : '') : n === 0 ? ', today' : ', in ' + (n < 14 ? n + ' days' : Math.round(n / 7) + ' weeks')) + '</small></span>' + CHEV_R + '</button>'; }).join(''); }).join('');
 }
-$('#wkMode').addEventListener('click', e => { const b = e.target.closest('[data-wm]'); if (!b) return; wkMode = b.dataset.wm; renderWeek(); window.scrollTo(0, 0); });
+$('#wkMode').addEventListener('click', e => { const b = e.target.closest('[data-wm]'); if (!b) return; wkMode = b.dataset.wm; calOff = 0; swapOff(); renderWeek(); window.scrollTo(0, 0); });
 $('#wkSeason').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; wkOff = Number(b.dataset.off); wkMode = 'week'; renderWeek(); window.scrollTo(0, 0); });
 function renderWeek(){
-  if (!S().season) wkMode = 'week';
-  const sea = wkMode === 'season'; $('#wkMode').hidden = !S().season; $('#wkMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.wm === wkMode));
-  $('#wkSeason').hidden = !sea; for (const id of ['#wkTot', '#wkList', '#wkBtns', '#wkPrev', '#wkNext']) $(id).hidden = sea;
-  if (sea) { renderSeason(); return; }
+  if (!S().season && wkMode === 'season') wkMode = 'week';
+  const sea = wkMode === 'season', mon = wkMode === 'month';
+  $('#wkMode').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wm === wkMode); if (b.dataset.wm === 'season') b.hidden = !S().season; });
+  $('#wkSeason').hidden = !sea; $('#wkMonth').hidden = !mon; for (const id of ['#wkTot', '#wkPrev', '#wkNext']) $(id).hidden = sea; for (const id of ['#wkList', '#wkBtns']) $(id).hidden = sea || mon;
+  $('#wkPrev').setAttribute('aria-label', mon ? 'Previous month' : 'Previous week'); $('#wkNext').setAttribute('aria-label', mon ? 'Next month' : 'Next week'); $('#wkNext').disabled = false;
+  if (sea || mon) { $('#wkNote').hidden = true; if (sea) renderSeason(); else renderCal(); return; }
   if (wkOff == null) wkOff = Math.max(0, Math.floor(dayDiff(START(), TODAY) / 7));
   const ws = addDays(START(), wkOff * 7), days = Array.from({length:7}, (_, i) => addDays(ws, i));
   const nr = S().season && days[6] >= TODAY ? nextRace(days[0]) : null, wks = nr ? Math.round(dayDiff(TODAY > days[0] ? TODAY : days[0], parseKey(nr.d)) / 7) : 0;
@@ -2182,10 +2216,50 @@ function renderWeek(){
     sets += r.lifts.filter(wkSets).length;
   }
   $('#wkTot').innerHTML = '<div><b>' + ld + '<i>/' + lt + '</i></b><small>lifts</small></div><div><b>' + fmtN(distIn(rd), 1) + '<i>/' + fmtN(distIn(rp), 1) + '</i></b><small>' + S().units.dist + ' run</small></div><div><b>' + sets + '</b><small>sets</small></div>';
-  $('#wkList').innerHTML = days.map(d => { const b = dayBlock(d); return '<li><button type="button" data-day="' + key(d) + '"><span class="' + b.cls + '" style="--f:' + b.f + '"><small>' + fWd.format(d) + '</small><b>' + d.getDate() + '</b></span><span class="wkm"><b>' + esc(planFor(d).title) + '</b><small>' + dayLine(d) + '</small></span>' + CHEV_R + '</button></li>'; }).join('');
+  const open = canMove(days), A = swOn && swA ? parseKey(swA) : null;
+  $('#wkMove').hidden = !open; $('#wkMove').textContent = swOn ? 'Cancel' : 'Move days'; $('#wkReview').hidden = $('#wkEdit').hidden = swOn;
+  $('#wkList').classList.toggle('pick', swOn);
+  $('#wkList').innerHTML = days.map(d => { const b = dayBlock(d), k = key(d), why = swOn ? moveLock(d) : '', on = swOn && swA === k; return '<li><button type="button" ' + (swOn ? 'data-sw="' + k + '" aria-pressed="' + on + '"' + (why ? ' disabled' : '') : 'data-day="' + k + '"') + (swNew.includes(k) ? ' class="moved"' : '') + '><span class="' + b.cls + '" style="--f:' + b.f + '"><small>' + fWd.format(d) + '</small><b>' + d.getDate() + '</b></span><span class="wkm"><b>' + esc(planFor(d).title) + '</b><small>' + (why || dayLine(d)) + '</small></span>' + (!swOn ? CHEV_R : why ? '<i></i>' : SWAP_SVG) + '</button></li>'; }).join(''); swNew = [];
+  { const mv = days.some(d => S().ov[key(d)] != null), cl = mv ? clash(days) : '', el = $('#wkNote'); el.hidden = !(swOn || mv);
+    el.innerHTML = swOn ? '<span>' + (A ? 'Now tap the day to swap with <b>' + esc(planFor(A).title) + '</b>.' : 'Tap two days to swap them.') + '</span>' : mv ? '<span>' + (cl || 'You changed the order this week.') + '</span><button type="button" id="wkUndo">Restore order</button>' : ''; }
 }
-$('#wkPrev').addEventListener('click', () => { wkOff--; renderWeek(); });
-$('#wkNext').addEventListener('click', () => { wkOff++; renderWeek(); });
+$('#wkPrev').addEventListener('click', () => { if (wkMode === 'month') calOff--; else wkOff--; swapOff(); renderWeek(); });
+$('#wkNext').addEventListener('click', () => { if (wkMode === 'month') calOff++; else wkOff++; swapOff(); renderWeek(); });
+/* Moving days: tap two and their sessions trade places. Logged days and races stay put; a missed session can still move to a later day */
+const SWAP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg>';
+let swOn = false, swA = null, swNew = [];
+const swapOff = () => { swOn = false; swA = null; };
+function moveLock(d){
+  const r = peek(d), p = planFor(d); if (isRace(p)) return 'Race day';
+  if (timers.run && timers.run.day === key(d)) return 'Run in progress'; if (r && (r.lifts.length || r.gymIn || r.run)) return 'Already logged';
+  return d < START() || (d < TODAY && !dayPlanned(d)) ? 'In the past' : '';
+}
+const canMove = days => days.some(d => d >= TODAY && !moveLock(d)) && days.filter(d => !moveLock(d)).length > 1;
+/* Legs right before a long or hard run, or two hard runs back to back */
+function clash(days){
+  const all = days.concat([addDays(days[6], 1)]), hard = p => p.run && /Long|Interval|Tempo|Race/.test(p.run.kind), low = t => t.charAt(0).toLowerCase() + t.slice(1);
+  for (let i = 0; i < 7; i++) { if (all[i + 1] < TODAY) continue; const a = planFor(all[i]), b = planFor(all[i + 1]); if (!hard(b)) continue;
+    if (/legs/i.test(a.title) && !/light/.test(a.title)) return 'Legs is now the day before your ' + low(b.title) + ', so expect heavy legs on ' + fWd.format(all[i + 1]) + '.';
+    if (hard(a)) return 'Your ' + low(a.title) + ' and ' + low(b.title) + ' are now back to back.'; }
+  return '';
+}
+function swapDays(a, b){
+  const da = parseKey(a), db = parseKey(b), ia = planIdx(da), ib = planIdx(db), was = [S().ov[a], S().ov[b]], put = (k, d, i) => { if (i === baseIdx(d)) delete S().ov[k]; else S().ov[k] = i; };
+  put(a, da, ib); put(b, db, ia); saveSettings();
+  return () => { [a, b].forEach((k, i) => { if (was[i] == null) delete S().ov[k]; else S().ov[k] = was[i]; }); saveSettings(); };
+}
+$('#wkMove').addEventListener('click', () => { const on = !swOn; swapOff(); swOn = on; renderWeek(); });
+$('#wkNote').addEventListener('click', e => {
+  if (!e.target.closest('#wkUndo')) return; const ks = Array.from({length:7}, (_, i) => key(addDays(START(), wkOff * 7 + i))), was = ks.map(k => S().ov[k]);
+  ks.forEach(k => { delete S().ov[k]; }); saveSettings(); renderWeek(); toast('Original order restored', () => { ks.forEach((k, i) => { if (was[i] != null) S().ov[k] = was[i]; }); saveSettings(); renderWeek(); });
+});
+$('#wkList').addEventListener('click', e => {
+  const w = e.target.closest('[data-sw]'); if (!w || w.disabled) return; const k = w.dataset.sw; vib(8);
+  if (!swA || swA === k) { swA = swA ? null : k; renderWeek(); return; }
+  const a = swA, da = parseKey(a), db = parseKey(k); if (da < TODAY && db < TODAY) { toast('Pick today or a later day'); return; }
+  const undo = swapDays(a, k), at = d => (same(d, TODAY) ? 'today' : 'on ' + new Intl.DateTimeFormat('en-US', {weekday:'long'}).format(d)); swapOff(); swNew = [a, k]; renderWeek();
+  const main = dayPlanned(da) && (!dayPlanned(db) || da >= TODAY) ? da : db; toast(planFor(main).title.split(' · ')[0] + ' is now ' + at(main), () => { undo(); renderWeek(); });
+});
 $('#wkList').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; cur = parseKey(b.dataset.day); setView('today'); });
 $('#wkReview').addEventListener('click', () => openReview(wkOff));
 $('#wkEdit').addEventListener('click', () => { setView('set'); setSec = 0; applySetSec(); openEditor(planIdx(TODAY)); });
@@ -2281,10 +2355,10 @@ function openRacePlan(r){
 document.addEventListener('click', e => { const b = e.target.closest('[data-race]'); if (b) { const r = seasonRaces().find(x => x.d === b.dataset.race); if (r) openRacePlan(r); } });
 let rdPick = null;
 function renderRace(){
-  const box = $('#pRace'), r = S().season ? seasonRaces().find(x => x.a && x.d >= key(TODAY)) : null; box.hidden = !r; if (!r) return;
+  const box = $('#pRace'), r = S().season ? seasonRaces().find(x => x.a && x.d >= key(TODAY)) : null; box.hidden = !r; raceNow = null; if (!r) return;
   const rd = parseKey(r.d), n = dayDiff(TODAY, rd), wks = raceWeeks(r), now = wks.findIndex(w => TODAY >= w.ws && TODAY <= w.end), peak = Math.max(0, ...wks.map(w => w.plan));
   let longest = 0; for (let i = 0; i <= 56; i++) { const x = peek(addDays(TODAY, -i)); if (x && x.run && x.run.dist) longest = Math.max(longest, x.run.dist); }
-  const v = raceVerdict(r, wks, longest, n), sh = shapeNow(), ro = raceOff(r.mi, r.n), goal = runTarget({kind:'Race', dist:r.mi}, rd, r.n), gapE = 105 - ro.off;
+  const v = raceVerdict(r, wks, longest, n), sh = shapeNow(), ro = raceOff(r.mi, r.n), goal = runTarget({kind:'Race', dist:r.mi}, rd, r.n), gapE = 105 - ro.off; raceNow = {n, st:v.st};
   $('#pRaceName').textContent = r.n;
   $('#pRaceSub').textContent = fShort.format(rd) + ', ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? n + ' days away' : Math.round(n / 7) + ' weeks away') + '. ' + fmtDist(r.mi) + '.';
   const mx = Math.max(r.mi, peak, ...wks.map(w => w.ran)), H = 84, bar = x => (x / mx * H).toFixed(1) + 'px', iPk = wks.findIndex(w => w.plan === peak);
@@ -2350,20 +2424,40 @@ function renderProgress(){
   for (const [k, r] of Object.entries(data.days)) { if (!r.run || !r.run.dist) continue; longest = Math.max(longest, r.run.dist); if (dayDiff(parseKey(k), TODAY) <= 28 && r.run.sec) { pS += r.run.sec; pD += r.run.dist; } }
   $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. The pale bar is this week\'s plan.' + (S().season ? '' : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
   $('#pRunKv').innerHTML = '<div><b>' + fmtN(distIn(thisWk), 1) + '/' + fmtN(distIn(planWk), 1) + '</b><small>this week, ' + U.dist + '</small></div><div><b>' + (longest ? fmtDist(longest) : '—') + '</b><small>longest run</small></div><div><b>' + (pD ? paceTxt(pD, pS) : '—') + '</b><small>4-week pace</small></div>';
-  // sets per muscle this week
-  const ws = weekStartOf(TODAY), sets = {}, half = {}; let tot = 0;
-  for (let i = 0; i < 7; i++) { const r = peek(addDays(ws, i)); if (!r) continue; for (const L of r.lifts) { if (L.wu) continue; const m = muscleOf(L.ex); sets[m] = (sets[m] || 0) + 1; tot++; for (const x of helpersOf(L.ex)) half[x] = (half[x] || 0) + 0.5; } }
-  const groups = MUSCLES.concat(sets.Other ? ['Other'] : []), vmx = Math.max(22, ...groups.map(g => (sets[g] || 0) + (half[g] || 0)));
-  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + ', ' + tot + ' working sets. Solid is direct work, pale is half credit for helping on another lift. The band is 10–20 sets, a common range for growth.';
-  $('#pBody').hidden = !tot; if (tot) renderBody(sets, half);
-  $('#pVol').innerHTML = !tot ? '<p class="rnote">No sets logged this week yet. Each muscle\'s weekly sets show here as you train.</p>' : groups.map(g => { const n = sets[g] || 0, t = n + (half[g] || 0); return '<div class="vrow' + (t ? '' : ' zero') + '"><span>' + g + '</span><span class="vbar"><u style="left:' + (10 / vmx * 100) + '%;width:' + (10 / vmx * 100) + '%"></u><i class="hf" style="width:' + (t / vmx * 100) + '%"></i><i style="width:' + (n / vmx * 100) + '%"></i></span><b aria-label="' + n + ' direct, ' + fmtN(t) + ' with half credit">' + fmtN(t) + '</b></div>'; }).join('');
+  // sets per muscle this week, against what the plan gives each one
+  const ws = weekStartOf(TODAY), sets = {}, half = {}, plan = {}; let tot = 0, ptot = 0;
+  for (let i = 0; i < 7; i++) { const d = addDays(ws, i), r = peek(d), dl = isDeload(d);
+    for (const e of planFor(d).ex) { const n = dl ? Math.max(1, Math.ceil(e.s / 2)) : e.s, m = muscleOf(e.n); ptot += n; plan[m] = (plan[m] || 0) + n; for (const x of helpersOf(e.n)) plan[x] = (plan[x] || 0) + n / 2; }
+    if (r) for (const L of r.lifts) { if (L.wu) continue; const m = muscleOf(L.ex); sets[m] = (sets[m] || 0) + 1; tot++; for (const x of helpersOf(L.ex)) half[x] = (half[x] || 0) + 0.5; } }
+  const groups = MUSCLES.concat(sets.Other ? ['Other'] : []), got = g => (sets[g] || 0) + (half[g] || 0), vmx = Math.max(22, ...groups.map(g => Math.max(got(g), plan[g] || 0))), pc = v => (v / vmx * 100).toFixed(2) + '%';
+  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + '. ' + tot + (ptot ? ' of ' + ptot : '') + ' sets done.';
+  $('#pBody').hidden = !tot && !ptot; if (tot || ptot) renderBody(got, plan);
+  $('#pVol').innerHTML = !tot && !ptot ? '<p class="rnote">No lifts planned or logged this week.</p>' : groups.map(g => { const t = got(g), p = plan[g] || 0; return '<div class="vrow' + (t ? '' : ' zero') + '"><span>' + g + '</span><span class="vbar"><u style="left:' + pc(10) + ';width:' + pc(10) + '"></u><i class="pl" style="width:' + pc(p) + '"></i><i style="width:' + pc(t) + '"></i></span><b aria-label="' + fmtN(t) + ' of ' + fmtN(p) + ' planned sets">' + fmtN(t) + (p ? '<i>/' + fmtN(p) + '</i>' : '') + '</b></div>'; }).join('');
   // records
-  const idx = liftIndex(), list = Object.entries(idx.best).sort((a, b) => b[1].last.localeCompare(a[1].last));
+  const idx = liftIndex(), list = Object.entries(idx.best).sort((a, b) => b[1].last.localeCompare(a[1].last)), stN = new Map(list.map(([k, b]) => [k, stalled(b.lastName)]));
   $('#pRecMore').hidden = list.length <= 6; $('#pRecMore').textContent = recAll ? 'Show fewer' : 'Show all ' + list.length + ' lifts'; $('#pRec').classList.toggle('cut', list.length > 6);
-  $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + (stalled(b.lastName) ? '. <span class="stl">Stalled for ' + stalled(b.lastName) + ' sessions</span>' : '') + '</small></span>' + (() => { const k = spark(b.lastName); return k.svg + '<span class="pt rv"><b>' + (b.w ? fmtN(b.sc, 0) + ' ' + U.lift : b.r + ' reps') + '</b><small' + (k.ch > 0.5 ? ' class="up"' : '') + '>' + (k.ch == null ? '' : Math.abs(k.ch) <= 0.5 ? 'steady' : (k.ch > 0 ? '+' : '−') + fmtN(Math.abs(k.ch), 0) + '%') + '</small></span>'; })() + '</button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
-  renderCal();
+  $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + (stN.get(k) ? '. <span class="stl">Stalled for ' + stN.get(k) + ' sessions</span>' : '') + '</small></span>' + (() => { const k = spark(b.lastName); return k.svg + '<span class="pt rv"><b>' + (b.w ? fmtN(b.sc, 0) + ' ' + U.lift : b.r + ' reps') + '</b><small' + (k.ch > 0.5 ? ' class="up"' : '') + '>' + (k.ch == null ? '' : Math.abs(k.ch) <= 0.5 ? 'steady' : (k.ch > 0 ? '+' : '−') + fmtN(Math.abs(k.ch), 0) + '%') + '</small></span>'; })() + '</button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
+  renderSum(curW, tot, ptot, [...stN.values()].filter(Boolean).length);
 }
-/* A front and back figure built from blocks. Each muscle fills from the bottom and is full at 10 sets a week */
+/* The page in six numbers. Each one opens its section */
+let raceNow = null;
+function renderSum(off, tot, ptot, stuck){
+  const a = weekStats(off), U = S().units, bw = bwAvg(TODAY), b0 = bwAvg(addDays(TODAY, -7)), rate = bw && b0 ? bw - b0 : null, avg = a.pn ? Math.round(a.pg / a.pn) : 0;
+  let last = null; for (let i = 0; i < 56 && !last; i++) { const r = peek(addDays(TODAY, -i)); if (r && r.bw) last = r.bw; }
+  const frac = (x, y) => x + (y ? '<i>/' + y + '</i>' : ''), T = [
+    raceNow && ['pRace', 'Race', raceNow.n < 1 ? 'Today' : raceNow.n < 14 ? raceNow.n + (raceNow.n === 1 ? '<i> day</i>' : '<i> days</i>') : Math.round(raceNow.n / 7) + '<i> weeks</i>', {ok:'On track', late:'Behind', new:'Just starting'}[raceNow.st], {ok:'up', late:'dn'}[raceNow.st]],
+    ['pnBw', 'Weight', bw || last ? fmtN(bw || last, 1) + '<i> ' + bwU() + '</i>' : '—', rate != null ? (rate >= 0 ? '+' : '−') + fmtN(Math.abs(rate), 2) + ' a week' : last ? 'latest' : 'not logged'],
+    ['pnRun', U.dist === 'km' ? 'Km' : 'Miles', frac(fmtN(distIn(a.rd), 1), a.rp ? fmtN(distIn(a.rp), 1) : ''), 'this week', a.rp && a.rd >= a.rp * 0.95 ? 'up' : ''],
+    ['pnVol', 'Sets', frac(tot, ptot), 'this week', ptot && tot >= ptot ? 'up' : ''],
+    ['pnRec', 'Records', a.prs.length ? a.prs.length + '<i> new</i>' : 'None<i> yet</i>', stuck ? stuck + ' stalled' : 'this week', stuck ? 'dn' : a.prs.length ? 'up' : ''],
+    ['', 'Protein', avg ? avg + '<i> g</i>' : '—', avg ? 'goal ' + S().protein + ' g' : 'not logged', avg && avg >= S().protein * 0.95 ? 'up' : '']].filter(Boolean);
+  $('#pSum').innerHTML = T.map(([to, l, v, sub, c]) => '<button type="button" data-to="' + to + '"><small>' + l + '</small><b>' + v + '</b><em' + (c ? ' class="' + c + '"' : '') + '>' + sub + '</em></button>').join('');
+}
+$('#pSum').addEventListener('click', e => {
+  const b = e.target.closest('[data-to]'); if (!b) return; if (!b.dataset.to) { cur = new Date(TODAY); ckOpen = 'pr'; setView('today'); return; }
+  const el = $('#' + b.dataset.to), h = el.querySelector('h2'); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); h.tabIndex = -1; h.focus({preventScroll:true});
+});
+/* A front and back figure built from blocks. Each muscle fills from the bottom and is full once its planned sets for the week are done */
 const BODY = (() => {
   const R = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'h' + (w - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'v' + (h - 2 * r) + 'q0 ' + r + ' ' + -r + ' ' + r + 'h' + -(w - 2 * r) + 'q' + -r + ' 0 ' + -r + ' ' + -r + 'v' + -(h - 2 * r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'z';
   const two = (x, y, w, h, r) => R(80 - x - w, y, w, h, r) + R(80 + x, y, w, h, r), P = (...q) => q.map(p => 'M' + p.map(a => a.join(' ')).join('L') + 'z').join('');
@@ -2372,15 +2466,16 @@ const BODY = (() => {
     back:[['', head + fore + foot], ['Shoulders', two(27, 40, 25, 25, 10)], ['Back', two(1.5, 41, 23.5, 25, 7) + P([[78, 69.5], [55.5, 69.5], [57, 84], [66, 112], [78, 112]], [[82, 69.5], [104.5, 69.5], [103, 84], [94, 112], [82, 112]])], ['Triceps', two(39, 68, 15, 30, 7)], ['Glutes', two(1.5, 115, 23, 22, 9)], ['Hamstrings', two(1.5, 140, 22, 38, 8)], ['Calves', two(3.5, 181, 19, 42, 8)]]};
 })();
 let bodyPick = null;
-function renderBody(sets, half){
-  const box = $('#pBody'), val = m => (sets[m] || 0) + (half[m] || 0);
-  const fig = side => '<svg viewBox="10 0 140 240" role="group" aria-label="' + side + ' muscles">' + BODY[side].map(([m, d], i) => { if (!m) return '<path class="bn" d="' + d + '"/>'; const y = {Shoulders:[40, 25], Chest:[41, 27], Biceps:[68, 30], Triceps:[68, 30], Core:[71, 43], Quads:[128, 50], Back:[41, 71], Glutes:[115, 22], Hamstrings:[140, 38], Calves:[181, 42]}[m], f = Math.min(1, val(m) / 10), id = 'bc' + side + i;
-    return '<g class="bm' + (m === bodyPick ? ' on' : '') + '" data-m="' + m + '" role="button" tabindex="0" aria-label="' + m + ', ' + fmtN(val(m)) + ' sets"><clipPath id="' + id + '"><path d="' + d + '"/></clipPath><path class="bb" d="' + d + '"/><rect class="bf" clip-path="url(#' + id + ')" x="0" width="160" y="' + (y[0] + y[1] * (1 - f)).toFixed(1) + '" height="' + (y[1] * f).toFixed(1) + '"/><path class="bo" d="' + d + '"/></g>'; }).join('') + '</svg>';
-  const all = MUSCLES.slice().sort((a, b) => val(b) - val(a)); if (!bodyPick) bodyPick = all[0];
+function renderBody(val, plan){
+  const box = $('#pBody');
+  const fig = side => '<svg viewBox="10 0 140 240" role="group" aria-label="' + side + ' muscles">' + BODY[side].map(([m, d], i) => { if (!m) return '<path class="bn" d="' + d + '"/>'; const y = {Shoulders:[40, 25], Chest:[41, 27], Biceps:[68, 30], Triceps:[68, 30], Core:[71, 43], Quads:[128, 50], Back:[41, 71], Glutes:[115, 22], Hamstrings:[140, 38], Calves:[181, 42]}[m], f = Math.min(1, val(m) / (plan[m] || 10)), id = 'bc' + side + i;
+    return '<g class="bm' + (m === bodyPick ? ' on' : '') + '" data-m="' + m + '" role="button" tabindex="0" aria-label="' + m + ', ' + fmtN(val(m)) + (plan[m] ? ' of ' + fmtN(plan[m]) : '') + ' sets"><clipPath id="' + id + '"><path d="' + d + '"/></clipPath><path class="bb" d="' + d + '"/><rect class="bf" clip-path="url(#' + id + ')" x="0" width="160" y="' + (y[0] + y[1] * (1 - f)).toFixed(1) + '" height="' + (y[1] * f).toFixed(1) + '"/><path class="bo" d="' + d + '"/></g>'; }).join('') + '</svg>';
+  const all = MUSCLES.slice().sort((a, b) => val(b) - val(a) || (plan[b] || 0) - (plan[a] || 0)); if (!bodyPick) bodyPick = all[0];
   box.innerHTML = '<div class="bodies"><div>' + fig('front') + '<small>Front</small></div><div>' + fig('back') + '<small>Back</small></div></div><p class="bodyout" aria-live="polite"></p>';
-  const say = () => { const m = bodyPick, a = sets[m] || 0, b = half[m] || 0, t = a + b, from = new Map(), ws = weekStartOf(TODAY);
+  const say = () => { const m = bodyPick, t = val(m), p = plan[m] || 0, from = new Map(), ws = weekStartOf(TODAY);
     for (let i = 0; i < 7; i++) { const r = peek(addDays(ws, i)); if (r) for (const L of r.lifts) if (!L.wu && (muscleOf(L.ex) === m || helpersOf(L.ex).includes(m))) from.set(L.ex, (from.get(L.ex) || 0) + 1); }
-    box.querySelector('.bodyout').innerHTML = '<b>' + m + ', ' + fmtN(t) + (t === 1 ? ' set' : ' sets') + '</b>' + (t >= 20 ? ' Plenty for one week.' : t >= 10 ? ' In the growth range.' : t ? ' ' + fmtN(10 - t) + ' more to reach 10.' : ' Nothing yet this week.') + (from.size ? '<small>' + [...from.keys()].slice(0, 4).map(esc).join(', ') + '</small>' : ''); };
+    box.querySelector('.bodyout').innerHTML = '<b>' + m + ', ' + fmtN(t) + (p ? ' of ' + fmtN(p) : '') + ' sets</b>' + (!p ? (t ? ' Not in this week\'s plan.' : ' Nothing planned this week.') : t >= p ? ' Done for the week.' : ' ' + fmtN(p - t) + ' to go.') +
+      '<small>' + (from.size ? [...from.keys()].slice(0, 4).map(esc).join(', ') : 'Nothing logged yet') + '</small>' + (p && p < 10 ? '<small>A full week of your plan gives ' + fmtN(p) + ', under the 10–20 often used for faster growth.</small>' : ''); };
   say();
   const pick = e => { const g = e.target.closest('[data-m]'); if (!g) return; bodyPick = g.dataset.m; box.querySelectorAll('.bm').forEach(x => x.classList.toggle('on', x.dataset.m === bodyPick)); say(); };
   box.querySelector('.bodies').onclick = pick; box.querySelector('.bodies').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } };
@@ -2394,22 +2489,23 @@ function spark(name){
 }
 $('#pRecMore').addEventListener('click', () => { recAll = !recAll; renderProgress(); });
 function renderCal(){
-  const first = new Date(TODAY.getFullYear(), TODAY.getMonth() + calOff, 1), start = addDays(first, -dowOf(first)), mo = first.getMonth();
-  $('#calLabel').textContent = new Intl.DateTimeFormat('en-US', {month:'long', year:'numeric'}).format(first);
-  $('#calNext').disabled = calOff >= 1;
-  let lifts = 0, runs = 0, mi = 0, h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<span class="dow">' + x + '</span>').join('');
+  const first = new Date(TODAY.getFullYear(), TODAY.getMonth() + calOff, 1), start = addDays(first, -dowOf(first)), mo = first.getMonth(), away = d => (d.getFullYear() - TODAY.getFullYear()) * 12 + d.getMonth() - TODAY.getMonth();
+  const races = S().season ? seasonRaces() : [], ks = Object.keys(data.days).filter(dayKeyUsed).sort(), whole = first >= START(); let nr = 0;
+  $('#wkTitle').textContent = new Intl.DateTimeFormat('en-US', {month:'long', year:'numeric'}).format(first); $('#wkLabel').textContent = 'Tap a day to open it.';
+  $('#wkNext').disabled = calOff >= Math.max(1, races.length ? away(parseKey(races[races.length - 1].d)) : 0); $('#wkPrev').disabled = calOff <= Math.min(-1, ks.length ? away(parseKey(ks[0])) : 0);
+  let L0 = 0, L1 = 0, R0 = 0, R1 = 0, m0 = 0, m1 = 0, h = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<span class="dow">' + x + '</span>').join('');
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i); if (i >= 35 && d.getMonth() !== mo) break;
-    const r = peek(d), inM = d.getMonth() === mo, L = !!(r && r.lifts.some(wkSets)), R = !!(r && r.run && r.run.dist), p = d >= START() ? planFor(d) : null;
-    const mL = !L && p && p.ex.length && d < TODAY, mR = !R && p && p.run && d < TODAY;
-    if (inM) { if (L) lifts++; if (R) { runs++; mi += r.run.dist; } }
-    h += '<button type="button" data-day="' + key(d) + '" class="' + [inM ? '' : 'out', same(d, TODAY) ? 'now' : '', (mL || mR) && !L && !R ? 'miss' : ''].join(' ').trim() + '" aria-label="' + fShort.format(d) + (L ? ', lift logged' : '') + (R ? ', run logged' : '') + (mL || mR ? ', planned session not logged' : '') + '">' + d.getDate() + '<u>' + (L ? '<i></i>' : mL ? '<i class="no"></i>' : '') + (R ? '<i class="rn"></i>' : mR ? '<i class="no"></i>' : '') + '</u></button>';
+    const r = peek(d), inM = d.getMonth() === mo, L = !!(r && r.lifts.some(wkSets)), R = !!(r && r.run && r.run.dist), p = d >= START() ? planFor(d) : null, pL = !!(p && p.ex.length), pR = !!(p && p.run), rc = p && isRace(p);
+    if (inM) { if (L) L0++; if (R) { R0++; m0 += r.run.dist; } if (pL) L1++; if (pR) { R1++; m1 += p.run.dist || 0; } if (rc) nr++; }
+    const no = d < TODAY && (pL || pR) && !L && !R;
+    h += '<button type="button" data-day="' + key(d) + '" class="' + [inM ? '' : 'out', same(d, TODAY) ? 'now' : '', no ? 'miss' : '', rc ? 'race' : ''].join(' ').replace(/ +/g, ' ').trim() + '" aria-label="' + fShort.format(d) + (rc ? ', ' + esc(p.title) : '') + (L ? ', lift logged' : pL ? ', lift planned' : '') + (R ? ', run logged' : pR ? ', run planned' : '') + (no ? ', not logged' : '') + '">' + d.getDate() + '<u>' + (L ? '<i></i>' : pL ? '<i class="no"></i>' : '') + (R ? '<i class="rn"></i>' : pR && !rc ? '<i class="no rn"></i>' : '') + '</u></button>';
   }
-  $('#pCal').innerHTML = h;
-  $('#pCalSub').textContent = lifts || runs ? lifts + (lifts === 1 ? ' lift' : ' lifts') + ' · ' + runs + (runs === 1 ? ' run' : ' runs') + ' · ' + fmtDist(mi) + ' this month. Tap a day to open it.' : 'Nothing logged this month yet. Tap a day to open it.';
+  $('#pCal').innerHTML = h; $('#calRace').hidden = !nr;
+  const cell = (a, b, l) => '<div><b>' + a + (whole && b ? '<i>/' + b + '</i>' : '') + '</b><small>' + l + '</small></div>';
+  $('#wkTot').innerHTML = cell(L0, L1, 'lifts') + cell(R0, R1, 'runs') + cell(fmtN(distIn(m0), 1), fmtN(distIn(m1), 1), S().units.dist + ' run');
 }
-$('#calPrev').addEventListener('click', () => { calOff--; renderCal(); });
-$('#calNext').addEventListener('click', () => { calOff++; renderCal(); });
+const dayKeyUsed = k => { const r = data.days[k]; return r.lifts.length || (r.run && r.run.dist); };
 $('#pCal').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { cur = parseKey(b.dataset.day); setView('today'); } });
 $('#pRec').addEventListener('click', e => { const b = e.target.closest('[data-hist]'); if (b) openExSheet(b.dataset.hist, exHistHtml(b.dataset.hist, false), b.dataset.hist); });
 
@@ -3240,7 +3336,7 @@ function missInfo(){
   if (y < START() || !(p.ex.length || p.run) || key(weekStartOf(y)) !== key(weekStartOf(TODAY))) return null;
   if (ry && (ry.lifts.length || ry.gymIn || (ry.run && (ry.run.dist || ry.run.sec)))) return null;
   if (rt && (rt.lifts.length || rt.gymIn || rt.run)) return null;
-  if (S().ov[key(y)] != null || lsGet('blocks.miss', '') === key(y)) return null;
+  if (S().ov[key(y)] != null || S().ov[key(TODAY)] != null || lsGet('blocks.miss', '') === key(y)) return null; /* yesterday or today was already moved by hand */
   if (isRace(p) || isRace(planFor(TODAY))) return null; /* a race can't move, and nothing gets made up on race day */
   return {y, title:p.title, lost:dropped(y)};
 }
@@ -3272,6 +3368,7 @@ function renderTools(){
   if (d >= TODAY && wk >= 1 && (p.ex.length || p.run) && !isRace(p) && !(r && (r.lifts.length || r.run)) && dayDiff(d, addDays(weekStartOf(d), 6)) > 0) {
     bits.push('<button class="btn small" type="button" id="toolPush" data-lost="' + esc(dropped(d)) + '">Can\'t train? Push this to tomorrow</button>');
   }
+  if (d >= TODAY && wk >= 1 && dayPlanned(d) && !moveLock(d) && canMove(weekKeys(d).map(parseKey))) bits.push('<button class="btn small" type="button" id="toolMove">Swap with another day</button>');
   if (moved) bits.push('<button class="btn small" type="button" id="toolReset">Restore this week\'s order</button>');
   if (wk >= 1 && d <= TODAY && dayDiff(d, addDays(weekStartOf(d), 6)) === 0) bits.push('<button class="btn small" type="button" id="toolReview">Week ' + wk + ' review</button>');
   el.innerHTML = bits.join(''); el.hidden = !bits.length;
@@ -3280,6 +3377,7 @@ $('#tTools').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'toolPush') twoTap(b, b.dataset.lost ? 'Tap again. Drops ' + b.dataset.lost + ' this week' : 'Tap again to shift the week', () => { pushBack(cur); toast('Today is now a rest day. The week moved back a day.'); });
   else if (b.id === 'toolReset') { for (const k of weekKeys(cur)) delete S().ov[k]; saveSettings(); renderToday(); toast('Original order restored'); }
+  else if (b.id === 'toolMove') { wkMode = 'week'; wkOff = Math.floor(dayDiff(START(), cur) / 7); swOn = true; swA = key(cur); setView('week'); }
   else if (b.id === 'toolReview') openReview(Math.floor(dayDiff(START(), cur) / 7));
 });
 
