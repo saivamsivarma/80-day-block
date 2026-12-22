@@ -268,7 +268,17 @@ button.setrow:active{background:var(--surface-2)}
 .gaddbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--box-line);background:transparent}
 .gaddbtn svg{width:16px;height:16px;stroke-width:2.2}
 .gadd{display:grid;grid-template-columns:1fr auto;gap:8px}
-.gadd #gAddNew{grid-column:1/-1}
+.gaddlist{grid-column:1/-1;max-height:344px;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.gaddlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left}
+.gaddlist button+button{border-top:1px solid var(--line)}
+.gaddlist button:active{background:var(--surface-2)}
+.gaddlist b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.gaddlist small{display:block;font-size:13px;color:var(--muted)}
+.gaddlist .new b{color:var(--accent)}
+.gaddlist svg{flex:none;width:20px;height:20px;stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round}
+.gaddlist .rnote{padding:14px}
+.cfield.need .cstep{box-shadow:0 0 0 2px var(--bad)}
+.cfield.need>span:first-child{color:var(--bad)}
 
 /* Run */
 .runplan{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -1614,7 +1624,8 @@ function nextTarget(name, r){
 }
 function gymPrefill(name, r){
   const tg = nextTarget(name, r);
-  gW = tg && tg.w ? String(tg.w) : ''; gR = tg && tg.r ? String(tg.r) : ''; gRir = null; gWu = false; gEdit = null; gMore = false;
+  const it = tg ? null : gymPlan(cur, r).find(x => exKey(x.n) === exKey(name));
+  gW = tg && tg.w ? String(tg.w) : ''; gR = tg && tg.r ? String(tg.r) : it ? String(it.rp.lo) : ''; gRir = null; gWu = false; gEdit = null; gMore = false;
 }
 function gymActivate(name, r){ gAct = exKey(name); gymPrefill(name, r); }
 /* Open a card without it jumping: the card above it shrinks, so hold the tapped card where it was on screen */
@@ -1628,6 +1639,14 @@ function libOptions(d, r){
   for (const k of Object.keys(data.days).sort().reverse()) data.days[k].lifts.forEach(L => add(L.ex));
   const inToday = new Set(gymPlan(d, r).map(it => exKey(it.n)));
   return opts.filter(n => !inToday.has(exKey(n))).sort((a, b) => a.localeCompare(b));
+}
+/* Exercises to add. Typing narrows the list, forgives plurals, and always offers the typed name itself */
+let gAddQ = '';
+function addListHtml(d, r){
+  const q = gAddQ.trim(), ws = q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/e?s$/, '') : w), mine = libOptions(d, r), have = new Set(gymPlan(d, r).map(it => exKey(it.n)));
+  let l = mine; if (ws.length) { const seen = new Set(mine.map(exKey)); l = mine.concat(Object.values(ALTS).flat().filter(n => !seen.has(exKey(n)) && !have.has(exKey(n)))).filter(n => ws.every(w => n.toLowerCase().includes(w))).slice(0, 6); }
+  const row = (n, sub, c) => '<button type="button" data-gact="addpick" data-name="' + esc(n) + '"' + (c ? ' class="' + c + '"' : '') + '>' + (c ? PLUS_SVG : '') + '<span><b>' + (c ? 'Add “' + esc(n) + '”' : esc(n)) + '</b><small>' + sub + '</small></span></button>';
+  return l.map(n => { const x = lastFor(n, d); return row(n, esc(muscleOf(n)) + (x ? ', last ' + setsTxt(x.sets) : '')); }).join('') + (!q ? '' : have.has(exKey(q)) ? '<p class="rnote">' + esc(q) + ' is already in today\'s list.</p>' : l.some(n => exKey(n) === exKey(q)) ? '' : row(q, l.length ? 'As a new exercise' : 'New exercise', 'new'));
 }
 function renderGym(idx){
   const box = $('#gymLog'); idx = idx || liftIndex();
@@ -1691,8 +1710,7 @@ function renderGym(idx){
       '</div></section>';
     return h;
   }).join('');
-  const opts = libOptions(d, r);
-  const addRow = gAddOpen ? '<div class="gadd"><select class="inp" id="gAddSel" aria-label="Exercise to add"><option value="">Pick an exercise</option>' + opts.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('') + '<option value="__new">+ New exercise…</option></select><button class="btn" type="button" data-gact="addcancel">Cancel</button><input class="inp text" id="gAddNew" placeholder="New exercise name" maxlength="60" hidden aria-label="New exercise name" enterkeyhint="done"></div>'
+  const addRow = gAddOpen ? '<div class="gadd"><input class="inp text" id="gAddNew" placeholder="Search or type new" maxlength="60" value="' + esc(gAddQ) + '" aria-label="Search exercises or type a new one" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><button class="btn" type="button" data-gact="addcancel">Cancel</button><div class="gaddlist" id="gAddList">' + addListHtml(d, r) + '</div></div>'
     : '<button class="btn gaddbtn" type="button" data-gact="addopen">' + PLUS_SVG + 'Add exercise</button>';
   box.innerHTML = head + cards + addRow;
 }
@@ -1733,14 +1751,14 @@ function warmupText(w, name){
 function gymAddSet(){
   const card = $('.excard.active'); if (!card) return;
   const name = card.dataset.name, w = parseFloat(gW), reps = parseInt(gR, 10);
-  if (!(reps > 0)) { toast('Enter reps'); const i = $('#gR'); if (i) i.focus(); return; }
+  if (!(reps > 0)) { toast('Enter reps'); const i = $('#gR'); if (i) { i.closest('.cfield').classList.add('need'); i.focus(); } return; }
   const r = rec(cur);
   if (same(cur, TODAY) && !r.gymIn) r.gymIn = nowHM();
   const o = {ex:name.slice(0, 60), w:isFinite(w) && w > 0 ? Math.round(w * 100) / 100 : 0, r:Math.min(600, reps)};
   if (gRir != null) o.rir = gRir; if (gWu) o.wu = true; if (linkNext && !gWu) o.ss = true;
   r.lifts.push(o); save();
   const idx = liftIndex(), prs = idx.prs[key(cur)];
-  if (!gWu && prs && prs.has(r.lifts.length - 1)) { toast('New record on ' + name); vib([30, 60, 30]); } else vib(10);
+  if (!gWu && prs && prs.has(r.lifts.length - 1)) { toast('New record on ' + name); vib([30, 60, 30]); } else { vib(10); if (!o.w && /cable|machine|\bdb\b|dumbbell|barbell|lateral|curl|pulldown/i.test(name)) toast('Saved without a weight. Tap the set to add one.'); }
   const wasWu = gWu; gWu = false; gRir = null;
   if (!wasWu) {
     if (o.ss) { linkNext = false; const pair = r.lifts[r.lifts.length - 2]; if (pair) gymActivate(pair.ex, r); if (S().autoRest) startRest(exCfg(name).rest); }
@@ -1754,7 +1772,7 @@ function gymAddExercise(name){
   const r = rec(cur);
   r.gx = (r.gx || []).filter(n => exKey(n) !== exKey(name)).concat(name); r.gs = (r.gs || []).filter(n => n !== exKey(name));
   if (!r.gx.length) delete r.gx; if (!r.gs.length) delete r.gs;
-  save(); gAddOpen = false; gymActivate(name, r); renderGym(); renderStat();
+  save(); gAddOpen = false; gAddQ = ''; gymActivate(name, r); renderGym(); renderStat();
   const c = $('.excard.active'); if (c) c.scrollIntoView({block:'center', behavior:'smooth'});
 }
 function gymSummaryHtml(d){
@@ -1866,8 +1884,9 @@ $('#gymLog').addEventListener('click', e => {
     const r = rec(cur), i = gEdit, L = r.lifts[i]; if (!L) return; r.lifts.splice(i, 1); save(); gymPrefill(L.ex, r); renderGym(); renderStat();
     toast('Set deleted', () => { const rr = rec(cur); rr.lifts.splice(Math.min(i, rr.lifts.length), 0, L); save(); renderGym(); renderStat(); }); return;
   }
-  if (a === 'addopen') { gAddOpen = true; renderGym(); const s = $('#gAddSel'); if (s) s.focus(); return; }
-  if (a === 'addcancel') { gAddOpen = false; renderGym(); return; }
+  if (a === 'addopen') { gAddOpen = true; gAddQ = ''; renderGym(); const g = $('.gadd'); if (g) g.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  if (a === 'addcancel') { gAddOpen = false; gAddQ = ''; renderGym(); return; }
+  if (a === 'addpick') { gymAddExercise(b.dataset.name); return; }
   if (a === 'finish') {
     const r = rec(cur), now = nowHM();
     if (r.gymIn) { r.gOut = now; r.dur = Math.max(1, toMin(now) - toMin(r.gymIn)); } else r.gOut = now;
@@ -1877,16 +1896,11 @@ $('#gymLog').addEventListener('click', e => {
   if (a === 'summary') { openExSheet(planFor(cur).title.split(' + ')[0] + ' · ' + fMD.format(cur), gymSummaryHtml(cur)); return; }
   if (a === 'plates' || a === 'warm') { const o = $('#plateOut'); o.textContent = a === 'warm' ? warmupText(parseFloat(gW), card.dataset.name) : sledText(parseFloat(gW)); o.hidden = false; return; }
 });
-$('#gymLog').addEventListener('input', e => { if (e.target.id === 'gW') { gW = e.target.value; plateHint(); } else if (e.target.id === 'gR') gR = e.target.value; });
+$('#gymLog').addEventListener('input', e => { if (e.target.id === 'gW') { gW = e.target.value; plateHint(); } else if (e.target.id === 'gR') { gR = e.target.value; e.target.closest('.cfield').classList.remove('need'); } else if (e.target.id === 'gAddNew') { gAddQ = e.target.value; $('#gAddList').innerHTML = addListHtml(cur, peek(cur) || blankRec()); } });
 $('#gymLog').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'gW' || e.target.id === 'gR') { e.preventDefault(); gymAddSet(); }
   else if (e.target.id === 'gAddNew') { e.preventDefault(); gymAddExercise(e.target.value); }
-});
-$('#gymLog').addEventListener('change', e => {
-  if (e.target.id !== 'gAddSel') return; const v = e.target.value; if (!v) return;
-  if (v === '__new') { const i = $('#gAddNew'); i.hidden = false; i.focus(); return; }
-  gymAddExercise(v);
 });
 $('#gymLog').addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
 function tickGym(){
