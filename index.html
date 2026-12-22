@@ -549,6 +549,17 @@ button.setrow:active{background:var(--surface-2)}
 .rfseg.reps i.on{background:var(--done);color:var(--done-ink)}
 .rflaps{font-size:16px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
 .rflaps b{color:var(--fg);font-weight:600}
+.rfseg.cps{height:50px}
+.rfseg.cps i{align-content:center;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+.rfseg.cps small{font-size:12px;font-weight:500;opacity:.8}
+.rfseg.cps i.cur{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.rf.long .rftime{font-size:clamp(64px,22vw,104px)}
+.rf.paused .rftime{opacity:.5}
+.rfrow.even{grid-template-columns:1fr 1fr}
+.rlogcp{margin:16px 0 8px}
+.rpcp.got li{display:grid;grid-template-columns:1fr auto auto;gap:12px;background:var(--surface-2)}
+.rpcp.got .fin{color:inherit}
+.rpcp.got small{color:var(--muted);font-size:14px}
 .tfull.rf.hot{background:var(--accent);color:var(--accent-ink)}
 .hot .eyebrow,.hot .rflaps,.hot .rflaps b{color:inherit;opacity:.9}
 .hot .rfseg i{background:color-mix(in srgb,var(--accent-ink) 30%,transparent)}
@@ -559,7 +570,8 @@ button.setrow:active{background:var(--surface-2)}
 .hot .btn.primary{background:var(--accent-ink);color:var(--accent)}
 .rftools{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
 .rftools .btn{height:40px}
-@media (max-height:620px){.rftools{margin-bottom:8px}.rftools .btn{height:34px}.rf .rfseg{margin-top:12px}.rf .rftime{font-size:84px}}
+@media (max-height:620px){.rftools{margin-bottom:8px}.rftools .btn{height:34px}.rf .rfseg{margin-top:12px}.rf .rftime{font-size:84px}.rf .rfword{font-size:32px}.rf.long .rftime{font-size:62px}.rf .rfcue{margin-bottom:8px}}
+@media (max-width:350px){.rfseg.cps{gap:3px}.rfseg.cps i,.rfseg.cps small{font-size:11px}}
 .rfhold{display:none;position:relative;overflow:hidden;width:100%;max-width:420px;height:84px;border-radius:20px;background:var(--surface-2);font-size:18px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .rfhold::before{content:'';position:absolute;inset:0;background:var(--accent);opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform .15s}
 .rfhold.on::before{transform:scaleX(1);transition:transform 1s linear}
@@ -668,7 +680,9 @@ button.setrow:active{background:var(--surface-2)}
 .sumcmp{font-size:14px;font-weight:600}
 .sumcmp.up{color:var(--good)}
 .sumcmp.down{color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:30}
+.toast{position:fixed;left:50%;width:max-content;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:30}
+/* over a full-screen timer, just under its top row */
+.tfull:not([hidden]) ~ .toast{z-index:45;top:calc(env(safe-area-inset-top,0px) + 66px);bottom:auto}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{height:32px;padding:0 12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px}
 .toast:not(.hasbtn){padding-right:16px}
@@ -1130,7 +1144,7 @@ function cleanDay(v, distKm){
   const du = Number(v.dur); if (Number.isInteger(du) && du > 0 && du < 600) d.dur = du;
   const gx = strList(v.gx, 30); if (gx.length) d.gx = gx;
   const gs = strList(v.gs, 30); if (gs.length) d.gs = gs.map(norm);
-  if (v.run && typeof v.run === 'object') { let dist = posNum(v.run.dist); const sec = Number.isInteger(v.run.sec) && v.run.sec > 0 ? v.run.sec : null; if (dist && distKm) dist = Math.round(dist / 1.609344 * 100) / 100; if (dist || sec) { d.run = {dist:dist || null, sec}; if (Number.isInteger(v.run.eff) && v.run.eff >= 1 && v.run.eff <= 5) d.run.eff = v.run.eff; if (typeof v.run.note === 'string' && v.run.note.trim()) d.run.note = v.run.note.trim().slice(0, 140); if (Array.isArray(v.run.laps)) { const l = v.run.laps.filter(x => Number.isInteger(x) && x > 0 && x < 36000).slice(0, 40); if (l.length) d.run.laps = l; } } }
+  if (v.run && typeof v.run === 'object') { let dist = posNum(v.run.dist); const sec = Number.isInteger(v.run.sec) && v.run.sec > 0 ? v.run.sec : null; if (dist && distKm) dist = Math.round(dist / 1.609344 * 100) / 100; if (dist || sec) { d.run = {dist:dist || null, sec}; if (Number.isInteger(v.run.eff) && v.run.eff >= 1 && v.run.eff <= 5) d.run.eff = v.run.eff; if (typeof v.run.note === 'string' && v.run.note.trim()) d.run.note = v.run.note.trim().slice(0, 140); if (Array.isArray(v.run.laps)) { const l = v.run.laps.filter(x => Number.isInteger(x) && x > 0 && x < 36000).slice(0, 40); if (l.length) d.run.laps = l; } if (Array.isArray(v.run.cp)) { const c = v.run.cp.filter(x => Array.isArray(x) && typeof x[0] === 'string' && Number.isInteger(x[1]) && x[1] > 0 && Number.isInteger(x[2]) && x[2] > 0).slice(0, 8).map(x => [x[0].slice(0, 12), x[1], x[2]]); if (c.length) d.run.cp = c; } } }
   const bw = posNum(v.bw); if (bw && bw < 700) d.bw = Math.round(bw * 10) / 10;
   if (Number.isInteger(v.pr) && v.pr > 0 && v.pr <= 1000) d.pr = v.pr;
   if (Number.isInteger(v.so) && v.so >= 1 && v.so <= 5) d.so = v.so;
@@ -1320,7 +1334,7 @@ function renderBar(){
     bar.innerHTML = (u ? '<button class="tpill run" type="button" data-tk="run" aria-label="Open the run timer"><b>Run</b><span id="tbR"></span><i></i><em id="tbS"></em></button>' : '') + (t ? '<span class="tpill" data-tk="rest"><b>Rest</b><span id="tbT"></span><i></i><button type="button" data-skip="1">Skip</button></span>' : ''); }
   if (t) $('#tbT').textContent = mmss(t.end - Date.now());
   if (alEnd && (!t || (!document.hidden && t.end - Date.now() < 3500))) dropAlert(); /* skipped, or you are looking at the app: no push needed */
-  if (u) { const now = Date.now(), iv = u.iv; $('#tbR').textContent = mmss(now - u.start); $('#tbS').textContent = t ? '' : iv ? (iv.phase === 'work' ? 'Rep ' + (u.laps.length + 1) + ' of ' + iv.n : iv.phase === 'rest' ? 'Next rep ' + mmss(iv.restEnd - now) : u.laps.length >= iv.n ? 'Cool down' : 'Warm up') : u.rw ? rwText(u, now).replace(' left', '') : u.laps.length ? 'Lap ' + (u.laps.length + 1) : ''; }
+  if (u) { const now = runNow(u), iv = u.iv; $('#tbR').textContent = mmss(now - u.start); $('#tbS').textContent = u.paused ? 'Paused' : t ? '' : u.race ? raceWord(u, (now - u.start) / 1000) : iv ? (iv.phase === 'work' ? 'Rep ' + (u.laps.length + 1) + ' of ' + iv.n : iv.phase === 'rest' ? 'Next rep ' + mmss(iv.restEnd - now) : u.laps.length >= iv.n ? 'Cool down' : 'Warm up') : u.rw ? rwText(u, now).replace(' left', '') : u.laps.length ? 'Lap ' + (u.laps.length + 1) : ''; }
 }
 function renderTimer(){
   const t = timers.rest; renderBar();
@@ -1358,10 +1372,11 @@ function renderFocus(fc){
   const el = $('#tfSet'); el.hidden = !fc; if (!fc) { fcSig = ''; return; }
   const {r, plan, it, done} = fc, U = S().units.lift, resting = !!timers.rest, li = r.lifts.length - 1, L = r.lifts[li], sig = [gAct, li, done, resting, L && L.rir, gMore].join('|');
   if (sig === fcSig) return; fcSig = sig;
+  const tg = nextTarget(it.n, r), moved = tg && gW === String(tg.w) && /^(spare|spent|easy|limit)$/.test(tg.why) ? whyTxt(tg, it.rp) : '';
   const was = (lastFor(it.n, cur) || {sets:[]}).sets[done], full = done >= it.s && !gMore, nx = full ? nextExercise(plan, r) : null, pr = L && (liftIndex().prs[key(cur)] || new Set()).has(li);
   let h = resting && L && !L.wu ? '<div class="tlog"><span>' + (pr ? '<span class="pr">PR</span> ' : '') + setTxt(L) + ' logged<small>Reps left in the tank?</small></span><span class="seg sm">' + [0, 1, 2, 3, 4].map(v => '<button type="button" data-fs="rir" data-v="' + v + '" aria-pressed="' + (L.rir === v) + '" aria-label="' + v + ' reps left">' + v + '</button>').join('') + '</span></div>' : '';
   if (full) h += '<div class="tname"><b>' + esc(it.n) + '</b><small>All ' + done + ' sets done</small></div>' + (nx ? '<button class="btn primary cadd" type="button" data-fs="next" data-name="' + esc(nx.n) + '">Next: ' + esc(nx.n) + '</button>' : '<button class="btn primary cadd" type="button" data-fs="finish">Finish workout</button>');
-  else h += '<div class="tname"><b>' + esc(it.n) + '</b><small>Set ' + (done + 1) + ' of ' + Math.max(it.s, done + 1) + (was ? ', last time ' + setTxt(was) : '') + '</small></div>' +
+  else h += '<div class="tname"><b>' + esc(it.n) + '</b><small>Set ' + (done + 1) + ' of ' + Math.max(it.s, done + 1) + (moved ? '. ' + moved : was ? ', last time ' + setTxt(was) : '') + '</small></div>' +
     '<div class="cgrid"><label class="cfield"><span>Weight (' + U + ')</span><span class="cstep"><button type="button" data-fs="w-" aria-label="Less weight">' + MINUS_SVG + '</button><input id="fW" type="number" inputmode="decimal" min="0" step="any" placeholder="BW" value="' + esc(gW) + '" aria-label="Weight"><button type="button" data-fs="w+" aria-label="More weight">' + PLUS_SVG + '</button></span></label>' +
     '<label class="cfield"><span>' + (it.rp.sec ? 'Seconds' : 'Reps') + '</span><span class="cstep"><button type="button" data-fs="r-" aria-label="One less">' + MINUS_SVG + '</button><input id="fR" type="number" inputmode="numeric" min="1" step="1" placeholder="' + it.rp.lo + '" value="' + esc(gR) + '" aria-label="Reps"><button type="button" data-fs="r+" aria-label="One more">' + PLUS_SVG + '</button></span></label></div>' +
     '<button class="btn primary cadd" type="button" data-fs="log">Log set ' + (done + 1) + '</button>';
@@ -1371,7 +1386,13 @@ $('#tfSet').addEventListener('click', e => {
   const b = e.target.closest('[data-fs]'), fc = focusCtx(); if (!b || !fc) return; const a = b.dataset.fs;
   if (a === 'w-' || a === 'w+') { const v = Math.max(0, (parseFloat(gW) || 0) + (a === 'w+' ? 1 : -1) * liftInc()); gW = v ? String(Math.round(v * 100) / 100) : ''; $('#fW').value = gW; vib(6); return; }
   if (a === 'r-' || a === 'r+') { const st = fc.it.rp.sec ? 5 : 1; gR = String(Math.max(1, (parseInt(gR, 10) || 0) + (a === 'r+' ? st : -st))); $('#fR').value = gR; vib(6); return; }
-  if (a === 'rir') { const r = rec(cur), L = r.lifts[r.lifts.length - 1], v = Number(b.dataset.v); if (L.rir === v) delete L.rir; else L.rir = v; save(); vib(6); renderGym(); renderTimer(); return; }
+  if (a === 'rir') {
+    const r = rec(cur), L = r.lifts[r.lifts.length - 1], v = Number(b.dataset.v), was = nextTarget(fc.it.n, r) || {}, own = gW !== String(was.w || '') || gR !== String(was.r || ''), said = restNext();
+    if (L.rir === v) delete L.rir; else L.rir = v; save(); vib(6);
+    if (!own) { const tg = nextTarget(fc.it.n, r) || {}; gW = String(tg.w || ''); gR = String(tg.r || ''); }
+    if (timers.rest && restNext() !== said) armAlert(); /* the locked-phone alert names the next set */
+    renderGym(); renderTimer(); return;
+  }
   if (a === 'log') { if (!(parseInt(gR, 10) > 0)) { $('#fR').focus(); return; } delete timers.rest; tfOpen = true; gymAddSet(); renderTimer(); return; }
   if (a === 'next') { gymActivate(b.dataset.name, fc.r); renderGym(); renderTimer(); return; }
   if (a === 'finish') { const f = $('[data-gact="finish"]'); if (f) f.click(); }
@@ -1380,7 +1401,7 @@ $('#tfSet').addEventListener('input', e => { if (e.target.id === 'fW') gW = e.ta
 $('#tfSet').addEventListener('focusin', e => { if (e.target.matches('input')) setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
 let rnSig = '', rnTxt = '';
 function restNext(){
-  const r = peek(cur) || blankRec(), sig = key(cur) + '|' + gAct + '|' + r.lifts.length; if (sig === rnSig) return rnTxt; rnSig = sig;
+  const r = peek(cur) || blankRec(), l0 = r.lifts[r.lifts.length - 1], sig = key(cur) + '|' + gAct + '|' + r.lifts.length + '|' + (l0 ? l0.rir + '/' + l0.w + '/' + l0.r : ''); if (sig === rnSig) return rnTxt; rnSig = sig;
   const plan = gymPlan(cur, r), it = plan.find(x => exKey(x.n) === gAct), done = it ? setsDone(it.n, r) : 0;
   if (it && done < it.s) { const tg = nextTarget(it.n, r); rnTxt = 'Next: ' + it.n + ', set ' + (done + 1) + ' of ' + it.s + (tg ? '. ' + setLong(tg.w, tg.r, it.rp.sec) : ''); }
   else { const nx = nextExercise(plan, r); rnTxt = nx ? 'Next: ' + nx.n : r.lifts.length ? 'That was the last planned set.' : 'Breathe. Next set when the ring empties.'; }
@@ -1454,10 +1475,12 @@ function lastFor(name, d){
   const i = planIdx(d), hit = ses.find(x => planIdx(parseKey(x.k)) === i); if (hit) hit.same = true;
   return hit || ses[0];
 }
+/* Days that stop short on purpose: deload weeks and light legs around a race */
+const easyDay = d => d >= START() && (isDeload(d) || /\(light\)/.test(planFor(d).title));
 /* Stalled: the last three full sessions beat neither the best set nor the best average from before them. Deload and light race-week sessions don't count,
    and after a reset the lift gets four sessions to climb back before it is flagged again */
 function stalled(name, beforeKey){
-  const o = S().exset[exKey(name)] || {}, ses = exSessions(name, beforeKey || '9999', 14).filter(x => { const d = parseKey(x.k); return !(d >= START() && (isDeload(d) || /\(light\)/.test(planFor(d).title))); });
+  const o = S().exset[exKey(name)] || {}, ses = exSessions(name, beforeKey || '9999', 14).filter(x => !easyDay(parseKey(x.k)));
   if (ses.length < 4 || dayDiff(parseKey(ses[0].k), TODAY) > 28) return 0;
   if (o.st && ses.filter(x => x.k > o.st).length < 4) return 0;
   const top = x => Math.max(...x.sets.map(L => liftScore(L.w, L.r))), avg = x => x.sets.reduce((a, L) => a + liftScore(L.w, L.r), 0) / x.sets.length, up = (a, b) => a > b * 1.003;
@@ -1512,22 +1535,51 @@ function liftStatus(d){
 /* ================= training log ================= */
 let cur = new Date(TODAY);
 let gAct = null, gEdit = null, gW = '', gR = '', gRir = null, gWu = false, gSS = false, gAddOpen = false, gForKey = '', linkNext = false, gMore = false;
+/* What "Reps left in the tank?" is worth: reps done + reps left is what the weight allowed, and the usual one-rep-max formula turns that into reps at another weight */
+const repsAt = (w, reps, w2) => 30 * (w * (1 + reps / 30) / w2 - 1);
+const upW = w => Math.round((w + liftInc()) * 100) / 100;
+/* An unrated set had at least as much left as a later one at the same weight */
+function tankOf(sets){ let left = null, lw = null; return sets.slice().reverse().map(L => { if (L.rir != null) { left = L.rir; lw = L.w; } else if (L.w !== lw) left = lw = null; return left == null ? null : L.r + left; }).reverse(); }
+/* The set just logged, read for the one after it: 3 or 4 left and room to spare goes up a step, nothing left and short of the range comes down */
+function readTank(L, rp){
+  if (!L || !L.w || L.rir == null || rp.sec || rp.lo === rp.hi || easyDay(cur) || exCfg(L.ex).lt === key(cur)) return null;
+  const inc = liftInc(), can = L.r + L.rir, up = upW(L.w), at = repsAt(L.w, can, up) - 2;
+  if (L.rir >= 3 && can >= rp.hi + 2 && at >= rp.lo) return {w:up, r:Math.min(rp.hi, Math.floor(at)), why:'spare', n:L.rir, by:inc};
+  if (L.rir === 0 && L.r < rp.lo) { const fit = Math.floor(L.w * (1 + L.r / 30) / (1 + rp.lo / 30) / inc) * inc, w = Math.min(L.w - inc, Math.max(fit, Math.ceil(L.w * 0.85 / inc) * inc)); if (w > 0) return {w:Math.round(w * 100) / 100, r:rp.lo, why:'spent', by:L.w - w}; }
+  return null;
+}
+function whyTxt(tg, rp){
+  const u = ' ' + S().units.lift; if (!tg) return '';
+  return tg.why === 'up' ? 'Up ' + fmtN(liftInc(), 1) + u + ': you hit ' + rp.hi + ' on every set' : tg.why === 'easy' ? 'Up ' + fmtN(liftInc(), 1) + u + ': you had reps to spare last time' : tg.why === 'limit' ? 'Same weight: nothing left last time' :
+    tg.why === 'spare' ? 'Up ' + fmtN(tg.by, 1) + u + ': you had ' + tg.n + ' left' : tg.why === 'spent' ? 'Down ' + fmtN(tg.by, 1) + u + ': nothing left on that set' :
+    tg.why === 'rep' ? (tg.n > 1 ? 'Two more reps: you had some left' : 'One more rep than last time') : tg.why === 'deload' ? 'Deload: stop 3–4 reps short' : tg.why === 'reset' ? 'Lighter on purpose: clean reps, then build back' : '';
+}
 /* Next target for set number setNo (0-based): add weight once every set reached the top of the range, otherwise one more rep on the first set that fell short */
 function suggest(name, rp, setNo){
   const last = lastFor(name, cur); if (!last) return null;
-  const sets = last.sets, ref = sets[Math.min(setNo, sets.length - 1)], top = sets.reduce((a, b) => (b.w || 0) > (a.w || 0) ? b : a);
+  let sets = last.sets;
+  /* when a set's answer moved the weight mid-session, start from where it settled */
+  for (let i = sets.length - 2; i >= 0; i--) { const a = sets[i], b = sets[i + 1]; if ((a.rir >= 3 && b.w > a.w) || (a.rir === 0 && a.r < rp.lo && b.w < a.w)) { sets = sets.slice(i + 1); break; } }
+  const ref = sets[Math.min(setNo, sets.length - 1)], top = sets.reduce((a, b) => (b.w || 0) > (a.w || 0) ? b : a);
   if (top.w && exCfg(name).lt === key(cur)) return {w:lighter(top.w), r:rp.hi, why:'reset'};
   if (rp.sec || rp.lo === rp.hi) return {w:ref.w, r:ref.r, why:'same'};
   if (isDeload(cur)) return {w:ref.w, r:Math.max(1, Math.min(ref.r, rp.lo)), why:'deload'};
-  if (sets.every(L => L.r >= rp.hi) && top.w) return {w:Math.round((top.w + liftInc()) * 100) / 100, r:rp.lo, why:'up'};
-  const j = sets.findIndex(L => L.r < rp.hi);
-  return {w:ref.w, r:Math.min(rp.hi, ref.r + (setNo === j ? 1 : 0)), why:setNo === j ? 'rep' : 'match'};
+  const full = x => x.every(L => L.r >= rp.hi), end = sets[sets.length - 1], up = upW(top.w || 0);
+  if (full(sets) && top.w) {
+    /* every rep hit, but with nothing left and a step so big for the weight that you'd fall out of the range: one more week here, never two */
+    if (end.rir === 0 && end.w === top.w && repsAt(top.w, end.r, up) < rp.lo) { const b4 = exSessions(name, last.k, 1)[0]; if (!(b4 && full(b4.sets) && b4.sets.every(L => L.w === top.w))) return {w:top.w, r:rp.hi, why:'limit'}; }
+    return {w:up, r:rp.lo, why:'up'};
+  }
+  /* short of the top on purpose: with this much left on every set, waiting for the top only wastes weeks */
+  if (top.w && !easyDay(parseKey(last.k)) && sets.every(L => L.w === top.w)) { const t = tankOf(sets), low = Math.min(...t.filter(c => c != null)); if (sets.every((L, i) => L.r >= rp.hi || (t[i] != null && t[i] >= rp.hi + 2)) && repsAt(top.w, low, up) >= rp.lo) return {w:up, r:rp.lo, why:'easy'}; }
+  const j = sets.findIndex(L => L.r < rp.hi), r = Math.min(rp.hi, ref.r + (setNo === j ? (ref.rir >= 3 && !easyDay(parseKey(last.k)) ? 2 : 1) : 0));
+  return {w:ref.w, r, why:setNo === j ? 'rep' : 'match', n:r - ref.r};
 }
 /* What the next set should be. After a set at a different weight than last time, stay on today's weight. The log, the steppers and the rest timer all read this */
 function nextTarget(name, r){
   const today = r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(name)), it = gymPlan(cur, r).find(x => exKey(x.n) === exKey(name));
   const sg = it ? suggest(name, it.rp, today.length) : null, prev = today[today.length - 1];
-  return sg && (!prev || prev.w === sg.w) ? sg : prev ? {w:prev.w, r:prev.r, why:'hold'} : null;
+  return (it && readTank(prev, it.rp)) || (sg && (!prev || prev.w === sg.w) ? sg : prev ? {w:prev.w, r:prev.r, why:'hold'} : null);
 }
 function gymPrefill(name, r){
   const tg = nextTarget(name, r);
@@ -1587,7 +1639,7 @@ function renderGym(idx){
         (L.rir != null ? '<small>RIR ' + L.rir + '</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + (!L.wu && was[n - 1] ? '<span class="was">' + setTxt(was[n - 1]) + '</span>' : '') + '</button></li>'; }).join('');
     for (let q = done; q < tgt; q++) {
       const nxt = q === done, tg = nxt ? nextTarget(name, r) : null;
-      const why = !tg ? '' : tg.why === 'up' ? 'Up ' + fmtN(liftInc(), 1) + ' ' + U.lift + ': you hit ' + rp.hi + ' on every set' : tg.why === 'rep' ? 'One more rep than last time' : tg.why === 'deload' ? 'Deload: stop 3–4 reps short' : tg.why === 'reset' ? 'Lighter on purpose: clean reps, then build back' : '';
+      const why = whyTxt(tg, rp);
       h += '<li><div class="setrow"><span class="sn ' + (nxt ? 'next' : 'pend') + '">' + (q + 1) + '</span><span class="sv tg">' + (nxt ? (tg ? 'Aim for ' + setLong(tg.w, tg.r, rp.sec) + (why ? '<small>' + why + '</small>' : '') : 'Pick a starting weight') : '') + '</span>' + (was[q] ? '<span class="was">' + setTxt(was[q]) + '</span>' : '') + '</div></li>';
     }
     h += '</ol>';
@@ -1826,7 +1878,7 @@ function easyPace(asOf){
   const at = asOf || TODAY;
   let s = 0, m = 0, s2 = 0, m2 = 0;
   for (const [k, r] of Object.entries(data.days)) {
-    if (!r.run || !r.run.dist || !r.run.sec) continue; const d = parseKey(k), ago = dayDiff(d, at); if (ago < 0 || ago > 42) continue;
+    if (!r.run || !r.run.dist || !r.run.sec) continue; const d = parseKey(k), ago = dayDiff(d, at); if (ago < 0 || ago > 42 || (d >= START() && raceOn(d))) continue; /* a race or a 5K test says nothing about easy pace, even when it is all there is */
     s2 += r.run.sec; m2 += r.run.dist; if (easyRun(d, r.run)) { s += r.run.sec; m += r.run.dist; }
   }
   const e = m ? s / m : m2 ? s2 / m2 : 0; return e >= 240 && e <= 1500 ? e : 0;
@@ -1885,12 +1937,14 @@ function renderRun(){
   const U = S().units.dist, steps = p && p.note ? p.note.split('\n').map(s => s.trim()).filter(Boolean) : [];
   $('#runMeta').textContent = run.dist ? fmtDist(run.dist) + (run.sec ? ' · ' + paceTxt(run.dist, run.sec) : '') : p ? '' : 'Extra run';
   let h = p ? '<div class="runplan"><b>' + (p.dist ? fmtDist(p.dist) : p.kind) + '</b><span>' + esc(p.kind) + '</span></div>' : '';
-  { const tg = runTarget(p, d, planFor(d).title); if (tg) { h += '<p class="tgt"><strong>' + esc(tg.label) + ' ' + mmss(tg.time * 1000) + '</strong><span>' + fmtPace(tg.pace) + '</span></p>'; if (tg.rep) h += '<p class="calc" style="margin-top:2px">' + esc(tg.rep) + '</p>';
+  { const tg = runTarget(p, d, planFor(d).title), fin = tg && (run.cp || []).find(x => x[0] === 'Finish'); if (fin) { tg.time = fin[2]; tg.pace = fin[2] / p.dist; } /* the goal you raced against, not one worked out since */
+    if (tg) { h += '<p class="tgt"><strong>' + esc(tg.label) + ' ' + mmss(tg.time * 1000) + '</strong><span>' + fmtPace(tg.pace) + '</span></p>'; if (tg.rep) h += '<p class="calc" style="margin-top:2px">' + esc(tg.rep) + '</p>';
       if (run.dist && run.sec && p.dist) { const want = tg.time * run.dist / p.dist, diff = Math.round(run.sec - want); h += '<p class="calc tgtres ' + (diff <= 0 ? 'up' : 'down') + '">' + (Math.abs(diff) < 5 ? 'Right on target pace' : mmss(Math.abs(diff) * 1000) + (diff < 0 ? ' faster' : ' slower') + ' than target for ' + fmtDist(run.dist)) + '</p>'; } } }
   if (steps.length > 1) h += '<ul class="runsteps">' + steps.map(s => { const m = s.match(/^([^:]{2,24}):\s*(.*)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + '</b> · ' + esc(m[2]) : esc(s)) + '</li>'; }).join('') + '</ul>';
   else if (steps.length) h += '<p class="calc" style="margin-top:6px">' + esc(steps[0]) + '</p>';
-  { const tm = same(d, TODAY) && !run.sec && !timers.run, plan = p && p.dist && !run.dist;
-    if (tm || plan) h += '<div class="rungo">' + (tm ? '<button class="btn primary" type="button" data-ract="timer">' + (p && p.kind === 'Intervals' ? 'Start intervals' : rwOf(p) ? 'Start run/walk' : 'Start run') + '</button>' : '') + (plan ? '<button class="btn" type="button" data-ract="asplan">Done as planned</button>' : '') + '</div>'; }
+  { const tm = same(d, TODAY) && !run.sec && !timers.run, rc = raceOn(d), plan = p && p.dist && !run.dist && !(rc && !rc.test);
+    if (tm && rc) h += '<p class="calc" style="margin-top:10px">Tap ' + (rc.test ? 'when you start running' : 'as you cross the start line') + '. You get a cue at each goal time' + (raceSplits(rc).gels.length ? ' and for each gel' : '') + '.</p>';
+    if (tm || plan) h += '<div class="rungo">' + (tm ? '<button class="btn primary" type="button" data-ract="timer">' + (rc ? (rc.test ? 'Start 5K test' : 'Start race') : p && p.kind === 'Intervals' ? 'Start intervals' : rwOf(p) ? 'Start run/walk' : 'Start run') + '</button>' : '') + (plan ? '<button class="btn" type="button" data-ract="asplan">Done as planned</button>' : '') + '</div>'; }
   const dv = run.dist ? distIn(run.dist) : '', mn = run.sec ? Math.floor(run.sec / 60) : '', sc = run.sec ? run.sec % 60 : '';
   h += '<div class="runlog"><label class="cfield"><span>Distance (' + U + ')</span><span class="cstep"><button type="button" data-ract="d-" aria-label="Less distance">' + MINUS_SVG + '</button><input id="rDist" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + dv + '" aria-label="Distance in ' + U + '"><button type="button" data-ract="d+" aria-label="More distance">' + PLUS_SVG + '</button></span></label>' +
     '<label class="cfield"><span>Time</span><span class="tpair"><input id="rMin" type="number" inputmode="numeric" min="0" placeholder="min" value="' + mn + '" aria-label="Minutes"><span>:</span><input id="rSec" type="number" inputmode="numeric" min="0" max="59" placeholder="ss" value="' + (sc === '' ? '' : pad(sc)) + '" aria-label="Seconds"></span></label></div>';
@@ -1900,6 +1954,7 @@ function renderRun(){
   else if (p && p.dist && d >= TODAY) { const gk = S().goal ? (S().units.body === 'lb' ? S().goal / 2.2046 : S().goal) : 0, cutting = gk && bodyKg(d) > gk + 1;
     h += '<p class="calc" style="margin-top:8px">' + (cutting ? 'Fuel: have your carbs in the meal before the run. No extra food today; the run is part of your deficit.' : 'Fuel: eat about ' + Math.round(p.dist * bodyKg(d) * 1.67 / 10) * 10 + ' kcal extra today so the run does not leave you short.') + '</p>'; }
   if (live) h = h.slice(0, h.search(/<div class="(?:rungo|runlog)">/)) + runLiveHtml();
+  else if (run.cp) h += '<p class="rgroup rlogcp">Checkpoints</p><ol class="rpcp got">' + run.cp.map(([l, x, g]) => { const df = x - g; return '<li' + (l === 'Finish' ? ' class="fin"' : '') + '><span>' + esc(l) + '</span><small>' + (Math.abs(df) < 5 ? 'on goal' : mmss(Math.abs(df) * 1000) + (df < 0 ? ' ahead' : ' behind')) + '</small><b>' + mmss(x * 1000) + '</b></li>'; }).join('') + '</ol>';
   else if (run.laps && run.laps.length) h += '<p class="calc" style="margin-top:8px">' + (p && p.kind === 'Intervals' ? 'Reps' : 'Laps') + ': <strong>' + run.laps.map(x => mmss(x * 1000)).join(' · ') + '</strong></p>';
   box.innerHTML = h;
 }
@@ -1911,7 +1966,7 @@ function saveRun(patch){
 }
 $('#runBox').addEventListener('click', e => {
   const b = e.target.closest('[data-ract]'); if (!b) return; const a = b.dataset.ract;
-  if (['timer', 'full', 'lap', 'repgo', 'repdone', 'stop', 'discard'].includes(a)) { runAct(a); return; }
+  if (['timer', 'full', 'lap', 'repgo', 'repdone', 'pause', 'resume', 'cp', 'stop', 'discard'].includes(a)) { runAct(a); return; }
   if (a === 'eff') { const v = Number(b.dataset.v), r = peek(cur); saveRun({eff:r && r.run && r.run.eff === v ? null : v}); vib(6); return; }
   if (a === 'asplan') { saveRun({dist:planFor(cur).run.dist}); vib(10); toast('Run logged'); return; }
   if (a === 'd-' || a === 'd+') { const r = peek(cur), curv = r && r.run && r.run.dist ? distIn(r.run.dist) : 0, v = Math.max(0, Math.round((curv + (a === 'd+' ? 0.25 : -0.25)) * 100) / 100); saveRun({dist:v ? distOut(v) : null}); vib(6); }
@@ -2180,11 +2235,41 @@ function raceVerdict(r, wks, longest, n){
   if (gap != null && gap > 15) return {st:'late', head:'Distance on track, pace behind', txt:of + pace + ' ' + (n <= 14 ? taper : 'Keep the easy runs easy and don\'t skip the hard one.')};
   return {st:'ok', head:'On track', txt:(done.length === 1 ? 'The last long run is done. ' : of) + (pace || 'Time an easy run to compare your pace with the plan.')};
 }
-/* Race plan: checkpoints to hit, when to eat, and the morning, worked back from the start time */
-function openRacePlan(r){
-  const rd = parseKey(r.d), {trail, alt, fun} = raceOff(r.mi, r.n), g = runTarget({kind:'Race', dist:r.mi}, rd, r.n), T0 = g.time, km = S().units.dist === 'km', slow = r.mi > 6 && !fun ? 15 : 0, p0 = T0 / r.mi + slow, p1 = slow ? (T0 - 2 * p0) / (r.mi - 2) : p0, at = m => m <= 2 || !slow ? m * p0 : 2 * p0 + (m - 2) * p1;
+/* Checkpoints and gels worked back from the goal. The race plan shows them and race mode runs on them */
+function raceSplits(r){
+  if (!r) return null; const rd = parseKey(r.d), {fun} = raceOff(r.mi, r.n), g = r.test ? runTarget(planFor(rd).run, rd, r.n) : runTarget({kind:'Race', dist:r.mi}, rd, r.n), T0 = g.time, slow = r.mi > 6 && !fun ? 15 : 0, p0 = T0 / r.mi + slow, p1 = slow ? (T0 - 2 * p0) / (r.mi - 2) : p0;
   const cps = (r.mi > 20 ? [[2, 'Mile 2'], [6.21, '10K'], [13.1, 'Halfway'], [20, 'Mile 20']] : r.mi > 10 ? [[2, 'Mile 2'], [3.11, '5K'], [6.21, '10K'], [10, 'Mile 10']] : r.mi > 5 ? [[2, 'Mile 2'], [3.11, '5K'], [5, 'Mile 5']] : [[1, 'Mile 1'], [2, 'Mile 2']]).concat([[r.mi, 'Finish']]);
   const gels = []; if (r.mi > 10) for (let m = 35; m < T0 / 60 - 12; m += 35) gels.push(m);
+  return {n:r.n, mi:r.mi, T0, slow, p0, p1, cps, gels, at:m => m <= 2 || !slow ? m * p0 : 2 * p0 + (m - 2) * p1};
+}
+/* Race mode is on for race day, and for the 5K test so there is a rehearsal */
+function raceOn(d){
+  const pl = planFor(d), p = pl.run; if (!p || !p.dist) return null;
+  if (p.kind === 'Race') return seasonRaces().find(x => S().season && x.d === key(d)) || {d:key(d), n:pl.title, mi:p.dist};
+  return /^5K test/i.test(pl.title) ? {d:key(d), n:pl.title, mi:p.dist, test:1} : null;
+}
+/* The checkpoint you are heading for: the first after the last one you tapped, moving on by itself if you never tap */
+function raceNext(t, e){
+  const {cps, got} = t.race; let l = -1; got.forEach((x, i) => { if (x != null) l = i; });
+  const rate = l < 0 ? 1 : got[l] / cps[l][1]; let i = l + 1; while (i < cps.length - 1 && e > (cps[i][1] + cps[i + 1][1]) / 2 * rate) i++; return Math.min(i, cps.length - 1);
+}
+const raceWord = (t, e) => { const l = t.race.cps[raceNext(t, e)][0]; return l === 'Finish' ? 'To the finish' : 'Next: ' + l; };
+function raceForm(t){
+  const {cps, got} = t.race, goal = cps[cps.length - 1][1]; let l = -1; got.forEach((x, i) => { if (x != null) l = i; });
+  if (l < 0) return 'Goal finish <b>' + mmss(goal * 1000) + '</b>'; const df = got[l] - cps[l][1];
+  return '<b>' + (Math.abs(df) < 5 ? 'On goal' : mmss(Math.abs(df) * 1000) + (df < 0 ? ' ahead' : ' behind')) + '</b> at ' + esc(cps[l][0]) + ', on pace for <b>' + mmss(goal * got[l] / cps[l][1] * 1000) + '</b>';
+}
+/* A cue at each goal time still ahead, plus gels. A gel close to a checkpoint shares its cue */
+function raceCues(t){
+  const {cps, got, gels} = t.race, out = []; let l = -1; got.forEach((x, i) => { if (x != null) l = i; });
+  cps.forEach(([q, s], i) => { if (i <= l) return; const nx = cps[i + 1];
+    out.push(nx ? {s, t:q + ' goal: ' + mmss(s * 1000), b:'Already past it? You\'re ahead. Next: ' + (nx[0] === 'Finish' ? 'finish' : nx[0]) + ' at ' + mmss(nx[1] * 1000) + '.', v:'Goal time for ' + q + '.'} : {s, t:'Goal finish time', b:mmss(s * 1000) + ' on the clock.', v:'Goal finish time.'}); });
+  gels.forEach(s => { const near = out.find(x => Math.abs(x.s - s) < 60); if (near) { near.b += ' Gel and water.'; near.v += ' Gel and water.'; } else out.push({s, t:'Gel and water', b:mmss(s * 1000) + ' on the clock.', v:'Gel and water.'}); });
+  return out.sort((a, b) => a.s - b.s);
+}
+/* Race plan: checkpoints to hit, when to eat, and the morning, worked back from the start time */
+function openRacePlan(r){
+  const rd = parseKey(r.d), {trail, fun} = raceOff(r.mi, r.n), {T0, slow, p0, p1, cps, gels, at} = raceSplits(r);
   const m = String(r.t || '').match(/(\d+):(\d+) (AM|PM)/), st = m ? (Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2]) : null, clock = x => { x = (x + 1440) % 1440; const h = Math.floor(x / 60); return (h % 12 || 12) + ':' + pad(x % 60) + (h < 12 ? ' AM' : ' PM'); }, n = dayDiff(TODAY, rd);
   openExSheet(r.n, '<div class="rpgoal"><span><small>' + (trail || fun ? 'Rough time' : 'Goal') + '</small><b>' + mmss(Math.round(T0 / 60) * 60000).replace(/:00$/, T0 >= 3600 ? '' : ':00') + '</b></span><span><small>Pace</small><b>' + fmtPace(T0 / r.mi) + '</b></span><span><small>' + fShort.format(rd) + '</small><b>' + (n < 1 ? 'Today' : n < 14 ? n + ' days' : Math.round(n / 7) + ' weeks') + '</b></span></div>' +
     '<p class="calc">' + esc(r.note) + '</p>' +
@@ -2795,9 +2880,13 @@ function armAlert(now){
 }
 const clearAlert = () => rpc(sync, 'block80_alert_clear', {p_code:sync.code}, true).catch(() => {});
 function dropAlert(){ clearTimeout(alT); alSeq++; alEnd = 0; if (sync) clearAlert(); }
+/* A paused run stands still: everything reads this clock, and resuming moves the start forward by the length of the pause */
+const runNow = t => t.paused || Date.now();
 /* Every cue a run has left, as times from now on: jog and walk changes, halfway, planned time, or the end of a rep's recovery */
 function cueList(t){
   const iv = t.iv, now = Date.now(), out = [];
+  if (t.paused) return t.paused + 300000 > now + 2000 ? [{at:t.paused + 300000, t:'Still paused', b:'Open Blocks to carry on or save your run.'}] : [];
+  if (t.race) return raceCues(t).map(x => ({at:t.start + x.s * 1000, t:x.t, b:x.b})).filter(x => x.at > now + 2000 && x.at < now + 10740e3); /* the database takes three hours at a time */
   if (iv) return iv.phase === 'rest' ? [{at:iv.restEnd, t:'Rep ' + (t.laps.length + 1) + ' of ' + iv.n, b:'Go.'}] : [];
   const pl = planFor(parseKey(t.day)), g = pl.run ? runTarget(pl.run, parseKey(t.day), pl.title) : null, goal = g ? g.time : 0, lim = Math.min(10800, goal ? Math.max(goal * 1.5, goal + 900) : 3600);
   if (t.rw) for (let c = t.rw.j + t.rw.w, k = 0; k * c < lim; k++) { if (k) out.push({at:t.start + k * c * 1000, t:'Jog', b:spoken(t.rw.j)}); out.push({at:t.start + (k * c + t.rw.j) * 1000, t:'Walk', b:spoken(t.rw.w)}); }
@@ -2811,6 +2900,7 @@ let cueSeq = 0, cueTry = 0, cueQ = Promise.resolve();
 const cueJob = f => { const my = ++cueSeq; cueTry = Date.now(); return cueQ = cueQ.then(() => my === cueSeq ? f(() => my === cueSeq) : 0).catch(() => {}); };
 function armCues(){
   const t = timers.run; if (!t || !push.on || !sync) return; if (!cueList(t).length) { dropCues(t); return; }
+  delete t.cq; /* back once the new ones are in, so a failed request gets another go */
   const cfg = sync;
   return cueJob(async live => {
     try {
@@ -2828,7 +2918,7 @@ function dropCues(t){
 }
 function retryCues(now){
   if (document.hidden || !sync || now - cueTry < 15000) return; const t = timers.run;
-  if (t && !t.cq && push.on && push.v !== 1 && cueList(t).length) armCues(); else if (push.cue && !(t && t.cq)) dropCues(t);
+  if (t && push.on && push.v !== 1 && (!t.cq || (t.race && now - cueTry > 300000 && t.race.cps[t.race.cps.length - 1][1] > 10740)) && cueList(t).length) armCues(); else if (push.cue && !(t && t.cq)) dropCues(t);
 }
 /* While the app is on screen it speaks for itself, so it takes back each push just before it is due. Lock the phone and nothing takes them back */
 function tickCues(t, now){
@@ -2979,19 +3069,22 @@ const rwOf = run => { const m = run && run.note ? run.note.match(/jog (\d+(?:\.\
 function rwState(t, now){ const c = t.rw.j + t.rw.w, e = ((now - t.start) / 1000) % c, jog = e < t.rw.j; return {jog, left:(jog ? t.rw.j - e : c - e) * 1000}; }
 const rwText = (t, now) => { const x = rwState(t, now); return (x.jog ? 'Jog' : 'Walk') + ' · ' + mmss(x.left) + ' left'; };
 function runLiveHtml(){
-  const t = timers.run, iv = t.iv; let h = '<div class="rtlive"><b id="rtEl">' + mmss(Date.now() - t.start) + '</b><small>run time</small></div>';
+  const t = timers.run, iv = t.iv, now = runNow(t); let h = '<div class="rtlive"><b id="rtEl">' + mmss(now - t.start) + '</b><small>' + (t.paused ? 'paused' : t.race ? 'race time' : 'run time') + '</small></div>';
+  const row = (...b) => h + '<div class="btnrow rtctl"><button class="btn" type="button" data-ract="full">Full screen</button>' + b.join('') + '</div>', stop = '<button class="btn primary" type="button" data-ract="stop">' + (t.race ? 'Finish' : 'Stop and save') + '</button>', drop = '<button class="btn danger" type="button" data-ract="discard">Discard</button>';
+  if (t.paused) { h += '<div class="btnrow"><button class="btn primary rtbig" type="button" data-ract="resume">Resume</button></div>'; return row(stop.replace(' primary', ''), drop); }
+  if (t.race) { const i = raceNext(t, (now - t.start) / 1000), c = t.race.cps[i]; h += '<p class="rtstate" id="rtState"></p>' + (i < t.race.cps.length - 1 ? '<div class="btnrow"><button class="btn primary rtbig" type="button" data-ract="cp">I\'m at ' + esc(c[0]) + '</button></div>' : ''); return row(stop, drop); }
   if (iv) {
     const done = t.laps.length;
     h += '<p class="rtstate" id="rtState"></p>' + (done ? '<p class="calc">Reps: <strong>' + t.laps.map(s => mmss(s * 1000)).join(' · ') + '</strong></p>' : '') +
       '<div class="btnrow">' + (iv.phase === 'work' ? '<button class="btn primary rtbig" type="button" data-ract="repdone">Rep ' + (done + 1) + ' done</button>' : iv.phase === 'idle' && done < iv.n ? '<button class="btn primary rtbig" type="button" data-ract="repgo">Start rep ' + (done + 1) + ' of ' + iv.n + '</button>' : '') + '</div>';
   } else h += (t.rw ? '<p class="rtstate" id="rtState"></p>' : '') + (t.laps.length ? '<p class="calc">Laps: <strong>' + t.laps.map(s => mmss(s * 1000)).join(' · ') + '</strong></p>' : '') + '<div class="btnrow"><button class="btn rtbig" type="button" data-ract="lap">Lap</button></div>';
-  return h + '<div class="btnrow rtctl"><button class="btn" type="button" data-ract="full">Full screen</button><button class="btn primary" type="button" data-ract="stop">Stop and save</button><button class="btn danger" type="button" data-ract="discard">Discard</button></div>';
+  return row('<button class="btn" type="button" data-ract="pause">Pause</button>', stop);
 }
 let rtOpen = false;
 /* Cues you can hear: jog and walk changes, reps, halfway and done. The first one is spoken on the tap that starts the run, which phones require */
 const hasVoice = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const voiceOn = () => hasVoice && lsGet('blocks.voice', true) !== false;
-const spoken = s => { const m = Math.floor(s / 60), r = Math.round(s % 60), a = m ? m + (m === 1 ? ' minute' : ' minutes') : '', b = r ? r + ' seconds' : ''; return [a, b].filter(Boolean).join(' '); };
+const spoken = s => { if (s >= 3600) return Math.floor(s / 3600) + (s >= 7200 ? ' hours ' : ' hour ') + spoken(s % 3600); const m = Math.floor(s / 60), r = Math.round(s % 60), a = m ? m + (m === 1 ? ' minute' : ' minutes') : '', b = r ? r + ' seconds' : ''; return [a, b].filter(Boolean).join(' '); };
 function say(txt){ if (!voiceOn()) return; try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; speechSynthesis.speak(u); } catch (e) {} }
 /* Keeps pocket taps from ending the run. A one-second hold unlocks */
 let rfLocked = false, holdT = null;
@@ -3005,11 +3098,15 @@ function renderRunFull(){
   const el = $('#rfull'), t = timers.run;
   if (!t) rfLocked = false;
   if (!t || !rtOpen) { el.hidden = true; return; }
-  $('#rfCue').hidden = !(t.cq && push.on) || rfLocked;
+  $('#rfCue').hidden = !(t.cq && t.cq.length && push.on) || rfLocked || !!t.paused;
   { const v = $('#rfVoice'); v.hidden = !hasVoice; v.textContent = voiceOn() ? 'Voice on' : 'Voice off'; v.setAttribute('aria-pressed', voiceOn()); }
-  const now = Date.now(), iv = t.iv, done = t.laps.length, d = parseKey(t.day), pl = planFor(d), p = pl.run, tg = p ? runTarget(p, d, pl.title) : null, el0 = (now - t.start) / 1000, goal = tg ? tg.time : 0;
-  let word, big, sub, hot = false, seg = '';
-  if (iv) {
+  const now = runNow(t), iv = t.iv, R = t.race, done = t.laps.length, d = parseKey(t.day), pl = planFor(d), p = pl.run, tg = p ? runTarget(p, d, pl.title) : null, el0 = (now - t.start) / 1000, goal = tg ? tg.time : 0;
+  let word, big, sub, hot = false, seg = '', cpI = -1;
+  if (R) {
+    cpI = raceNext(t, el0); const [l, s] = R.cps[cpI], left = s - el0;
+    word = raceWord(t, el0); big = mmss(now - t.start); sub = 'Goal ' + mmss(s * 1000) + ', ' + (left >= 0 ? mmss(left * 1000) + ' to go' : mmss(-left * 1000) + ' over');
+    seg = R.cps.map(([q, g], i) => { const x = R.got[i]; return '<i class="' + (x != null ? 'on' : i === cpI ? 'cur' : '') + '"><small>' + esc(q.replace('Mile ', 'Mi ').replace('Halfway', 'Half')) + '</small>' + mmss((x != null ? x : g) * 1000) + '</i>'; }).join('');
+  } else if (iv) {
     hot = iv.phase === 'work';
     word = hot ? 'Rep ' + (done + 1) + ' of ' + iv.n : iv.phase === 'rest' ? 'Recover' : done >= iv.n ? 'Cool down' : 'Warm up';
     big = hot ? mmss(now - iv.t0) : iv.phase === 'rest' ? mmss(iv.restEnd - now) : mmss(now - t.start);
@@ -3023,13 +3120,18 @@ function renderRunFull(){
     word = p ? p.kind : 'Run'; big = mmss(now - t.start); sub = done ? 'Lap ' + (done + 1) + ', ' + mmss(now - t.lapAt) : tg ? fmtPace(tg.pace) + ' is the target' : 'Easy and steady';
     if (goal) seg = '<i class="j" style="flex:1"><u style="width:' + Math.min(100, el0 / goal * 100).toFixed(1) + '%"></u></i>';
   }
-  el.className = 'tfull rf' + (hot ? ' hot' : '') + (rfLocked ? ' locked' : '');
+  if (t.paused) {
+    word = 'Paused'; big = mmss(now - t.start); hot = false;
+    sub = t.rw && !iv ? rwText(t, now).replace(' · ', ', ').replace(' left', ' to go') : iv && iv.phase === 'work' ? 'Rep ' + (done + 1) + ' of ' + iv.n + ', ' + mmss(now - iv.t0) + ' in' : iv && iv.phase === 'rest' ? 'Recovery, ' + mmss(iv.restEnd - now) + ' to go' : 'The clock is stopped';
+  }
+  el.className = 'tfull rf' + (hot ? ' hot' : '') + (rfLocked ? ' locked' : '') + (t.paused ? ' paused' : '') + (big.length > 5 ? ' long' : '');
   const set = (q, v) => { const e = $(q); if (e.textContent !== v) e.textContent = v; };
-  set('#rfLabel', p && p.dist ? fmtDist(p.dist) : 'Run'); set('#rfWord', word); set('#rfTime', big); set('#rfState', sub);
-  const sg = $('#rfSeg'); sg.className = 'rfseg' + (iv ? ' reps' : ''); sg.hidden = !seg; if (sg.dataset.h !== seg) { sg.innerHTML = seg; sg.dataset.h = seg; }
-  $('#rfLaps').innerHTML = (iv && iv.phase === 'idle') || (!iv && !t.rw) ? (goal ? 'Target ' + mmss(goal * 1000) : '') : '<b>' + mmss(now - t.start) + '</b> total' + (goal ? ', target ' + mmss(goal * 1000) : '');
-  const bigB = !iv ? (t.rw ? '' : '<button class="btn rfbig" type="button" data-ract="lap">Lap</button>') : iv.phase === 'work' ? '<button class="btn primary rfbig" type="button" data-ract="repdone">Rep ' + (done + 1) + ' done</button>' : iv.phase === 'idle' && done < iv.n ? '<button class="btn primary rfbig" type="button" data-ract="repgo">Start rep ' + (done + 1) + '</button>' : '';
-  const h = bigB + '<div class="rfrow"><button class="btn' + (bigB && iv && iv.phase !== 'idle' ? '' : ' primary') + '" type="button" data-ract="stop">Stop and save</button><button class="btn danger" type="button" data-ract="discard">Discard</button></div>';
+  set('#rfLabel', R ? R.n : p && p.dist ? fmtDist(p.dist) : 'Run'); set('#rfWord', word); set('#rfTime', big); set('#rfState', sub);
+  const sg = $('#rfSeg'); sg.className = 'rfseg' + (R ? ' reps cps' : iv ? ' reps' : ''); sg.hidden = !seg; if (sg.dataset.h !== seg) { sg.innerHTML = seg; sg.dataset.h = seg; }
+  $('#rfLaps').innerHTML = t.paused ? 'Stopped for <b>' + mmss(Date.now() - t.paused) + '</b>' : R ? raceForm(t) : (iv && iv.phase === 'idle') || (!iv && !t.rw) ? (goal ? 'Target ' + mmss(goal * 1000) : '') : '<b>' + mmss(now - t.start) + '</b> total' + (goal ? ', target ' + mmss(goal * 1000) : '');
+  const bigB = t.paused ? '<button class="btn primary rfbig" type="button" data-ract="resume">Resume</button>' : R ? (cpI < R.cps.length - 1 ? '<button class="btn primary rfbig" type="button" data-ract="cp">I\'m at ' + esc(R.cps[cpI][0]) + '</button>' : '') : !iv ? (t.rw ? '' : '<button class="btn rfbig" type="button" data-ract="lap">Lap</button>') : iv.phase === 'work' ? '<button class="btn primary rfbig" type="button" data-ract="repdone">Rep ' + (done + 1) + ' done</button>' : iv.phase === 'idle' && done < iv.n ? '<button class="btn primary rfbig" type="button" data-ract="repgo">Start rep ' + (done + 1) + '</button>' : '';
+  const stop = '<button class="btn' + (bigB && (t.paused || R || (iv && iv.phase !== 'idle')) ? '' : ' primary') + '" type="button" data-ract="stop">' + (R ? 'Finish' : 'Stop and save') + '</button>';
+  const h = bigB + '<div class="rfrow' + (t.paused || R ? '' : ' even') + '">' + (t.paused || R ? stop + '<button class="btn danger" type="button" data-ract="discard">Discard</button>' : '<button class="btn" type="button" data-ract="pause">Pause</button>' + stop) + '</div>';
   const c = $('#rfCtl'); if (c.dataset.sig !== h) { c.innerHTML = h; c.dataset.sig = h; }
   el.hidden = false;
 }
@@ -3038,7 +3140,15 @@ $('#rfCtl').addEventListener('click', e => { const b = e.target.closest('[data-r
 function tickRun(){
   renderRunFull();
   const t = timers.run; if (!t) return;
-  const now = Date.now(), iv = t.iv; tickCues(t, now);
+  tickCues(t, Date.now()); if (t.paused) return;
+  const now = Date.now(), iv = t.iv;
+  if (t.race) { /* goal times and gels, spoken as they come up */
+    const e = (now - t.start) / 1000, c = raceCues(t).find(x => x.s > (t.rs || 0) && x.s <= e);
+    if (c) { t.rs = c.s; saveTimers(); if (e - c.s < 3) { chime(2); vib([200, 100, 200]); say(c.v); } }
+    const el = $('#rtEl'), st = $('#rtState'), i = raceNext(t, e); if (el) el.textContent = mmss(now - t.start); if (st) st.textContent = raceWord(t, e) + ', goal ' + mmss(t.race.cps[i][1] * 1000);
+    const b = $('#runBox [data-ract=cp]'), want = i < t.race.cps.length - 1 ? 'I\'m at ' + t.race.cps[i][0] : ''; if (view === 'today' && (b ? b.textContent : '') !== want && $('#runBox .rtlive')) renderRun();
+    return;
+  }
   if (iv && iv.phase === 'rest' && now >= iv.restEnd) { const late = now - iv.restEnd; iv.phase = 'work'; iv.t0 = iv.restEnd; /* counts from the cue, even if the phone was locked */ saveTimers(); chime(3); vib([300, 100, 300]); if (late < 3000) say('Rep ' + (t.laps.length + 1) + ' of ' + iv.n + '. Go.'); if (view === 'today') renderRun(); }
   if (!iv && t.rw) { const st0 = rwState(t, now), jog = st0.jog, into = (jog ? t.rw.j : t.rw.w) * 1000 - st0.left; if (t.rwJog !== jog) { if (t.rwJog != null && into < 3000) { chime(jog ? 2 : 1); vib(jog ? [200, 100, 200] : [400]); say(jog ? 'Jog. ' + spoken(t.rw.j) : 'Walk. ' + spoken(t.rw.w)); } t.rwJog = jog; saveTimers(); } }
   if (!iv) { /* halfway and planned time, once each */
@@ -3050,20 +3160,38 @@ function tickRun(){
   const st = $('#rtState'); if (st && iv) st.textContent = iv.phase === 'work' ? 'Rep ' + (t.laps.length + 1) + ' of ' + iv.n + ' · ' + mmss(now - iv.t0) : iv.phase === 'rest' ? 'Walk or jog · next rep in ' + mmss(iv.restEnd - now) : t.laps.length >= iv.n ? 'All ' + iv.n + ' reps done. Cool down, then stop.' : 'Warm up, then start your first rep.';
 }
 function runAct(a){
-  const t = timers.run, now = Date.now();
+  const t = timers.run, real = Date.now(), now = t && t.paused || real;
   if (a === 'full') { rtOpen = true; renderRunFull(); return; }
-  if (a === 'timer') { rtOpen = true; const iv = ivPlan(planFor(cur).run); timers.run = {start:now, day:key(cur), laps:[], lapAt:now, iv:iv ? {n:iv.n, rest:iv.rest, phase:'idle'} : null, rw:iv ? null : rwOf(planFor(cur).run)}; audio(); say(iv ? 'Warm up. Start your first rep when you\'re ready.' : timers.run.rw ? 'Jog. ' + spoken(timers.run.rw.j) : 'Run started.'); }
+  if (a === 'timer') { rtOpen = true; const iv = ivPlan(planFor(cur).run); timers.run = {start:now, day:key(cur), laps:[], lapAt:now, iv:iv ? {n:iv.n, rest:iv.rest, phase:'idle'} : null, rw:iv ? null : rwOf(planFor(cur).run)}; const R = raceSplits(raceOn(cur)); if (R) Object.assign(timers.run, {race:{n:R.n, mi:R.mi, cps:R.cps.map(([q, l]) => [l, Math.round(R.at(q))]), gels:R.gels.map(m => m * 60), got:[]}, rw:null}); audio(); say(R ? 'Started. ' + (R.slow ? 'First two miles easy.' : 'Settle in.') : iv ? 'Warm up. Start your first rep when you\'re ready.' : timers.run.rw ? 'Jog. ' + spoken(timers.run.rw.j) : 'Run started.'); }
   else if (!t) return;
+  else if (a === 'pause') { if (t.paused || t.race) return; t.paused = real; delete t.cq; vib(10); say('Paused.'); }
+  else if (a === 'resume') {
+    if (!t.paused) return; const off = real - t.paused; t.start += off; t.lapAt += off; if (t.iv) { if (t.iv.t0) t.iv.t0 += off; if (t.iv.restEnd) t.iv.restEnd += off; }
+    t.off = (t.off || 0) + off; delete t.paused; delete t.cq; vib(10);
+    const x = t.rw && !t.iv ? rwState(t, real) : null; say(x ? (x.jog ? 'Jog. ' : 'Walk. ') + spoken(Math.max(1, Math.round(x.left / 1000))) + ' to go.' : 'Go.');
+  }
+  else if (t.paused && a !== 'stop' && a !== 'discard') return;
+  else if (a === 'cp') {
+    const e = Math.round((now - t.start) / 1000), i = raceNext(t, e), R = t.race, c = R.cps[i], nx = R.cps[i + 1]; if (!nx) return;
+    R.got[i] = e; vib(15); const df = e - c[1]; say((Math.abs(df) < 5 ? 'Right on goal.' : spoken(Math.abs(df)) + (df < 0 ? ' ahead.' : ' behind.')) + ' Next, ' + nx[0] + '.');
+    toast(c[0] + ' at ' + mmss(e * 1000), () => { if (timers.run !== t) return; R.got[i] = null; saveTimers(); renderRun(); tickRun(); armCues(); });
+  }
   else if (a === 'lap') { t.laps.push(Math.round((now - t.lapAt) / 1000)); t.lapAt = now; vib(10); }
   else if (a === 'repgo') { t.iv.phase = 'work'; t.iv.t0 = now; vib(10); }
   else if (a === 'repdone') { t.laps.push(Math.max(1, Math.round((now - t.iv.t0) / 1000))); if (t.laps.length >= t.iv.n) { t.iv.phase = 'idle'; say('All ' + t.iv.n + ' reps done. Cool down.'); } else { t.iv.phase = 'rest'; t.iv.restEnd = now + t.iv.rest * 1000; say('Recover. ' + spoken(t.iv.rest)); } vib(10); }
+  else if (a === 'stop' && t.race) {
+    const R = t.race, sec = Math.max(1, Math.round((now - t.start) / 1000)), goal = R.cps[R.cps.length - 1][1], whole = sec >= goal * 0.6, tk = t.day, cp = R.cps.map(([l, g], i) => [l, R.got[i], g]).filter(x => x[1] != null), df = sec - goal;
+    dropCues(t); delete timers.run; rtOpen = false; saveTimers(); renderRunFull(); if (key(cur) !== tk) { cur = parseKey(tk); if (view === 'today') renderToday(); }
+    if (whole) cp.push(['Finish', sec, goal]); saveRun(Object.assign(whole ? {dist:R.mi, sec} : {sec}, cp.length ? {cp} : {})); wake(!!timers.rest);
+    toast(whole ? 'Finished in ' + mmss(sec * 1000) + (df < 0 ? ', ' + mmss(-df * 1000) + ' under your goal' : '') : 'Time saved. Enter the distance.'); return;
+  }
   else if (a === 'stop') {
     const sec = Math.max(1, Math.round((now - t.start) / 1000)), laps = t.laps.slice(0, 40), had = peek(cur) && peek(cur).run && peek(cur).run.dist;
     const tk = t.day; dropCues(t); delete timers.run; rtOpen = false; saveTimers(); renderRunFull(); if (key(cur) !== tk) { cur = parseKey(tk); if (view === 'today') renderToday(); } saveRun(laps.length ? {sec, laps} : {sec}); wake(!!timers.rest);
-    toast(had ? 'Run saved' : 'Time saved. Enter the distance.'); if (!had) { const i = $('#rDist'); if (i) i.focus(); } return;
+    { const off = t.off >= 5000 ? ' without ' + mmss(t.off) + ' of pauses' : ''; toast(had ? 'Run saved' + off : 'Time saved' + off + '. Enter the distance.'); } if (!had) { const i = $('#rDist'); if (i) i.focus(); } return;
   }
-  else if (a === 'discard') { dropCues(t); delete timers.run; rtOpen = false; wake(!!timers.rest); }
-  saveTimers(); renderRun(); tickRun(); if (timers.run) { wake(true); if (a === 'timer' || a === 'repgo' || a === 'repdone') armCues(); }
+  else if (a === 'discard') { dropCues(t); delete timers.run; rtOpen = false; wake(!!timers.rest); toast('Run discarded', () => { if (timers.run) return; timers.run = t; saveTimers(); renderRun(); renderTimer(); tickRun(); wake(true); armCues(); }); }
+  saveTimers(); renderRun(); tickRun(); if (timers.run) { wake(true); if (/^(timer|repgo|repdone|pause|resume|cp)$/.test(a)) armCues(); }
 }
 
 /* ================= protein tally ================= */
