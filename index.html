@@ -14,26 +14,26 @@
 <meta name="description" content="Gym and run tracker for a weekly hybrid training program">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@500&family=Onest:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Onest:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow column. Today = the day's session top to bottom (lift, run, recovery); day nav and tabs docked at the bottom for thumb reach */
+/* Layout: one narrow column. Today = date bar, week of blocks, check-ins, then the session itself (lift, run, recovery). Only the tabs and the rest pill are docked */
 :root{
   --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#E9EDF3; --line:#DCE2EA; --box-line:#B9C2D0;
   --fg:#111620; --muted:#5A6476; --faint:#B3BBC8;
   --accent:#2F55E4; --accent-ink:#FFFFFF; --accent-soft:#E2E8FC;
-  --good:#1E9152; --warn:#D39A12; --bad:#D0433F; --bad-soft:#FBE7E6; --future:#DFE4EB; --cell-ink:#FFFFFF;
-  --flame:#E2591B; --pr-bg:#FFF0C2; --pr-fg:#7A5100; --gold:#C98A00;
+  --good:#16794A; --warn:#D39A12; --bad:#D0433F; --bad-soft:#FBE7E6; --future:#DFE4EB; --done:#16794A; --done-ink:#FFFFFF;
+  --flame:#C2410C; --pr-bg:#FFF0C2; --pr-fg:#7A5100; --gold:#C98A00;
   --dock:rgba(255,255,255,.9);
   --font-display:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body:"Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-data:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-data:var(--font-body); /* small numbers; anything that ticks or steps also asks for tabular figures */
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0C0F15; --surface:#151A23; --surface-2:#1F2532; --line:#283041; --box-line:#3E4759;
   --fg:#E7EBF2; --muted:#8C96A9; --faint:#3A4252;
   --accent:#7D95FF; --accent-ink:#0C0F15; --accent-soft:#1E2747;
-  --good:#38B470; --warn:#E3B13A; --bad:#E5605B; --bad-soft:#3A1F22; --future:#222938; --cell-ink:#0C0F15;
+  --good:#38B470; --warn:#E3B13A; --bad:#E5605B; --bad-soft:#3A1F22; --future:#222938; --done:#1C6B43; --done-ink:#EAF5EE;
   --flame:#FF8A4C; --pr-bg:#3A2E10; --pr-fg:#F2C55A; --gold:#F2C55A;
   --dock:rgba(21,26,35,.92); color-scheme:dark;
 }}
@@ -41,11 +41,11 @@
   --bg:#0C0F15; --surface:#151A23; --surface-2:#1F2532; --line:#283041; --box-line:#3E4759;
   --fg:#E7EBF2; --muted:#8C96A9; --faint:#3A4252;
   --accent:#7D95FF; --accent-ink:#0C0F15; --accent-soft:#1E2747;
-  --good:#38B470; --warn:#E3B13A; --bad:#E5605B; --bad-soft:#3A1F22; --future:#222938; --cell-ink:#0C0F15;
+  --good:#38B470; --warn:#E3B13A; --bad:#E5605B; --bad-soft:#3A1F22; --future:#222938; --done:#1C6B43; --done-ink:#EAF5EE;
   --flame:#FF8A4C; --pr-bg:#3A2E10; --pr-fg:#F2C55A; --gold:#F2C55A;
   --dock:rgba(21,26,35,.92); color-scheme:dark;
 }
-:root[data-accent="ember"]{--accent:#D9480F;--accent-soft:#FDEADF}
+:root[data-accent="ember"]{--accent:#C7400C;--accent-soft:#FDEADF}
 :root[data-accent="teal"]{--accent:#0B7A70;--accent-soft:#DDF3F0}
 :root[data-accent="violet"]{--accent:#6741D9;--accent-soft:#ECE6FD}
 :root[data-accent="rose"]{--accent:#C2255C;--accent-soft:#FCE4EC}
@@ -67,12 +67,14 @@ button:disabled{cursor:default}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-.app{max-width:520px;margin:0 auto;padding-inline:16px;padding-block:calc(env(safe-area-inset-top,0px) + 16px) calc(150px + env(safe-area-inset-bottom,0px))}
-.app.nonav{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-.eyebrow{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.page-title{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.02;text-wrap:balance;margin-top:6px}
-.focus{color:var(--muted);font-size:15px;margin-top:6px}
-.inp{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font-family:var(--font-data);font-size:16px;padding:0 10px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;min-width:0}
+.app{max-width:520px;margin:0 auto;padding-inline:16px;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(92px + env(safe-area-inset-bottom,0px))}
+.eyebrow{font-size:14px;color:var(--muted);font-weight:600}
+.page-title{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.02;text-wrap:balance}
+.focus{color:var(--muted);font-size:15px;margin-top:4px}
+.focus button{color:var(--accent);font-weight:600;padding:8px 8px 8px 0;margin:-8px 0}
+.dnote{font-size:15px;line-height:1.45;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--surface-2)}
+.drace{font-size:15px;font-weight:600;color:var(--accent);margin-top:4px}
+.inp{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font-family:var(--font-data);font-size:16px;padding:0 10px;-moz-appearance:textfield;appearance:textfield;min-width:0}
 .inp.text{font-family:var(--font-body)}
 .inp:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -88,104 +90,112 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:tra
 .calc{font-size:13px;color:var(--muted)}
 .calc strong{color:var(--fg);font-weight:600;font-family:var(--font-data)}
 .empty{font-size:14px;color:var(--muted)}
-.pr{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:var(--pr-bg);color:var(--pr-fg)}
+.pr{font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--pr-bg);color:var(--pr-fg)}
 .x{width:38px;height:38px;border-radius:10px;color:var(--muted);display:grid;place-items:center;flex:none}
 .x svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{height:36px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.seg.sm button{height:30px;padding:0 10px;font-size:13px;font-family:var(--font-data)}
+.seg.sm button{height:36px;padding:0 11px;font-size:13px;font-family:var(--font-data)}
 .backbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:12px;background:var(--surface-2);font-weight:600;font-size:14px}
 .backbtn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ico svg,.stp svg,.cstep button svg,.gaddbtn svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Today header */
-.dprog{display:flex;align-items:center;gap:10px;margin-top:14px}
-.dbar{flex:1;height:8px;border-radius:5px;background:var(--surface-2);overflow:hidden}
-.dbar i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .35s ease}
-.dbar i.full{background:var(--good)}
-.dprog b{font-family:var(--font-data);font-size:13px;font-weight:600;min-width:38px;text-align:right}
-.dstat{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;margin-top:10px}
-.dstat button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left;min-width:0}
-.dstat b{font-family:var(--font-data);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dstat small{font-size:12px;color:var(--muted)}
-.dstat .ok{border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:color-mix(in srgb,var(--good) 9%,var(--surface))}
-.dstat .ok b{color:var(--good)}
 :root{--ink:#111620;--ink-fg:#FFFFFF;--ink-sub:#AEB6C4}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#E7EBF2;--ink-fg:#0C0F15;--ink-sub:#4A5366}}
 :root[data-theme="dark"]{--ink:#E7EBF2;--ink-fg:#0C0F15;--ink-sub:#4A5366}
-.hero{margin-top:4px}
-.dayname{font-family:var(--font-display);font-size:clamp(52px,16vw,68px);font-weight:700;letter-spacing:-.045em;line-height:.88;margin:6px 0 0 -2px}
-.daytitle{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:10px}
+.topbar{display:flex;align-items:center;gap:4px;min-height:44px}
+.dp{position:relative;display:flex;align-items:center;gap:5px;height:44px;margin-right:auto;font-size:15px;font-weight:600;color:var(--muted)}
+.dp svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.dp:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.topbar .navbtn{width:44px;height:40px;border-radius:12px;background:transparent}
+.topbar .navbtn:active{background:var(--surface-2)}
+.topbar .navbtn:last-child{margin-right:-10px}
+.todaybtn{height:36px;padding:0 14px;border-radius:11px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px}
+.dayname{font-family:var(--font-display);font-size:clamp(46px,14.5vw,60px);font-weight:700;letter-spacing:-.045em;line-height:.9;margin:2px 0 0 -2px}
+.daytitle{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:9px}
 .prestart{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--accent-soft);margin-bottom:18px;flex-wrap:wrap}
 .prestart div{display:flex;flex-direction:column;gap:2px}
 .prestart b{font-size:15px}
+.prestart .btn:not(.primary){background:var(--surface);color:var(--fg)}
 .prestart span{font-size:13px;color:var(--muted)}
-.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}
-.wstrip button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
-.wstrip small{font-size:11px;font-weight:600;color:var(--muted)}
-.wstrip b{font-family:var(--font-data);font-size:16px;font-weight:600}
-.wstrip i{width:6px;height:6px;border-radius:50%;background:transparent;margin-top:3px}
-.wstrip .part i{background:var(--warn)}
-.wstrip .done i{background:var(--good)}
-.wstrip .now{border-color:var(--accent)}
-.wstrip .sel{background:var(--ink);border-color:var(--ink);color:var(--ink-fg)}
-.wstrip .sel small{color:var(--ink-sub)}
-.blk{margin-top:28px;scroll-margin-top:16px}
-.blkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:11px 14px;border-radius:14px;background:var(--ink);color:var(--ink-fg)}
+/* A day is a block that fills from the bottom as its session gets logged: tint while in progress, solid once done */
+.dblk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--fg);line-height:1.15;isolation:isolate}
+.dblk::before{content:'';position:absolute;inset:auto 0 0;height:calc(var(--f,0) * 100%);background:color-mix(in srgb,var(--accent) 26%,var(--surface));z-index:-1;transition:height .4s ease}
+.dblk small{font-size:11px;font-weight:500;color:var(--muted)}
+.dblk b{font-family:var(--font-display);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.dblk em{font-style:normal;font-size:12px;font-weight:600}
+.dblk.part small{color:var(--fg)}
+.dblk.rest{background:transparent}
+.dblk.miss{background:transparent;border-style:dashed;border-color:var(--box-line);color:var(--muted)}
+.dblk.done{background:var(--done);border-color:var(--done);color:var(--done-ink)}
+.dblk.done::before{display:none}
+.dblk.done small{color:inherit}
+.dblk.now small{font-weight:700;color:var(--fg)}
+.dblk.done.now small{color:inherit}
+.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.wstrip .dblk{height:66px}
+.wstrip .sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.blk{margin-top:26px;scroll-margin-top:12px}
+.blkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;min-height:40px}
 button.blkhead{width:100%;text-align:left}
 .blkhead h2{flex:1}
-.fchev{width:18px;height:18px;flex:none;stroke:var(--ink-sub);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.fchev{width:18px;height:18px;flex:none;stroke:var(--muted);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .blk.folded .fchev{transform:rotate(-90deg)}
 .blk.folded>:not(.blkhead){display:none!important}
 .blk.folded .blkhead{margin-bottom:0}
-.blkhead h2{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.01em}
-.blkhead span{font-size:13px;color:var(--ink-sub);text-align:right}
+.blkhead h2{font-family:var(--font-display);font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.blkhead span{font-size:14px;color:var(--muted);text-align:right}
+.cktiles{display:flex;gap:8px;margin-top:14px}
+.cktiles button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px;padding:9px 12px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;overflow:hidden}
+.cktiles small{font-size:12px;color:var(--muted)}
+.cktiles b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cktiles b i{font-style:normal;font-weight:500;color:var(--muted)}
+.cktiles .todo b{color:var(--accent)}
+.cktiles [aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.cktiles u{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .2s}
+.cktiles u.full{background:var(--good)}
+.cktip{font-size:14px;color:var(--muted);margin-top:8px}
 .bwrow{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .bwtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .bwtx b{font-size:14px;font-weight:600}
 .bwtx small{font-size:12px;color:var(--muted)}
 .bwstep{width:150px;flex:none}
-.bwstep input{height:42px;font-size:17px}
-.bwstep button{width:36px;height:42px}
+.bwstep input{height:44px;font-size:17px}
+.bwstep button{width:40px;height:44px}
 .bwchart{width:100%;height:auto;display:block}
 .bwchart polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .bwchart .pt{fill:color-mix(in srgb,var(--accent) 35%,var(--surface))}
 .bwchart .goal{stroke:var(--good);stroke-width:1.5;stroke-dasharray:5 5}
-.extools{padding:8px 14px 0}
-.extools button{font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.extools{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0}
+.extools button{height:36px;padding:0 12px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600}
+.exout{margin:8px 14px 0;font-size:14px}
 .rtlive{display:flex;flex-direction:column;align-items:center;margin:14px 0 6px}
-.rtlive b{font-family:var(--font-data);font-size:52px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.rtlive b{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:52px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 .rtlive small{font-size:12px;color:var(--muted)}
 .rtstate{text-align:center;font-weight:600;font-size:15px;margin-bottom:10px;min-height:22px}
 .rtbig{flex:1;height:56px;font-size:16px}
+.rtctl{flex-wrap:nowrap}
+.rtctl .btn{flex:1 1 auto;padding:0 8px;white-space:nowrap}
 #runBox .btnrow{margin-top:10px}
 #runBox .runfoot .btnrow{margin-top:0}
-.daytools{margin-top:26px}
+.daytools{margin-top:26px;display:grid;gap:8px}
 .rev .pt{text-align:right}
 .rev .pt small{display:block;font-family:var(--font-body);font-size:12px}
 .rev .up{color:var(--good)}
 .rev .dn{color:var(--muted)}
-.bwrow.compact{padding:0;border:0;background:none}
-.bwchip{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;font-size:13px}
-.bwchip b{font-family:var(--font-data);font-size:14px;font-weight:600;white-space:nowrap}
-.bwchip span{flex:1;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bwchip u{color:var(--accent);font-weight:600;text-decoration:none}
-.bwchip.wrap span{white-space:normal;line-height:1.3}
 .bwchart .glab{font-family:var(--font-body);font-size:11px;font-weight:600;fill:var(--good)}
 .bwchart .alab{font-family:var(--font-data);font-size:10px;fill:var(--muted)}
 .blk.alldone .blkhead h2::after{content:' ✓';color:var(--good)}
-.rftime{font-family:var(--font-data);font-size:clamp(64px,22vw,104px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.rftime{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(64px,22vw,104px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
 .rfstate{font-size:18px;font-weight:600;min-height:26px}
 .rfctl{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px}
 .rfbig{height:96px;font-size:22px;border-radius:22px}
 .rfrow{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .rfrow .btn{height:56px}
-.wkcards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
-.wkcards button{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--ink-fg);text-align:left}
-.wkcards b{font-size:15px;font-weight:600}
-.wkcards small{font-size:12px;color:var(--ink-sub);line-height:1.3}
-.menu{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.menu{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .menu .navrow{padding:13px 14px}
 .menu .navrow+.navrow{border-top:1px solid var(--line)}
 .sgroup.solo{margin-top:0}
@@ -200,69 +210,76 @@ button.blkhead{width:100%;text-align:left}
 /* Gym log */
 #gymLog{display:flex;flex-direction:column;gap:10px}
 .gwstart{width:100%;height:54px;font-size:16px;border-radius:16px}
-.gwhead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface-2)}
-.gwhead b{display:block;font-family:var(--font-data);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
-.gwhead small{font-size:11px;color:var(--muted)}
-.excard{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;cursor:pointer}
-.excard.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);cursor:auto}
-.exhead{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
-.exname{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}
-.exname b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.exname small{font-size:12px;color:var(--muted)}
-.exprog{flex:none;font-family:var(--font-data);font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.gwhead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--surface-2)}
+.gwhead b{display:block;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;line-height:1.1}
+.gwhead .btn:not(.primary),.comp .btn:not(.primary):not(.danger){background:var(--surface)}
+.gwhead small{font-size:12px;color:var(--muted)}
+.excard{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;scroll-margin-top:12px}
+.excard.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.exhead{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left}
+.excard.active .exhead{padding-bottom:0}
+.exname{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.exname b{font-size:16px;font-weight:600;line-height:1.25}
+.excard.active .exname b{font-size:18px}
+.exname small{font-size:13px;color:var(--muted)}
 .exdots{flex:none;display:flex;gap:4px;align-items:center;max-width:96px;flex-wrap:wrap;justify-content:flex-end}
-.exdots i{width:10px;height:18px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line)}
+.exdots i{width:10px;height:20px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
 .exdots i.on{background:var(--accent);border-color:var(--accent)}
 .exdots.ok i.on{background:var(--good);border-color:var(--good)}
-.exprog.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
-.excard.done:not(.active){background:color-mix(in srgb,var(--good) 6%,var(--surface))}
-.exsum{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;padding:6px 14px 12px;text-align:left;font-family:var(--font-data);font-size:13px}
-.exsum .dim{color:var(--muted);font-family:var(--font-body)}
-.exsum .wu{color:var(--muted)}
-.exnote{margin:8px 14px 0;padding:8px 10px;border-radius:10px;background:var(--pr-bg);color:var(--pr-fg);font-size:13px}
-.exlast{margin:8px 14px 0;font-size:13px;color:var(--muted)}
-.exlast span{font-family:var(--font-data);color:var(--fg)}
-.exnudge{margin:4px 14px 0;font-size:13px;color:var(--accent);font-weight:500}
-.setlist{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.exnote{margin:10px 14px 0;padding:8px 10px;border-radius:10px;background:var(--pr-bg);color:var(--pr-fg);font-size:14px}
+.setcap{display:flex;justify-content:space-between;gap:10px;margin:12px 14px 6px;font-size:12px;color:var(--muted)}
+.setlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .setlist li+li{border-top:1px solid var(--line)}
-.setrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 14px;text-align:left}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:5px 14px;text-align:left}
+button.setrow:active{background:var(--surface-2)}
 .setrow.editing{background:var(--accent-soft)}
-.setrow .sn{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--surface-2);font-family:var(--font-data);font-size:12px;font-weight:600}
-.setrow .sn.wu{background:transparent;border:1.5px dashed var(--box-line);color:var(--muted)}
-.setrow .sv{flex:1;font-family:var(--font-data);font-size:15px;font-variant-numeric:tabular-nums}
-.setrow small{font-size:11px;color:var(--muted)}
+.setrow .sn{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600}
+.setrow .sn.wu,.setrow .sn.pend{background:transparent;border:1.5px dashed var(--box-line);color:var(--muted)}
+.setrow .sn.next{background:transparent;border:1.5px solid var(--accent);color:var(--accent)}
+.setrow .sv{flex:1;min-width:0;font-size:16px;font-weight:600}
+.setrow .sv.tg{color:var(--accent)}
+.setrow .sv small{display:block;font-weight:500;font-size:12px}
+.setrow small{font-size:12px;color:var(--muted)}
 .setrow .ssb{color:var(--accent)}
+.setrow .was{flex:none;font-size:14px;color:var(--muted)}
+.exnext{display:grid;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--line)}
+.exnext .primary{height:52px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .comp{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;background:var(--surface-2);border-top:1px solid var(--line)}
-.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cfield{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.cfield{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
 .cstep{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-.cstep input{flex:1;min-width:0;width:100%;height:48px;border:0;background:transparent;color:var(--fg);text-align:center;font-family:var(--font-data);font-size:20px;font-weight:600;-moz-appearance:textfield;appearance:textfield}
+.cstep input{flex:1;min-width:0;width:100%;height:56px;padding:0;border:0;background:transparent;color:var(--fg);text-align:center;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
 .cstep input:focus{outline:0;background:var(--accent-soft)}
-.cstep button{width:42px;height:48px;flex:none;display:grid;place-items:center;color:var(--accent)}
+.cstep button{width:44px;height:56px;flex:none;display:grid;place-items:center;color:var(--accent)}
 .cstep button svg{width:18px;height:18px;stroke-width:2.4}
 .cstep button:active{background:var(--accent-soft)}
 .copts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.clbl{font-size:12px;color:var(--muted);font-weight:500}
-.tog{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
+.clbl{font-size:13px;color:var(--muted);font-weight:500}
+.tog{flex:1;height:42px;padding:0 10px;border-radius:11px;white-space:nowrap;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;color:var(--muted)}
 .tog[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.cadd{height:52px;font-size:16px;border-radius:14px}
+.rirseg{display:grid;grid-template-columns:repeat(6,1fr);flex:1}
+.rirseg button{padding:0!important}
+.cadd{height:56px;font-size:16px;border-radius:14px}
 .cbtns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .gaddbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--box-line);background:transparent}
 .gaddbtn svg{width:16px;height:16px;stroke-width:2.2}
 .gadd{display:grid;grid-template-columns:1fr auto;gap:8px}
 .gadd #gAddNew{grid-column:1/-1}
-.gtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 /* Run */
 .runplan{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.runplan b{font-family:var(--font-display);font-size:28px;line-height:1;letter-spacing:-.01em}
-.runplan span{font-size:14px;color:var(--muted)}
+.runplan b{font-family:var(--font-display);font-size:38px;line-height:1;letter-spacing:-.03em}
+.runplan span{font-size:16px;font-weight:500;color:var(--muted)}
 .runsteps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
-.runsteps li{padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.runsteps li{padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+.rungo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px}
+.rungo .btn{padding:0 8px}
+.rungo:first-child{margin-top:0}
 .runsteps b{font-weight:600}
 .runlog{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-top:14px}
-.tpair{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 6px;height:50px}
-.tpair input{width:100%;min-width:0;height:44px;border:0;background:transparent;color:var(--fg);text-align:center;font-family:var(--font-data);font-size:20px;font-weight:600;-moz-appearance:textfield;appearance:textfield}
+.tpair{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 6px;height:58px}
+.tpair input{width:100%;min-width:0;height:50px;padding:0;border:0;background:transparent;color:var(--fg);text-align:center;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.tpair input::placeholder,.cstep input::placeholder{color:var(--box-line);font-weight:600}
 .tpair input:focus{outline:0;background:var(--accent-soft);border-radius:8px}
 .tpair span{color:var(--muted);font-family:var(--font-data);font-weight:600}
 .runfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
@@ -283,25 +300,28 @@ button.blkhead{width:100%;text-align:left}
 .chk [aria-pressed="true"] .tx span{color:color-mix(in srgb,var(--fg) 65%,var(--surface))}
 
 /* Week */
-.wkhead{display:flex;align-items:center;gap:8px;margin-top:14px}
-.wkhead .navbtn{width:44px;height:44px}
-.wkhead p{flex:1;text-align:center;font-weight:600}
-.wktot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.wktot div{padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
-.wktot b{display:block;font-family:var(--font-data);font-size:18px;font-weight:600}
+.wkhead{display:flex;align-items:flex-start;gap:4px;padding-top:4px}
+.wkhead div{flex:1;min-width:0}
+.wkhead p{font-size:15px;color:var(--muted);margin-top:5px}
+.wkhead .navbtn{width:44px;height:44px;border-radius:12px;background:transparent}
+.wkhead .navbtn:active{background:var(--surface-2)}
+.wkhead .navbtn:last-child{margin-right:-10px}
+.wkhead .navbtn:disabled,.calhead .navbtn:disabled{opacity:.3}
+.wktot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.wktot div{padding:12px 14px}
+.wktot div+div{border-left:1px solid var(--line)}
+.wktot b{display:block;font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;line-height:1.15;white-space:nowrap}
+.wktot b i{font-style:normal;font-size:15px;font-weight:600;color:var(--muted)}
 .wktot small{font-size:12px;color:var(--muted)}
-.wklist{list-style:none;margin:14px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.wklist li+li{border-top:1px solid var(--line)}
-.wklist button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:12px 14px;text-align:left}
-.wklist button.today{background:var(--accent-soft)}
-.wkd{display:flex;flex-direction:column;align-items:center;line-height:1.05}
-.wkd small{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.wkd b{font-family:var(--font-display);font-size:22px}
-.wkm b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
-.tag{font-size:12px;font-family:var(--font-data);padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
-.tag.ok{background:color-mix(in srgb,var(--good) 15%,var(--surface));color:var(--good)}
-.tag.part{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:color-mix(in srgb,var(--warn) 75%,var(--fg))}
+.wklist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+.wklist button{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;gap:14px;align-items:center;width:100%;padding:5px 0;text-align:left}
+.wklist .dblk{height:54px}
+.wklist .now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.wkm b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.wkm small{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:2px;font-size:14px;color:var(--muted)}
+.wkm .ok{color:var(--good);font-weight:600}
+.wkm .late{color:var(--bad);font-weight:600}
+.wklist svg{width:18px;height:18px;stroke:var(--box-line);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Progress */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
@@ -309,28 +329,32 @@ button.blkhead{width:100%;text-align:left}
 .panel .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
 .bars{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;align-items:end;height:130px}
 .bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
-.bars i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:var(--accent);min-height:2px}
-.bars i.cur{background:color-mix(in srgb,var(--accent) 55%,var(--surface-2))}
-.bars small{font-size:10px;color:var(--muted);font-family:var(--font-data);white-space:nowrap}
-.bars em{font-style:normal;font-size:11px;font-family:var(--font-data);font-weight:600}
+.bars i{display:block;flex:none;width:100%;border-radius:6px 6px 3px 3px;background:var(--accent);min-height:2px}
+.bars i.cur{display:flex;align-items:flex-end;overflow:hidden;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.bars i.cur u{display:block;width:100%;background:var(--accent)}
+.bars small{font-size:11px;color:var(--muted);font-family:var(--font-data);white-space:nowrap}
+.bars em{font-style:normal;white-space:nowrap;font-size:12px;font-family:var(--font-data);font-weight:600}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .kv div{padding:10px;border-radius:12px;background:var(--surface-2)}
-.kv b{display:block;font-family:var(--font-data);font-size:16px;font-weight:600}
-.kv small{font-size:11px;color:var(--muted)}
+.kv b{display:block;font-family:var(--font-data);font-size:16px;font-weight:600;white-space:nowrap}
+.kv small{font-size:12px;line-height:1.3;display:block;color:var(--muted)}
 .vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
 .vbar{position:relative;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
 .vbar u{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--good) 18%,transparent)}
 .vbar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px}
+.vrow.zero{color:var(--muted)}
 .vrow b{font-family:var(--font-data);text-align:right;font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .panel .rlist{background:transparent;border:0;border-radius:0;margin:0 -16px -16px;border-top:1px solid var(--line)}
 .rlist li+li{border-top:1px solid var(--line)}
 .rlist li{display:flex;align-items:center;gap:10px;padding:10px 14px}
-.rlist li>button{display:flex;align-items:center;gap:10px;width:100%;margin:-10px -14px;padding:10px 14px;text-align:left}
+.rlist li>button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;margin:-10px -14px;padding:10px 14px;text-align:left}
 .rlist .nm{flex:1;min-width:0;font-size:15px;font-weight:500}
 .rlist .nm small{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.rlist .pt{font-family:var(--font-data);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.rlist .pt{font-family:var(--font-data);font-size:13px;color:var(--muted);text-align:right}
 .rlist .pt b{color:var(--fg);font-weight:600}
+.more{display:block;width:calc(100% + 32px);margin:0 -16px -16px;height:48px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--accent)}
+.panel .rlist.cut{margin-bottom:0}
 .rgroup{font-size:13px;font-weight:600;color:var(--muted);margin:4px 2px -4px}
 .rnote{font-size:13px;color:var(--muted)}
 
@@ -369,15 +393,10 @@ button.blkhead{width:100%;text-align:left}
 /* Dock */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--dock);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .dock-in{max-width:520px;margin:0 auto;padding-inline:16px}
-.daynav{display:grid;grid-template-columns:52px 1fr auto 52px;gap:8px;padding-block:10px 2px}
 .navbtn{height:48px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center}
 .navbtn svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.dp{position:relative;height:48px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;overflow:hidden}
-.dp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
-.todaybtn{height:48px;padding:0 14px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px}
-.todaybtn:disabled{background:var(--surface-2);color:var(--muted)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
-.tab{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.tab{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-current="page"]{color:var(--accent)}
 
@@ -394,17 +413,18 @@ button.blkhead{width:100%;text-align:left}
 .sumgrid div{padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .sumgrid b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.1}
 .sumgrid small{font-size:12px;color:var(--muted)}
-.streak{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
+.streak{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:14px;color:var(--muted)}
 .streak b{font-family:var(--font-data);color:var(--fg);font-weight:600}
 .streak .hot b{color:var(--flame)}
-.nextup{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:14px 14px 14px 16px;border-radius:16px;background:var(--accent);color:var(--accent-ink);text-align:left}
+.nextup{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--accent-soft);text-align:left}
 .nextup span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.nextup small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;opacity:.8}
+.nextup small{font-size:13px;font-weight:600;color:var(--accent)}
+.nextup>svg{color:var(--accent)}
 .nextup b{font-size:17px;font-weight:600;line-height:1.25}
-.nextup em{font-style:normal;font-size:13px;opacity:.9}
+.nextup em{font-style:normal;font-size:14px;color:var(--muted)}
 .nextup svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nextup.ok{background:color-mix(in srgb,var(--good) 12%,var(--surface));color:var(--fg);border:1px solid color-mix(in srgb,var(--good) 45%,var(--line))}
-.nextup.ok b{color:var(--good)}
+.nextup.ok small{color:var(--good)}
 .tbig{height:36px;padding:0 12px;border-radius:11px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--fg)}
 .tfull.big .tring{width:100%;aspect-ratio:auto}
 .tfull.big .tring svg{display:none}
@@ -427,9 +447,6 @@ button.blkhead{width:100%;text-align:left}
 .pbtns button{min-width:44px;height:40px;padding:0 8px;border-radius:11px;background:var(--surface-2);font-family:var(--font-data);font-size:13px;font-weight:600;color:var(--accent)}
 .pbtns button:active{background:var(--accent-soft)}
 .pbtns button.less{color:var(--muted)}
-.pbar{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .2s}
-.pbar i.full{background:var(--good)}
 .missrow{flex-wrap:wrap}
 .missrow .btnrow{width:100%}
 .platehint{margin:8px 0 0;font-family:var(--font-data);font-size:12.5px;color:var(--muted)}
@@ -458,16 +475,15 @@ button.blkhead{width:100%;text-align:left}
 .sumcmp{font-size:14px;font-weight:600}
 .sumcmp.up{color:var(--good)}
 .sumcmp.down{color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:30}
+.toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--fg);color:var(--bg);padding:8px 8px 8px 16px;min-height:44px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{height:32px;padding:0 12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px}
 .toast:not(.hasbtn){padding-right:16px}
 .tbar{display:flex;padding-top:8px}
-.tpill{flex:1;cursor:pointer;display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 16px;border-radius:14px;background:var(--ink);color:var(--ink-fg);font-family:var(--font-data);font-size:16px;font-weight:600}
+.tpill{flex:1;cursor:pointer;display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 16px;border-radius:14px;background:var(--ink);color:var(--ink-fg);font-family:var(--font-data);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
 .tpill i{flex:1}
-.hasrest .app{padding-bottom:calc(204px + env(safe-area-inset-bottom,0px))}
-.hasrest .app.nonav{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
-.hasrest .toast{bottom:calc(204px + env(safe-area-inset-bottom,0px))}
+.hasrest .app{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+.hasrest .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
 .tpill b{font-family:var(--font-body);font-weight:600}
 .tpill button{height:30px;padding:0 10px;border-radius:999px;background:rgba(127,127,127,.28);color:inherit;font-family:var(--font-body);font-size:12px;font-weight:600}
 .tfull{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);text-align:center}
@@ -480,13 +496,25 @@ button.blkhead{width:100%;text-align:left}
 .tring .arc{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .tfull.go .tring .arc{stroke:var(--good)}
 .tring .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.tring .ttime{font-family:var(--font-data);font-size:clamp(52px,17vw,80px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.tring .ttime{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-size:clamp(52px,17vw,80px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 .tfull.go .ttime{color:var(--good);font-family:var(--font-display)}
 .tring .tof{color:var(--muted);font-size:14px}
 .tfull .tsub{color:var(--muted);font-size:15px;max-width:320px;min-height:22px}
 .tfull .tctl{display:flex;gap:10px;justify-content:center;width:100%;max-width:420px}
 .tfull .tctl .btn{flex:1;height:56px;font-size:16px;border-radius:16px}
 .subbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+@media (max-width:374px){
+  .cstep button{width:36px}
+  .cstep input,.tpair input{font-size:21px}
+  .cktiles{gap:6px}
+  .cktiles button{padding-inline:9px}
+  .cktiles b{font-size:14px}
+  .wstrip{gap:5px}
+  .tog{font-size:12px;padding:0 6px}
+  .kv{gap:6px}
+  .kv div{padding:9px 8px}
+  .kv b{font-size:14px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -495,20 +523,29 @@ button.blkhead{width:100%;text-align:left}
   <section id="v-today">
     <div class="prestart" id="tPre" hidden></div>
     <div class="prestart missrow" id="tMiss" hidden></div>
-    <header class="hero">
-      <p class="eyebrow"><span id="tEyebrow"></span><span id="tPct"></span></p>
+    <header>
+      <div class="topbar">
+        <label class="dp"><span id="dpLabel"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><input type="date" id="dp" aria-label="Pick a date"></label>
+        <button class="todaybtn" type="button" id="todayBtn" hidden>Today</button>
+        <button class="navbtn" type="button" id="prevBtn" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="navbtn" type="button" id="nextBtn" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
       <h1 class="dayname" id="tDay"></h1>
       <p class="daytitle" id="tTitle"></p>
-      <p class="focus" id="tFocus"></p>
+      <p class="drace" id="tRace" hidden></p>
+      <p class="focus"><span id="tFocus"></span> <button type="button" id="tNoteBtn" aria-expanded="false" aria-controls="tNote">Notes</button></p>
+      <p class="dnote" id="tNote" hidden></p>
     </header>
     <div class="wstrip" id="tWeek" role="group" aria-label="Days this week"></div>
     <p class="streak" id="tStreak" hidden></p>
     <button class="nextup" type="button" id="tNext" hidden></button>
-    <div class="dprog" id="tProg" hidden></div>
-    <div class="dstat" id="tStat"></div>
-    <div class="bwrow" id="tBw"></div>
-    <div class="bwrow prow" id="tProt" hidden></div>
-    <div class="bwrow" id="tSore" hidden></div>
+    <div id="tChecks">
+      <div class="cktiles" id="tTiles" role="group" aria-label="Daily check-ins"></div>
+      <div class="bwrow" id="tBw" hidden></div>
+      <div class="bwrow prow" id="tProt" hidden></div>
+      <div class="bwrow" id="tSore" hidden></div>
+      <p class="cktip" id="tTip" hidden></p>
+    </div>
     <section class="blk" id="secLift">
       <button class="blkhead" type="button" data-fold="secLift" aria-expanded="true"><h2>Training</h2><span id="liftMeta"></span><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div id="gymLog"></div>
@@ -521,37 +558,32 @@ button.blkhead{width:100%;text-align:left}
       <button class="blkhead" type="button" data-fold="secRec" aria-expanded="true"><h2>Recovery</h2><span id="recMeta"></span><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div id="recBox"></div>
     </section>
-    <div class="daytools btnrow" id="tTools"></div>
+    <div class="daytools"><div class="btnrow" id="tExtra"></div><div class="btnrow" id="tTools"></div></div>
   </section>
 
   <section id="v-week" hidden>
-    <p class="eyebrow">Program</p>
-    <h1 class="page-title">Week</h1>
     <div class="wkhead">
+      <div><h1 class="page-title" id="wkTitle"></h1><p id="wkLabel"></p></div>
       <button class="navbtn" type="button" id="wkPrev" aria-label="Previous week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <p id="wkLabel"></p>
       <button class="navbtn" type="button" id="wkNext" aria-label="Next week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="wktot" id="wkTot"></div>
-    <div class="wkcards"><button type="button" id="wkReview"><b>Week review</b><small>Sessions, miles, weight and records</small></button></div>
     <ul class="wklist" id="wkList"></ul>
-    <div class="btnrow" style="margin-top:14px"><button class="btn" type="button" id="wkEdit">Edit program</button></div>
+    <div class="btnrow" style="margin-top:16px"><button class="btn" type="button" id="wkReview">Week review</button><button class="btn" type="button" id="wkEdit">Edit program</button></div>
   </section>
 
   <section id="v-prog" hidden>
-    <p class="eyebrow">Progress</p>
     <h1 class="page-title">Progress</h1>
     <div class="panel"><h2>Bodyweight</h2><p class="sub" id="pBwSub"></p><div id="pBw"></div></div>
     <div class="panel"><h2>Running</h2><p class="sub" id="pRunSub"></p><div class="bars" id="pRunBars"></div><div class="kv" id="pRunKv"></div></div>
     <div class="panel"><h2>Sets per muscle</h2><p class="sub" id="pVolSub"></p><div id="pVol"></div></div>
-    <div class="panel"><h2>Lift records</h2><p class="sub">Best estimated 1-rep max. Tap one for its history.</p><ul class="rlist" id="pRec"></ul></div>
+    <div class="panel"><h2>Lift records</h2><p class="sub">Best estimated 1-rep max. Tap one for its history.</p><ul class="rlist" id="pRec"></ul><button class="more" type="button" id="pRecMore" hidden></button></div>
     <div class="panel"><h2>Calendar</h2><p class="sub" id="pCalSub"></p><div class="calhead"><button class="navbtn" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="calLabel"></p><button class="navbtn" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cal" id="pCal"></div><p class="callegend"><span><i></i>Lift</span><span><i class="rn"></i>Run</span><span><i class="no"></i>Planned, not logged</span></p></div>
   </section>
 
   <section id="v-set" hidden>
     <div id="setMain">
       <div id="setTop">
-        <p class="eyebrow">Settings</p>
         <h1 class="page-title">Setup</h1>
         <div class="menu" id="setMenu"></div>
       </div>
@@ -589,7 +621,6 @@ button.blkhead{width:100%;text-align:left}
     </div>
     <div id="editor" hidden>
       <div class="subbar"><button class="backbtn" type="button" id="edBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Setup</button></div>
-      <p class="eyebrow">Program</p>
       <h1 class="page-title">Edit program</h1>
       <div class="peday"><span class="seg" id="edDays"></span></div>
       <div id="edBody"></div>
@@ -600,13 +631,7 @@ button.blkhead{width:100%;text-align:left}
 <nav class="dock" aria-label="App">
   <div class="dock-in">
     <div class="tbar" id="tbar" hidden></div>
-    <div class="daynav" id="daynav">
-      <button class="navbtn" type="button" id="prevBtn" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <label class="dp"><span id="dpLabel"></span><input type="date" id="dp" aria-label="Pick a date"></label>
-      <button class="todaybtn" type="button" id="todayBtn">Today</button>
-      <button class="navbtn" type="button" id="nextBtn" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="tabs" role="tablist">
+    <div class="tabs">
       <button class="tab" type="button" data-view="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Today</button>
       <button class="tab" type="button" data-view="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</button>
       <button class="tab" type="button" data-view="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Progress</button>
@@ -1067,17 +1092,25 @@ function renderTimer(){
     setCtl('<button class="btn primary" type="button" data-tf="done">Back to log</button>'); return;
   }
   if (!t || !tfOpen) { el.hidden = true; tfGo = 0; wake(!!t || !!timers.run); if (!t) tfOpen = false; return; }
-  const left = t.end - now, total = t.dur * 1000, r = peek(cur), L = r && r.lifts.length ? r.lifts[r.lifts.length - 1] : null, U = S().units;
+  const left = t.end - now, total = t.dur * 1000;
   el.className = 'tfull' + (tfBig ? ' big' : ''); $('#tfLabel').textContent = 'Rest'; $('#tfBig').setAttribute('aria-pressed', tfBig); $('#tfBig').textContent = tfBig ? 'Ring view' : 'Big text';
   $('#tfTime').textContent = mmss(left); $('#tfOf').textContent = 'of ' + mmss(total);
   $('#tfArc').style.strokeDashoffset = (TF_C * (1 - Math.max(0, Math.min(1, left / total)))).toFixed(2);
-  const sub = L ? 'Last set: ' + L.ex + ' · ' + (L.w ? fmtN(L.w, 2) + ' ' + U.lift + ' × ' : '') + L.r + ' · ' + r.lifts.filter(x => !x.wu).length + ' sets today' : 'Breathe. Next set when the ring empties.';
+  const sub = restNext();
   if ($('#tfSub').textContent !== sub) $('#tfSub').textContent = sub;
   setCtl('<button class="btn" type="button" data-tf="minus">−15s</button><button class="btn" type="button" data-tf="plus">+15s</button><button class="btn primary" type="button" data-tf="skip">Skip</button>');
   const was = el.hidden; el.hidden = false; wake(true);
   if (was) { const b = $('#tfCtl .primary'); if (b) b.focus({preventScroll:true}); }
 }
 $('#tfBig').addEventListener('click', () => { tfBig = !tfBig; lsSet('blocks.tbig', tfBig); renderTimer(); });
+let rnSig = '', rnTxt = '';
+function restNext(){
+  const r = peek(cur) || blankRec(), sig = key(cur) + '|' + gAct + '|' + r.lifts.length; if (sig === rnSig) return rnTxt; rnSig = sig;
+  const plan = gymPlan(cur, r), it = plan.find(x => exKey(x.n) === gAct), done = it ? setsDone(it.n, r) : 0;
+  if (it && done < it.s) { const tg = nextTarget(it.n, r); rnTxt = 'Next: ' + it.n + ', set ' + (done + 1) + ' of ' + it.s + (tg ? '. ' + setLong(tg.w, tg.r, it.rp.sec) : ''); }
+  else { const nx = nextExercise(plan, r); rnTxt = nx ? 'Next: ' + nx.n : r.lifts.length ? 'That was the last planned set.' : 'Breathe. Next set when the ring empties.'; }
+  return rnTxt;
+}
 function setCtl(h){ const c = $('#tfCtl'); if (c.dataset.sig !== h) { c.innerHTML = h; c.dataset.sig = h; } }
 function tick(){
   const now = Date.now();
@@ -1108,6 +1141,12 @@ const liftScore = (w, r) => w > 0 ? (r <= 1 ? w : w * (1 + r / 30)) : r / 1000;
 const wkSets = L => !L.wu;
 const liftInc = () => S().units.lift === 'kg' ? 2.5 : 5;
 const setTxt = L => (L.w ? fmtN(L.w, 2) : 'BW') + '×' + L.r;
+/* A row of sets, short: 90 × 10, 10, 9 when the weight never changed, otherwise 90×10 · 95×8 */
+const setsTxt = ls => ls.length && ls.every(L => (L.w || 0) === (ls[0].w || 0)) ? (ls[0].w ? fmtN(ls[0].w, 2) : 'BW') + ' × ' + ls.map(L => L.r).join(', ') : ls.map(setTxt).join(' · ');
+const setLong = (w, reps, sec) => (w ? fmtN(w, 2) + ' ' + S().units.lift + ' × ' : '') + reps + (sec ? ' s' : w ? '' : ' reps');
+const setsDone = (name, r) => r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(name)).length;
+/* The next exercise with sets left: first one after the active card, then back round to the top */
+function nextExercise(plan, r){ const i = plan.findIndex(x => exKey(x.n) === gAct); return plan.slice(i + 1).concat(plan.slice(0, i + 1)).find(x => setsDone(x.n, r) < x.s) || null; }
 const volOf = ls => ls.filter(wkSets).reduce((a, L) => a + (L.w || 0) * L.r, 0);
 function liftIndex(){
   const keys = Object.keys(data.days).filter(k => data.days[k].lifts.length).sort(), best = {}, prs = {};
@@ -1172,7 +1211,7 @@ function liftStatus(d){
 
 /* ================= training log ================= */
 let cur = new Date(TODAY);
-let gAct = null, gEdit = null, gW = '', gR = '', gRir = null, gWu = false, gSS = false, gAddOpen = false, gForKey = '', linkNext = false;
+let gAct = null, gEdit = null, gW = '', gR = '', gRir = null, gWu = false, gSS = false, gAddOpen = false, gForKey = '', linkNext = false, gMore = false;
 /* Next target for set number setNo (0-based): add weight once every set reached the top of the range, otherwise one more rep on the first set that fell short */
 function suggest(name, rp, setNo){
   const last = lastFor(name, cur); if (!last) return null;
@@ -1183,13 +1222,22 @@ function suggest(name, rp, setNo){
   const j = sets.findIndex(L => L.r < rp.hi);
   return {w:ref.w, r:Math.min(rp.hi, ref.r + (setNo === j ? 1 : 0)), why:setNo === j ? 'rep' : 'match'};
 }
-function gymPrefill(name, r){
+/* What the next set should be. After a set at a different weight than last time, stay on today's weight. The log, the steppers and the rest timer all read this */
+function nextTarget(name, r){
   const today = r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(name)), it = gymPlan(cur, r).find(x => exKey(x.n) === exKey(name));
   const sg = it ? suggest(name, it.rp, today.length) : null, prev = today[today.length - 1];
-  const w = prev ? prev.w : sg ? sg.w : 0, rr = sg && (!prev || prev.w === sg.w) ? sg.r : prev ? prev.r : sg ? sg.r : '';
-  gW = w ? String(w) : ''; gR = rr ? String(rr) : ''; gRir = null; gWu = false; gEdit = null;
+  return sg && (!prev || prev.w === sg.w) ? sg : prev ? {w:prev.w, r:prev.r, why:'hold'} : null;
+}
+function gymPrefill(name, r){
+  const tg = nextTarget(name, r);
+  gW = tg && tg.w ? String(tg.w) : ''; gR = tg && tg.r ? String(tg.r) : ''; gRir = null; gWu = false; gEdit = null; gMore = false;
 }
 function gymActivate(name, r){ gAct = exKey(name); gymPrefill(name, r); }
+/* Open a card without it jumping: the card above it shrinks, so hold the tapped card where it was on screen */
+function openCard(card, r){
+  const y = card.getBoundingClientRect().top; gymActivate(card.dataset.name, r); renderGym();
+  const c = $('.excard.active'); if (c) window.scrollBy(0, c.getBoundingClientRect().top - y);
+}
 function libOptions(d, r){
   const seen = new Set(), opts = [], add = n => { const k = exKey(n); if (k && !seen.has(k)) { seen.add(k); opts.push(n); } };
   for (const p of program()) p.ex.forEach(e => add(e.n));
@@ -1203,8 +1251,8 @@ function renderGym(idx){
   if (gForKey !== key(d)) { gForKey = key(d); gAct = null; gEdit = null; gAddOpen = false; }
   const show = plan.length || gAddOpen;
   $('#liftMeta').textContent = plan.length ? r.lifts.filter(wkSets).length + ' of ' + plan.reduce((a, it) => a + it.s, 0) + ' sets' : '';
-  if (!show) { box.innerHTML = '<p class="plannote">No lifting planned today.</p><button class="btn small gaddbtn" type="button" data-gact="addopen">' + PLUS_SVG + 'Log a lift anyway</button>'; return; }
-  const work = r.lifts.filter(wkSets);
+  $('#secLift').hidden = !show; renderExtra();
+  if (!show) { box.innerHTML = ''; return; }
   if (!gAct || !plan.some(it => exKey(it.n) === gAct)) {
     const next = plan.find(it => r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(it.n)).length < it.s) || plan[0];
     if (next) gymActivate(next.n, r); else gAct = null;
@@ -1215,35 +1263,42 @@ function renderGym(idx){
     else {
       const live = isToday && r.gymIn && !r.gOut;
       const el = live ? Date.now() - parseKey(key(d)).getTime() - toMin(r.gymIn) * 60000 : null;
-      head += '<div class="gwhead"><div><b id="gwEl">' + (live ? mmss(el) : r.dur ? r.dur + ' min' : '—') + '</b><small>' + (live ? 'elapsed' : 'duration') + '</small></div><div><b>' + work.length + '</b><small>sets</small></div><div><b>' + fmtN(volOf(r.lifts), 0) + '</b><small>' + U.lift + ' volume</small></div>' +
+      head += '<div class="gwhead"><div><b id="gwEl">' + (live ? mmss(el) : r.dur ? r.dur + ' min' : '—') + '</b><small>' + (live ? 'elapsed' : 'duration') + '</small></div><div><b>' + fmtN(volOf(r.lifts), 0) + '</b><small>' + U.lift + ' volume</small></div>' +
         (live || (isToday && !r.gOut) ? '<button class="btn small primary" type="button" data-gact="finish">Finish</button>' : r.lifts.length ? '<button class="btn small" type="button" data-gact="summary">Summary</button>' : '') + '</div>';
     }
   }
   const cards = plan.map(it => {
     const name = it.n, k = exKey(name), mine = r.lifts.map((L, i) => ({L, i})).filter(x => exKey(x.L.ex) === k), done = mine.filter(x => wkSets(x.L)).length, tgt = it.s, c = exCfg(name), act = gAct === k, rp = it.rp;
-    const last = lastFor(name, d);
-    const meta = (it.g ? esc(it.g) + ' · ' : '') + esc(muscleOf(name)) + ' · ' + tgt + ' × ' + esc(it.r) + ' · rest ' + fmtRest(c.rest);
-    let h = '<section class="excard' + (act ? ' active' : '') + (done >= tgt ? ' done' : '') + '" data-ex="' + esc(k) + '" data-name="' + esc(name) + '">' +
-      '<div class="exhead"><button class="exname" type="button" data-gact="hist"><b>' + esc(name) + '</b><small>' + meta + '</small></button>' +
-      '<span class="exdots' + (done >= tgt ? ' ok' : '') + '" role="img" aria-label="' + done + ' of ' + tgt + ' sets done">' + Array.from({length:Math.max(tgt, done)}, (_, q) => '<i' + (q < done ? ' class="on"' : '') + '></i>').join('') + '</span></div>';
-    if (!act) return h + '<button class="exsum" type="button" data-gact="open">' + (mine.length ? mine.map(x => '<span' + (x.L.wu ? ' class="wu"' : '') + '>' + setTxt(x.L) + '</span>').join('') : '<span class="dim">' + (last ? 'Last: ' + last.sets.map(setTxt).join(' · ') : 'Tap to log') + '</span>') + '</button></section>';
+    const last = lastFor(name, d), was = last ? last.sets : [], grp = it.g ? esc(it.g) + ' · ' : '';
+    const dots = '<span class="exdots' + (done >= tgt ? ' ok' : '') + '" role="img" aria-label="' + done + ' of ' + tgt + ' sets done">' + Array.from({length:Math.max(tgt, done)}, (_, q) => '<i' + (q < done ? ' class="on"' : '') + '></i>').join('') + '</span>';
+    const open = '<section class="excard' + (act ? ' active' : '') + '" data-ex="' + esc(k) + '" data-name="' + esc(name) + '">';
+    if (!act) return open + '<button class="exhead" type="button" data-gact="open"><span class="exname"><b>' + esc(name) + '</b><small>' + grp + (mine.length ? esc(setsTxt(mine.filter(x => wkSets(x.L)).map(x => x.L)) || 'Warm-up done') : tgt + ' × ' + esc(it.r) + (last ? ', last ' + setsTxt(was) : '')) + '</small></span>' + dots + '</button></section>';
+    let h = open + '<div class="exhead"><div class="exname"><b>' + esc(name) + '</b><small>' + grp + esc(muscleOf(name)) + ', ' + tgt + ' × ' + esc(it.r) + ', rest ' + fmtRest(c.rest) + (it.orig ? '. Swapped from ' + esc(it.orig) : '') + '</small></div>' + dots + '</div>';
+    h += '<div class="extools"><button type="button" data-gact="hist">History</button>' + (it.plan && !mine.length ? '<button type="button" data-gact="swap">Swap</button>' : '') +
+      (plateLoaded(name) ? '<button type="button" data-gact="warm">Warm-up</button>' + (isBarbell(name) ? '' : '<button type="button" data-gact="plates">Plates</button>') : '') + '</div><p class="exout" id="plateOut" hidden></p>';
     if (c.note) h += '<p class="exnote">' + esc(c.note) + '</p>';
-    if (it.plan && !mine.length) h += '<div class="extools"><button type="button" data-gact="swap">' + (it.orig ? 'Swapped from ' + esc(it.orig) + ' · change' : 'Machine taken? Swap exercise') + '</button></div>';
-    if (last) {
-      const sg = suggest(name, rp, Math.min(done, tgt - 1));
-      h += '<p class="exlast">' + (last.same ? 'Last ' + esc(planFor(d).title.split(' + ')[0]) : 'Last time') + ' · ' + fMD.format(parseKey(last.k)) + ': <span>' + last.sets.map(setTxt).join(' · ') + '</span></p>';
-      if (sg && done < tgt) h += '<p class="exnudge">Set ' + (done + 1) + ' target: ' + (sg.w ? fmtN(sg.w, 2) + ' ' + U.lift + ' × ' : '') + sg.r + (rp.sec ? ' s' : '') + (sg.why === 'up' ? ' · up ' + fmtN(liftInc(), 1) + ' ' + U.lift + ', you hit ' + rp.hi + ' on every set' : sg.why === 'rep' ? ' · one more rep than last time' : sg.why === 'deload' ? ' · deload, stop 3–4 reps short' : ' · match last time') + '</p>';
-    }
+    h += '<p class="setcap"><span>This session</span><span>' + (last ? 'Last ' + (last.same ? esc(planFor(d).title.split(' + ')[0]) : 'time') + ', ' + fMD.format(parseKey(last.k)) : 'First time') + '</span></p>';
     let n = 0;
     h += '<ol class="setlist">' + mine.map(x => { const L = x.L; if (!L.wu) n++;
-      return '<li><button class="setrow' + (gEdit === x.i ? ' editing' : '') + '" type="button" data-gact="edit" data-i="' + x.i + '"><span class="sn' + (L.wu ? ' wu' : '') + '">' + (L.wu ? 'W' : n) + '</span><span class="sv">' + (L.w ? fmtN(L.w, 2) + ' ' + U.lift : 'Bodyweight') + ' × ' + L.r + (rp.sec ? ' s' : '') + '</span>' +
-        (L.rir != null ? '<small>RIR ' + L.rir + '</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + '</button></li>'; }).join('') + '</ol>';
+      return '<li><button class="setrow' + (gEdit === x.i ? ' editing' : '') + '" type="button" data-gact="edit" data-i="' + x.i + '" aria-label="Edit ' + (L.wu ? 'warm-up' : 'set ' + n) + ', ' + setLong(L.w, L.r, rp.sec) + '"><span class="sn' + (L.wu ? ' wu' : '') + '">' + (L.wu ? 'W' : n) + '</span><span class="sv">' + (L.w ? fmtN(L.w, 2) + ' ' + U.lift : 'Bodyweight') + ' × ' + L.r + (rp.sec ? ' s' : '') + '</span>' +
+        (L.rir != null ? '<small>RIR ' + L.rir + '</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + (!L.wu && was[n - 1] ? '<span class="was">' + setTxt(was[n - 1]) + '</span>' : '') + '</button></li>'; }).join('');
+    for (let q = done; q < tgt; q++) {
+      const nxt = q === done, tg = nxt ? nextTarget(name, r) : null;
+      const why = !tg ? '' : tg.why === 'up' ? 'Up ' + fmtN(liftInc(), 1) + ' ' + U.lift + ': you hit ' + rp.hi + ' on every set' : tg.why === 'rep' ? 'One more rep than last time' : tg.why === 'deload' ? 'Deload: stop 3–4 reps short' : '';
+      h += '<li><div class="setrow"><span class="sn ' + (nxt ? 'next' : 'pend') + '">' + (q + 1) + '</span><span class="sv tg">' + (nxt ? (tg ? 'Aim for ' + setLong(tg.w, tg.r, rp.sec) + (why ? '<small>' + why + '</small>' : '') : 'Pick a starting weight') : '') + '</span>' + (was[q] ? '<span class="was">' + setTxt(was[q]) + '</span>' : '') + '</div></li>';
+    }
+    h += '</ol>';
     const ed = gEdit != null && r.lifts[gEdit] && exKey(r.lifts[gEdit].ex) === k;
+    if (done >= tgt && !gMore && !ed) {
+      const nx = nextExercise(plan, r);
+      return h + '<div class="exnext">' + (nx ? '<button class="btn primary" type="button" data-gact="next" data-name="' + esc(nx.n) + '">Next: ' + esc(nx.n) + '</button>' : isToday && r.gymIn && !r.gOut ? '<button class="btn primary" type="button" data-gact="finish">Finish workout</button>' : '') +
+        '<button class="btn" type="button" data-gact="more">Add another set</button></div></section>';
+    }
     h += '<div class="comp">' +
       '<div class="cgrid"><label class="cfield"><span>Weight (' + U.lift + ')</span><span class="cstep"><button type="button" data-gact="w-" aria-label="Less weight">' + MINUS_SVG + '</button><input id="gW" type="number" inputmode="decimal" min="0" step="any" placeholder="BW" value="' + esc(gW) + '" aria-label="Weight"><button type="button" data-gact="w+" aria-label="More weight">' + PLUS_SVG + '</button></span></label>' +
       '<label class="cfield"><span>' + (rp.sec ? 'Seconds' : 'Reps' + (rp.txt ? ' (' + esc(rp.txt) + ')' : '')) + '</span><span class="cstep"><button type="button" data-gact="r-" aria-label="One less">' + MINUS_SVG + '</button><input id="gR" type="number" inputmode="numeric" min="1" step="1" placeholder="' + rp.lo + '" value="' + esc(gR) + '" aria-label="' + (rp.sec ? 'Seconds' : 'Reps') + '" enterkeyhint="done"><button type="button" data-gact="r+" aria-label="One more">' + PLUS_SVG + '</button></span></label></div>' +
       (isBarbell(name) ? '<p class="platehint" id="plateHint">' + plateSide(parseFloat(gW)) + '</p>' : '') +
-      '<div class="copts"><span class="clbl">RIR</span><span class="seg sm">' + [null, 0, 1, 2, 3, 4].map(v => '<button type="button" data-gact="rir" data-v="' + (v == null ? '' : v) + '" aria-pressed="' + (gRir === v) + '">' + (v == null ? '–' : v) + '</button>').join('') + '</span></div>' +
+      '<div class="copts"><span class="clbl">RIR</span><span class="seg sm rirseg">' + [null, 0, 1, 2, 3, 4].map(v => '<button type="button" data-gact="rir" data-v="' + (v == null ? '' : v) + '" aria-pressed="' + (gRir === v) + '">' + (v == null ? '–' : v) + '</button>').join('') + '</span></div>' +
       '<div class="copts"><button class="tog" type="button" data-gact="wu" aria-pressed="' + gWu + '">Warm-up set</button><button class="tog" type="button" data-gact="ss" aria-pressed="' + gSS + '">Superset with next</button></div>' +
       (ed ? '<div class="cbtns"><button class="btn primary" type="button" data-gact="save">Save set</button><button class="btn danger" type="button" data-gact="del">Delete</button><button class="btn" type="button" data-gact="cancel">Cancel</button></div>'
           : '<button class="btn primary cadd" type="button" data-gact="add">Add ' + (gWu ? 'warm-up' : 'set ' + (done + 1)) + '</button>') +
@@ -1253,9 +1308,15 @@ function renderGym(idx){
   const opts = libOptions(d, r);
   const addRow = gAddOpen ? '<div class="gadd"><select class="inp" id="gAddSel" aria-label="Exercise to add"><option value="">Pick an exercise</option>' + opts.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('') + '<option value="__new">+ New exercise…</option></select><button class="btn" type="button" data-gact="addcancel">Cancel</button><input class="inp text" id="gAddNew" placeholder="New exercise name" maxlength="60" hidden aria-label="New exercise name" enterkeyhint="done"></div>'
     : '<button class="btn gaddbtn" type="button" data-gact="addopen">' + PLUS_SVG + 'Add exercise</button>';
-  box.innerHTML = head + cards + addRow + (plan.length ? '<div class="gtools"><button class="btn small" type="button" data-gact="plates">Plates for ' + (gW ? fmtN(parseFloat(gW), 2) + ' ' + U.lift : 'this weight') + '</button><button class="btn small" type="button" data-gact="warm">Warm-up plan</button></div><p class="calc" id="plateOut"></p>' : '');
+  box.innerHTML = head + cards + addRow;
+}
+/* Days without a planned lift or run hide that section; these buttons bring it back */
+function renderExtra(){
+  $('#tExtra').innerHTML = ($('#secLift').hidden ? '<button class="btn small" type="button" data-extra="secLift">Log a lift</button>' : '') + ($('#secRun').hidden ? '<button class="btn small" type="button" data-extra="secRun">Log a run</button>' : '');
 }
 const BARBELL = /barbell|back squat|front squat|deadlift|\brdl\b|bench press|overhead press|military|hip thrust|bent.?over row/i, NOT_BAR = /\bdb\b|dumbbell|machine|cable|smith|kettlebell/i;
+/* Lifts where counting plates or a warm-up ramp makes sense */
+const plateLoaded = n => COMPOUND.test(n) && !NOT_BAR.test(n) && !/pulldown|pull-?up|chin-?up|supported/i.test(n);
 const isBarbell = n => BARBELL.test(n) && !NOT_BAR.test(n);
 function plateSide(w){
   const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, plates = kg ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5], u = kg ? 'kg' : 'lb';
@@ -1275,7 +1336,7 @@ function plateText(w){
 }
 function warmupText(w){
   const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, inc = kg ? 2.5 : 5, u = kg ? 'kg' : 'lb';
-  if (!(w > bar)) return 'Enter a working weight above the empty ' + bar + ' ' + u + ' bar, then tap Warm-up plan.';
+  if (!(w > bar)) return 'Enter a working weight above the empty ' + bar + ' ' + u + ' bar, then tap Warm-up.';
   const rnd = x => Math.max(bar, Math.round(x / inc) * inc), out = [];
   for (const [x, rp] of [[bar, 10], [rnd(w * 0.4), 8], [rnd(w * 0.6), 5], [rnd(w * 0.8), 3]]) if (x < w && (!out.length || x > out[out.length - 1][0])) out.push([x, rp]);
   return 'Warm-up: ' + out.map(([x, rp]) => (x === bar ? 'empty bar' : fmtN(x, 2)) + ' × ' + rp).join(', ') + ', then ' + fmtN(w, 2) + ' ' + u + ' for working sets.';
@@ -1353,10 +1414,12 @@ $('#exSheet').addEventListener('change', e => { if (e.target.dataset.exf === 'no
 
 $('#gymLog').addEventListener('click', e => {
   const b = e.target.closest('[data-gact]'), card = e.target.closest('.excard'), r0 = peek(cur) || blankRec();
-  if (!b) { if (card && !card.classList.contains('active')) { gymActivate(card.dataset.name, r0); renderGym(); } return; }
+  if (!b) return;
   const a = b.dataset.gact;
   if (a === 'start') { const r = rec(cur); r.gymIn = nowHM(); delete r.gOut; save(); audio(); renderGym(); renderStat(); return; }
-  if (a === 'open') { gymActivate(card.dataset.name, r0); renderGym(); return; }
+  if (a === 'open') { openCard(card, r0); return; }
+  if (a === 'next') { gymActivate(b.dataset.name, r0); renderGym(); $('.excard.active').scrollIntoView({block:'start', behavior:'smooth'}); return; }
+  if (a === 'more') { gMore = true; renderGym(); return; }
   if (a === 'swap') { const it = gymPlan(cur, r0).find(x => exKey(x.n) === exKey(card.dataset.name)); if (it) openSwap(it); return; }
   if (a === 'hist') { openExSheet(card.dataset.name, exHistHtml(card.dataset.name, true), card.dataset.name); return; }
   if (a === 'w-' || a === 'w+') { const v = Math.max(0, (parseFloat(gW) || 0) + (a === 'w+' ? 1 : -1) * liftInc()); gW = v ? String(Math.round(v * 100) / 100) : ''; $('#gW').value = gW; plateHint(); vib(6); return; }
@@ -1381,8 +1444,7 @@ $('#gymLog').addEventListener('click', e => {
     openExSheet('Workout done', gymSummaryHtml(cur)); chime(3); return;
   }
   if (a === 'summary') { openExSheet(planFor(cur).title.split(' + ')[0] + ' · ' + fMD.format(cur), gymSummaryHtml(cur)); return; }
-  if (a === 'plates') { $('#plateOut').textContent = plateText(parseFloat(gW)); return; }
-  if (a === 'warm') { $('#plateOut').textContent = warmupText(parseFloat(gW)); return; }
+  if (a === 'plates' || a === 'warm') { const o = $('#plateOut'); o.textContent = a === 'warm' ? warmupText(parseFloat(gW)) : plateText(parseFloat(gW)); o.hidden = false; return; }
 });
 $('#gymLog').addEventListener('input', e => { if (e.target.id === 'gW') { gW = e.target.value; plateHint(); } else if (e.target.id === 'gR') gR = e.target.value; });
 $('#gymLog').addEventListener('keydown', e => {
@@ -1457,24 +1519,27 @@ let runOpen = false;
 function runStatus(d){ const p = planFor(d).run, r = peek(d), run = r && r.run; return {plan:p && p.dist ? p.dist : 0, dist:run && run.dist || 0, sec:run && run.sec || 0, planned:!!p}; }
 function renderRun(){
   const d = cur, p = planFor(d).run, r = peek(d) || blankRec(), run = r.run || {}, box = $('#runBox');
-  if (!p && !run.dist && !run.sec && !runOpen) { $('#runMeta').textContent = ''; box.innerHTML = '<p class="calc" style="margin-bottom:10px">No run planned today.</p><button class="btn small" type="button" data-ract="open">Log a run anyway</button>'; return; }
+  const live = timers.run && timers.run.day === key(d), show = p || run.dist || run.sec || runOpen || live;
+  $('#secRun').hidden = !show; renderExtra();
+  if (!show) { $('#runMeta').textContent = ''; box.innerHTML = ''; return; }
   const U = S().units.dist, steps = p && p.note ? p.note.split('\n').map(s => s.trim()).filter(Boolean) : [];
-  $('#runMeta').textContent = run.dist ? fmtDist(run.dist) + (run.sec ? ' · ' + paceTxt(run.dist, run.sec) : '') : (p ? p.kind : 'Extra run');
+  $('#runMeta').textContent = run.dist ? fmtDist(run.dist) + (run.sec ? ' · ' + paceTxt(run.dist, run.sec) : '') : p ? '' : 'Extra run';
   let h = p ? '<div class="runplan"><b>' + (p.dist ? fmtDist(p.dist) : p.kind) + '</b><span>' + esc(p.kind) + '</span></div>' : '';
   { const tg = runTarget(p, d, planFor(d).title); if (tg) { h += '<p class="tgt"><strong>' + esc(tg.label) + ' ' + mmss(tg.time * 1000) + '</strong><span>' + fmtPace(tg.pace) + '</span></p>'; if (tg.rep) h += '<p class="calc" style="margin-top:2px">' + esc(tg.rep) + '</p>';
       if (run.dist && run.sec && p.dist) { const want = tg.time * run.dist / p.dist, diff = Math.round(run.sec - want); h += '<p class="calc tgtres ' + (diff <= 0 ? 'up' : 'down') + '">' + (Math.abs(diff) < 5 ? 'Right on target pace' : mmss(Math.abs(diff) * 1000) + (diff < 0 ? ' faster' : ' slower') + ' than target for ' + fmtDist(run.dist)) + '</p>'; } } }
   if (steps.length > 1) h += '<ul class="runsteps">' + steps.map(s => { const m = s.match(/^([^:]{2,24}):\s*(.*)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + '</b> · ' + esc(m[2]) : esc(s)) + '</li>'; }).join('') + '</ul>';
   else if (steps.length) h += '<p class="calc" style="margin-top:6px">' + esc(steps[0]) + '</p>';
+  { const tm = same(d, TODAY) && !run.sec && !timers.run, plan = p && p.dist && !run.dist;
+    if (tm || plan) h += '<div class="rungo">' + (tm ? '<button class="btn primary" type="button" data-ract="timer">' + (p && p.kind === 'Intervals' ? 'Start intervals' : rwOf(p) ? 'Start run/walk' : 'Start run') + '</button>' : '') + (plan ? '<button class="btn" type="button" data-ract="asplan">Done as planned</button>' : '') + '</div>'; }
   const dv = run.dist ? distIn(run.dist) : '', mn = run.sec ? Math.floor(run.sec / 60) : '', sc = run.sec ? run.sec % 60 : '';
   h += '<div class="runlog"><label class="cfield"><span>Distance (' + U + ')</span><span class="cstep"><button type="button" data-ract="d-" aria-label="Less distance">' + MINUS_SVG + '</button><input id="rDist" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + dv + '" aria-label="Distance in ' + U + '"><button type="button" data-ract="d+" aria-label="More distance">' + PLUS_SVG + '</button></span></label>' +
     '<label class="cfield"><span>Time</span><span class="tpair"><input id="rMin" type="number" inputmode="numeric" min="0" placeholder="min" value="' + mn + '" aria-label="Minutes"><span>:</span><input id="rSec" type="number" inputmode="numeric" min="0" max="59" placeholder="ss" value="' + (sc === '' ? '' : pad(sc)) + '" aria-label="Seconds"></span></label></div>';
   const done = run.dist && p && p.dist && run.dist >= p.dist * 0.95;
-  h += '<div class="runfoot">' + (run.dist ? '<span class="' + (done ? 'okline' : 'calc') + '">' + (done ? 'Done · ' : '') + fmtDist(run.dist) + (run.sec ? ' in ' + mmss(run.sec * 1000) + ' · ' + paceTxt(run.dist, run.sec) : '') + '</span>' : '<span class="calc">Log it when you finish.</span>') +
-    '<span class="btnrow">' + (same(d, TODAY) && !run.sec && !timers.run ? '<button class="btn small" type="button" data-ract="timer">' + (p && p.kind === 'Intervals' ? 'Start interval timer' : rwOf(p) ? 'Start run/walk timer' : 'Start run timer') + '</button>' : '') + (p && p.dist && !run.dist ? '<button class="btn small primary" type="button" data-ract="asplan">Done as planned</button>' : '') + '</span></div>';
+  if (run.dist) h += '<div class="runfoot"><span class="' + (done ? 'okline' : 'calc') + '">' + (done ? 'Done: ' : '') + fmtDist(run.dist) + (run.sec ? ' in ' + mmss(run.sec * 1000) + ', ' + paceTxt(run.dist, run.sec) : '') + '</span></div>';
   if (run.dist) h += '<div class="copts" style="margin-top:10px"><span class="clbl">Effort</span><span class="seg sm">' + [1, 2, 3, 4, 5].map(v => '<button type="button" data-ract="eff" data-v="' + v + '" aria-pressed="' + (run.eff === v) + '" aria-label="' + EFF[v] + '">' + v + '</button>').join('') + '</span>' + (run.eff ? '<span class="calc">' + EFF[run.eff] + '</span>' : '') + '</div><input class="inp text" id="rNote" maxlength="140" placeholder="How did it feel? Shins, breathing, shoes…" value="' + esc(run.note || '') + '" aria-label="Run note" style="margin-top:8px">';
   else if (p && p.dist && d >= TODAY) { const gk = S().goal ? (S().units.body === 'lb' ? S().goal / 2.2046 : S().goal) : 0, cutting = gk && bodyKg(d) > gk + 1;
     h += '<p class="calc" style="margin-top:8px">' + (cutting ? 'Fuel: have your carbs in the meal before the run. No extra food today; the run is part of your deficit.' : 'Fuel: eat about ' + Math.round(p.dist * bodyKg(d) * 1.67 / 10) * 10 + ' kcal extra today so the run does not leave you short.') + '</p>'; }
-  if (timers.run && timers.run.day === key(d)) h = h.slice(0, h.indexOf('<div class="runlog">')) + runLiveHtml();
+  if (live) h = h.slice(0, h.search(/<div class="(?:rungo|runlog)">/)) + runLiveHtml();
   else if (run.laps && run.laps.length) h += '<p class="calc" style="margin-top:8px">' + (p && p.kind === 'Intervals' ? 'Reps' : 'Laps') + ': <strong>' + run.laps.map(x => mmss(x * 1000)).join(' · ') + '</strong></p>';
   box.innerHTML = h;
 }
@@ -1486,7 +1551,6 @@ function saveRun(patch){
 }
 $('#runBox').addEventListener('click', e => {
   const b = e.target.closest('[data-ract]'); if (!b) return; const a = b.dataset.ract;
-  if (a === 'open') { runOpen = true; renderRun(); return; }
   if (['timer', 'full', 'lap', 'repgo', 'repdone', 'stop', 'discard'].includes(a)) { runAct(a); return; }
   if (a === 'eff') { const v = Number(b.dataset.v), r = peek(cur); saveRun({eff:r && r.run && r.run.eff === v ? null : v}); vib(6); return; }
   if (a === 'asplan') { saveRun({dist:planFor(cur).run.dist}); vib(10); toast('Run logged'); return; }
@@ -1525,46 +1589,31 @@ document.addEventListener('click', e => {
 });
 
 /* ================= today ================= */
-function renderStat(){
-  const d = cur, p = planFor(d), r = peek(d) || blankRec(), tiles = [];
-  const ls = liftStatus(d);
-  if (ls.tgt || ls.done) tiles.push(['secLift', ls.fin ? 'Done' : ls.done + '/' + ls.tgt, 'sets', ls.fin]);
-  const rs = runStatus(d);
-  if (rs.planned || rs.dist) tiles.push(['secRun', rs.plan ? fmtN(distIn(rs.dist), 2) + '/' + fmtN(distIn(rs.plan), 2) : fmtN(distIn(rs.dist), 2), S().units.dist + ' run', rs.plan ? rs.dist >= rs.plan * 0.95 : rs.dist > 0]);
-  if (p.rec.length) { const n = p.rec.filter((_, i) => r.rec && r.rec[i]).length; tiles.push(['secRec', n + '/' + p.rec.length, 'recovery', n === p.rec.length]); }
-  const el = $('#tStat'); el.style.setProperty('--n', tiles.length || 1);
-  if ($('#tWeek').childElementCount) renderStrip();
-  { const parts = [];
-    if (ls.tgt) parts.push(ls.fin ? 1 : Math.min(1, ls.done / ls.tgt));
-    if (rs.plan) parts.push(Math.min(1, rs.dist / rs.plan));
-    if (p.rec.length) parts.push(p.rec.filter((_, i) => r.rec && r.rec[i]).length / p.rec.length);
-    const pc = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length * 100) : 0;
-    $('#tProg').innerHTML = '<span class="dbar" role="img" aria-label="' + pc + ' percent of the day done"><i style="width:' + pc + '%"' + (pc >= 100 ? ' class="full"' : '') + '></i></span><b>' + pc + '%</b>'; $('#tPct').textContent = parts.length ? ' · ' + pc + '% done' : ''; }
-  renderNext(); renderStreak();
-  el.innerHTML = tiles.map(([id, v, l, ok]) => '<button type="button" data-go="' + id + '"' + (ok ? ' class="ok"' : '') + '><b>' + v + '</b><small>' + l + '</small></button>').join('');
-}
+function renderStat(){ renderStrip(); renderNext(); renderStreak(); }
 const CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function nextInfo(){
-  const d = cur, p = planFor(d), r = peek(d) || blankRec(), U = S().units, ls = liftStatus(d), rs = runStatus(d);
+  const d = cur, p = planFor(d), r = peek(d) || blankRec(), ls = liftStatus(d), rs = runStatus(d);
   if (p.ex.length && !ls.fin) {
-    const plan = gymPlan(d, r), it = plan.find(x => r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(x.n)).length < x.s); if (!it) return null;
-    const done = r.lifts.filter(L => wkSets(L) && exKey(L.ex) === exKey(it.n)).length, sg = suggest(it.n, it.rp, done), started = r.gymIn || r.lifts.length;
-    return {go:'secLift', ex:it.n, label:started ? 'Next set' : 'Up next · ' + p.title.split(' + ')[0], title:it.n + (started ? ' · set ' + (done + 1) + ' of ' + it.s : ''), sub:(started ? '' : it.s + ' × ' + it.r + ' · ') + (sg ? 'target ' + (sg.w ? fmtN(sg.w, 2) + ' ' + U.lift + ' × ' : '') + sg.r + (it.rp.sec ? ' s' : '') : started ? it.r + ' reps' : 'first time, pick a starting weight')};
+    const it = gymPlan(d, r).find(x => setsDone(x.n, r) < x.s); if (!it) return null;
+    return {go:'secLift', ex:it.n, label:'Next', title:it.n, sub:it.s + ' × ' + it.r};
   }
-  if (p.run && p.run.dist && rs.dist < p.run.dist * 0.95) { const tg = runTarget(p.run, d, p.title), pt = tg ? tgtLine(tg) : ''; return {go:'secRun', label:p.ex.length ? 'Next · run' : 'Up next', title:p.run.kind + ' · ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? pt : 'Start the run timer when you head out'}; }
+  if (p.run && p.run.dist && rs.dist < p.run.dist * 0.95) { const tg = runTarget(p.run, d, p.title), pt = tg ? tgtLine(tg) : ''; return {go:'secRun', label:'Next', title:p.run.kind + ', ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? pt : 'Start the run timer when you head out'}; }
   const left = p.rec.filter((_, i) => !(r.rec && r.rec[i])).length;
-  if (left) return {go:'secRec', label:'Recovery', title:left + (left === 1 ? ' item' : ' items') + ' left', sub:p.rec.filter((_, i) => !(r.rec && r.rec[i])).slice(0, 2).join(' · ')};
-  if (p.ex.length || p.run || p.rec.length) return {ok:true, label:'Today', title:'All done', sub:'Tomorrow: ' + planFor(addDays(d, 1)).title};
+  if (left) return {go:'secRec', label:'Next', title:'Recovery', sub:p.rec.filter((_, i) => !(r.rec && r.rec[i])).slice(0, 2).join(', ') + (left > 2 ? ' and ' + (left - 2) + ' more' : '')};
+  if (p.ex.length || p.run || p.rec.length) return {ok:true, label:'All done today', title:p.title.split(' + ')[0] + ' is in the log', sub:'Tomorrow: ' + planFor(addDays(d, 1)).title};
   return null;
 }
 function renderNext(){
-  const el = $('#tNext'), n = same(cur, TODAY) ? nextInfo() : null; el.hidden = !n; if (!n) return;
+  const el = $('#tNext'), p = planFor(cur), first = p.ex.length ? 'secLift' : p.run ? 'secRun' : 'secRec';
+  /* The first section sits right below, so only point at what comes after it */
+  let n = same(cur, TODAY) ? nextInfo() : null; if (n && n.go === first) n = null;
+  el.hidden = !n; if (!n) return;
   el.className = 'nextup' + (n.ok ? ' ok' : ''); el.dataset.go = n.go || ''; el.dataset.ex = n.ex || ''; el.disabled = !!n.ok;
   el.innerHTML = '<span><small>' + esc(n.label) + '</small><b>' + esc(n.title) + '</b><em>' + esc(n.sub) + '</em></span>' + (n.ok ? '' : CHEV_R);
 }
 $('#tNext').addEventListener('click', () => {
   const el = $('#tNext'), id = el.dataset.go; if (!id) return;
-  if (folds[id] || autoFold[id]) { delete folds[id]; delete autoFold[id]; lsSet('blocks.fold', folds); applyFolds(); }
+  unfold(id);
   if (el.dataset.ex) { gymActivate(el.dataset.ex, peek(cur) || blankRec()); renderGym(); }
   const t = (el.dataset.ex && $('.excard.active')) || $('#' + id); t.scrollIntoView({behavior:'smooth', block:el.dataset.ex ? 'center' : 'start'});
 });
@@ -1593,50 +1642,71 @@ function computeAuto(){
 function applyFolds(){ for (const id of ['secLift', 'secRun', 'secRec']) { const el = $('#' + id), f = !!folds[id] || !!autoFold[id]; el.classList.toggle('folded', f); el.querySelector('.blkhead').setAttribute('aria-expanded', !f); } }
 document.querySelectorAll('[data-fold]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.fold; if (folds[id] || autoFold[id]) { delete folds[id]; delete autoFold[id]; } else folds[id] = 1; lsSet('blocks.fold', folds); applyFolds(); }));
 applyFolds();
-$('#tStat').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; if (folds[b.dataset.go] || autoFold[b.dataset.go]) { delete folds[b.dataset.go]; delete autoFold[b.dataset.go]; lsSet('blocks.fold', folds); applyFolds(); } $('#' + b.dataset.go).scrollIntoView({behavior:'smooth', block:'start'}); });
+function unfold(id){ if (folds[id] || autoFold[id]) { delete folds[id]; delete autoFold[id]; lsSet('blocks.fold', folds); applyFolds(); } }
+$('#tExtra').addEventListener('click', e => {
+  const b = e.target.closest('[data-extra]'); if (!b) return; const id = b.dataset.extra;
+  if (id === 'secLift') { gAddOpen = true; renderGym(); } else { runOpen = true; renderRun(); }
+  unfold(id); $('#' + id).scrollIntoView({block:'start', behavior:'smooth'});
+});
+/* Notes stay tucked away unless they change today's session */
+$('#tNoteBtn').addEventListener('click', () => showNote($('#tNote').hidden));
+function showNote(on){ $('#tNote').hidden = !on; $('#tNoteBtn').setAttribute('aria-expanded', on); $('#tNoteBtn').textContent = on ? 'Hide notes' : 'Notes'; }
 function renderToday(){
   const d = cur, p = planFor(d), wk = weekNo(d), st = START(), until = dayDiff(TODAY, st);
-  $('#tEyebrow').textContent = (wk >= 1 ? 'Week ' + wk + ' · ' : 'Before week 1 · ') + fMD.format(d) + (same(d, TODAY) ? ' · Today' : '');
   $('#tDay').textContent = DAY_NAMES[dowOf(d)];
   $('#tTitle').textContent = p.title;
   const pre = $('#tPre'); pre.hidden = !(until > 0 && d < st);
   if (!pre.hidden) pre.innerHTML = '<div><b>Week 1 starts ' + (until === 1 ? 'tomorrow' : 'in ' + until + ' days') + '</b><span>' + DAY_NAMES[dowOf(st)] + ', ' + fMD.format(st) + ': ' + esc(planFor(st).title) + '</span></div><button class="btn small primary" type="button" id="preGo">See ' + DAY_NAMES[dowOf(st)] + '</button>';
   renderStrip();
-  $('#tFocus').textContent = [p.focus, p.note].filter(Boolean).map(t => /[.!?]$/.test(t) ? t : t + '.').join(' ');
-  $('#tFocus').hidden = !p.focus && !p.note;
+  $('#tFocus').textContent = p.focus; $('#tFocus').parentNode.hidden = !p.focus && !p.note;
+  $('#tNote').textContent = p.note; $('#tNoteBtn').hidden = !p.note; showNote(/^(Race week|Just after|Lighter legs)/.test(p.note || ''));
+  { const nr = S().season ? nextRace(d) : null, n = nr ? dayDiff(d, parseKey(nr.d)) : 0, el = $('#tRace'); el.hidden = !(n >= 1 && n <= 14); if (!el.hidden) el.textContent = nr.n + (n === 1 ? ' is tomorrow' : ' in ' + n + ' days'); }
   runOpen = false;
-  bwEdit = false; soEdit = false; renderBw(); renderProt(); renderSore(); renderMiss(); renderTools(); computeAuto(); applyFolds();
+  if (ckOpen !== 'pr') ckOpen = ''; renderChecks(); renderMiss(); renderTools(); computeAuto(); applyFolds();
   renderStat(); renderGym(); renderRun(); renderRec();
-  $('#dpLabel').textContent = same(d, TODAY) ? 'Today, ' + fMD.format(d) : fShort.format(d);
+  $('#dpLabel').textContent = (wk >= 1 ? 'Week ' + wk + ', ' : 'Before week 1, ') + fMD.format(d);
   $('#dp').value = key(d);
-  $('#todayBtn').disabled = same(d, TODAY);
+  $('#todayBtn').hidden = same(d, TODAY);
 }
 function goDay(d){ cur = d; window.scrollTo(0, 0); renderToday(); }
-function dayState(d){
-  const p = planFor(d), r = peek(d) || blankRec(), parts = [];
-  const ls = liftStatus(d); if (ls.tgt) parts.push(ls.fin ? 1 : ls.done ? 0.5 : 0);
-  const rs = runStatus(d); if (rs.plan) parts.push(rs.dist >= rs.plan * 0.95 ? 1 : rs.dist ? 0.5 : 0);
-  if (p.rec.length) { const n = p.rec.filter((_, i) => r.rec && r.rec[i]).length; parts.push(n === p.rec.length ? 1 : n ? 0.5 : 0); }
-  if (!parts.length) return '';
-  return parts.every(x => x === 1) ? 'done' : parts.some(x => x > 0) ? 'part' : '';
+/* Each planned part of a day as [weight, share done]; recovery counts for less when there is a session to do */
+function dayParts(d){
+  const p = planFor(d), r = peek(d) || blankRec(), parts = [], ls = liftStatus(d), rs = runStatus(d);
+  if (ls.tgt) parts.push([1, ls.fin ? 1 : Math.min(1, ls.done / ls.tgt)]);
+  if (rs.plan || rs.dist) parts.push([1, rs.plan && rs.dist < rs.plan * 0.95 ? rs.dist / rs.plan : 1]);
+  if (p.rec.length) parts.push([parts.length ? 0.2 : 1, p.rec.filter((_, i) => r.rec && r.rec[i]).length / p.rec.length]);
+  return parts;
+}
+const dayShort = p => {
+  if (p.run && p.run.kind === 'Race') return 'Race';
+  const m = p.ex.length ? p.title.match(/push|pull|legs|upper|lower|full/i) : null; if (m) return m[0][0].toUpperCase() + m[0].slice(1).toLowerCase();
+  if (p.run) return /^Hill/.test(p.title) ? 'Hills' : {'Easy run':'Easy', 'Tempo run':'Tempo', Intervals:'Fast', 'Long run':'Long', 'Recovery run':'Easy'}[p.run.kind] || 'Run';
+  return p.ex.length ? 'Lift' : 'Rest';
+};
+/* The day as a block: class names, fill level and a spoken status */
+function dayBlock(d){
+  const p = planFor(d), parts = dayParts(d), tot = parts.reduce((a, x) => a + x[0], 0), f = tot ? parts.reduce((a, x) => a + x[0] * x[1], 0) / tot : 0;
+  const st = tot && parts.every(x => x[1] === 1) ? 'done' : f > 0 ? 'part' : d < TODAY && d >= START() && dayPlanned(d) && !dayLogged(d) ? 'miss' : !p.ex.length && !p.run ? 'rest' : '';
+  return {cls:['dblk', st, same(d, TODAY) ? 'now' : ''].join(' ').replace(/ +/g, ' ').trim(), f:f > 0 ? Math.max(0.1, f).toFixed(2) : 0, say:st === 'done' ? ', done' : st === 'part' ? ', ' + Math.round(f * 100) + '% done' : st === 'miss' ? ', not logged' : ''};
 }
 function renderStrip(){
   const ws = weekStartOf(cur);
-  $('#tWeek').innerHTML = Array.from({length:7}, (_, i) => addDays(ws, i)).map(d => { const stt = dayState(d);
-    return '<button type="button" data-sday="' + key(d) + '" class="' + [same(d, cur) ? 'sel' : '', same(d, TODAY) ? 'now' : '', stt].join(' ').trim() + '" aria-label="' + fShort.format(d) + ', ' + esc(planFor(d).title) + (stt === 'done' ? ', done' : stt === 'part' ? ', in progress' : '') + '"' + (same(d, cur) ? ' aria-current="date"' : '') + '><small>' + fWd.format(d).slice(0, 1) + '</small><b>' + d.getDate() + '</b><i></i></button>'; }).join('');
+  $('#tWeek').innerHTML = Array.from({length:7}, (_, i) => addDays(ws, i)).map(d => { const b = dayBlock(d), p = planFor(d);
+    return '<button type="button" data-sday="' + key(d) + '" class="' + b.cls + (same(d, cur) ? ' sel' : '') + '" style="--f:' + b.f + '" aria-label="' + fShort.format(d) + ', ' + esc(p.title) + b.say + '"' + (same(d, cur) ? ' aria-current="date"' : '') + '><small>' + (same(d, TODAY) ? 'Today' : fWd.format(d)) + '</small><b>' + d.getDate() + '</b><em>' + dayShort(p) + '</em></button>'; }).join('');
 }
 $('#tWeek').addEventListener('click', e => { const b = e.target.closest('[data-sday]'); if (b) goDay(parseKey(b.dataset.sday)); });
 $('#tPre').addEventListener('click', e => { if (e.target.closest('#preGo')) goDay(START()); });
-$('#prevBtn').addEventListener('click', () => goDay(addDays(cur, -1)));
-$('#nextBtn').addEventListener('click', () => goDay(addDays(cur, 1)));
+$('#prevBtn').addEventListener('click', () => goDay(addDays(cur, -7)));
+$('#nextBtn').addEventListener('click', () => goDay(addDays(cur, 7)));
 $('#todayBtn').addEventListener('click', () => goDay(new Date(TODAY)));
+$('#dp').addEventListener('click', e => { try { e.target.showPicker(); } catch (x) {} });
 $('#dp').addEventListener('change', e => { if (isKey(e.target.value)) goDay(parseKey(e.target.value)); });
 
-/* Swipe left or right on Today to change day */
-{ let sx = 0, sy = 0, st = 0, ok = false; const v = $('#v-today');
-  v.addEventListener('touchstart', e => { const t = e.touches[0]; ok = e.touches.length === 1 && !e.target.closest('input, textarea, select, .cstep, .seg, svg.exchart'); sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
+/* Swipe left or right on Today to change day, or on the week of blocks to change week */
+{ let sx = 0, sy = 0, st = 0, ok = false, by = 1; const v = $('#v-today');
+  v.addEventListener('touchstart', e => { const t = e.touches[0]; ok = e.touches.length === 1 && !e.target.closest('input, textarea, select, .cstep, .seg, svg.exchart'); by = e.target.closest('.wstrip') ? 7 : 1; sx = t.clientX; sy = t.clientY; st = Date.now(); }, {passive:true});
   v.addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && Math.abs(dx) > Math.abs(dy) * 2.2 && Date.now() - st < 600) { vib(6); goDay(addDays(cur, dx < 0 ? 1 : -1)); } }, {passive:true});
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && Math.abs(dx) > Math.abs(dy) * 2.2 && Date.now() - st < 600) { vib(6); goDay(addDays(cur, dx < 0 ? by : -by)); } }, {passive:true});
 }
 
 /* ================= views ================= */
@@ -1646,7 +1716,6 @@ function setView(v){
   view = v;
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== v;
   document.querySelectorAll('.tab').forEach(t => { if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-  $('#daynav').hidden = v !== 'today'; $('#app').classList.toggle('nonav', v !== 'today');
   if (v === 'today') renderToday(); else if (v === 'week') renderWeek(); else if (v === 'prog') renderProgress(); else if (v === 'set') { closeEditor(); setSec = null; applySetSec(); renderSettings(); }
   window.scrollTo(0, 0);
 }
@@ -1655,18 +1724,22 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 /* ================= week ================= */
 let wkOff = null;
 function weekStartOf(d){ const s = START(), n = Math.floor(dayDiff(s, d) / 7); return addDays(s, n * 7); }
-function dayTags(d){
-  const p = planFor(d), r = peek(d) || blankRec(), past = d <= TODAY, tags = [], ls = liftStatus(d), rs = runStatus(d);
-  const cls = (ok, part) => ok ? ' ok' : part ? ' part' : '';
-  if (ls.tgt || ls.done) tags.push('<span class="tag' + cls(ls.fin, ls.done > 0) + '">' + (ls.fin ? 'Lift ✓' : ls.done ? 'Lift ' + ls.done + '/' + ls.tgt : 'Lift ' + ls.tgt + ' sets') + '</span>');
-  if (rs.planned || rs.dist) { const ok = rs.plan ? rs.dist >= rs.plan * 0.95 : rs.dist > 0; tags.push('<span class="tag' + cls(ok, rs.dist > 0) + '">' + (ok ? 'Run ✓ ' + fmtDist(rs.dist) : rs.dist ? 'Run ' + fmtN(distIn(rs.dist), 2) + '/' + fmtDist(rs.plan) : 'Run ' + (rs.plan ? fmtDist(rs.plan) : '')) + '</span>'); }
-  if (p.rec.length) { const n = p.rec.filter((_, i) => r.rec && r.rec[i]).length; tags.push('<span class="tag' + cls(n === p.rec.length, n > 0) + '">Recovery ' + n + '/' + p.rec.length + '</span>'); }
-  return tags.join('');
+/* One plain line per day: what is planned, or what got logged */
+function dayLine(d){
+  const p = planFor(d), r = peek(d) || blankRec(), ls = liftStatus(d), rs = runStatus(d), out = [], add = (t, c) => out.push('<span' + (c ? ' class="' + c + '"' : '') + '>' + t + '</span>');
+  if (d < TODAY && d >= START() && dayPlanned(d) && !dayLogged(d)) add('Not logged', 'late');
+  if (ls.fin) add(ls.done + ' sets' + (r.dur ? ' in ' + r.dur + ' min' : ''), 'ok'); else if (ls.tgt) add(ls.done ? ls.done + ' of ' + ls.tgt + ' sets' : ls.tgt + ' sets');
+  if (rs.dist) add(fmtDist(rs.dist) + (rs.sec ? ' at ' + paceTxt(rs.dist, rs.sec) : ''), !rs.plan || rs.dist >= rs.plan * 0.95 ? 'ok' : '');
+  else if (rs.plan) { const tg = runTarget(p.run, d, p.title); add(fmtDist(rs.plan) + (tg ? ', about ' + mmss(tg.time * 1000) : '')); }
+  if (!out.length && p.rec.length) { const n = p.rec.filter((_, i) => r.rec && r.rec[i]).length; add(n ? n + ' of ' + p.rec.length + ' recovery items' : p.rec.length + (p.rec.length === 1 ? ' recovery item' : ' recovery items'), n === p.rec.length ? 'ok' : ''); }
+  return out.join('');
 }
 function renderWeek(){
   if (wkOff == null) wkOff = Math.max(0, Math.floor(dayDiff(START(), TODAY) / 7));
   const ws = addDays(START(), wkOff * 7), days = Array.from({length:7}, (_, i) => addDays(ws, i));
-  $('#wkLabel').textContent = 'Week ' + (wkOff + 1) + ' · ' + fMD.format(days[0]) + ' – ' + fMD.format(days[6]) + (isDeload(days[0]) ? ' · Deload' : '');
+  const nr = S().season && days[6] >= TODAY ? nextRace(days[0]) : null, wks = nr ? Math.floor(dayDiff(days[0], parseKey(nr.d)) / 7) : 0;
+  $('#wkTitle').textContent = wkOff >= 0 ? 'Week ' + (wkOff + 1) : 'Before week 1';
+  $('#wkLabel').textContent = fMD.format(days[0]) + ' – ' + fMD.format(days[6]) + (isDeload(days[0]) ? ', deload' : '') + (nr ? '. ' + (wks < 1 ? nr.n + ' on ' + fWd.format(parseKey(nr.d)) : wks + (wks === 1 ? ' week' : ' weeks') + ' to ' + nr.n) : '');
   $('#wkPrev').disabled = wkOff <= -12;
   let lt = 0, ld = 0, rp = 0, rd = 0, sets = 0;
   for (const d of days) {
@@ -1675,8 +1748,8 @@ function renderWeek(){
     rp += rs.plan; rd += rs.dist;
     sets += r.lifts.filter(wkSets).length;
   }
-  $('#wkTot').innerHTML = '<div><b>' + ld + '/' + lt + '</b><small>lift sessions</small></div><div><b>' + fmtN(distIn(rd), 1) + '/' + fmtN(distIn(rp), 1) + '</b><small>' + S().units.dist + ' run</small></div><div><b>' + sets + '</b><small>sets logged</small></div>';
-  $('#wkList').innerHTML = days.map(d => '<li><button type="button" data-day="' + key(d) + '"' + (same(d, TODAY) ? ' class="today"' : '') + '><span class="wkd"><small>' + fWd.format(d) + '</small><b>' + d.getDate() + '</b></span><span class="wkm"><b>' + esc(planFor(d).title) + '</b><span class="tags">' + dayTags(d) + '</span></span></button></li>').join('');
+  $('#wkTot').innerHTML = '<div><b>' + ld + '<i>/' + lt + '</i></b><small>lifts</small></div><div><b>' + fmtN(distIn(rd), 1) + '<i>/' + fmtN(distIn(rp), 1) + '</i></b><small>' + S().units.dist + ' run</small></div><div><b>' + sets + '</b><small>sets</small></div>';
+  $('#wkList').innerHTML = days.map(d => { const b = dayBlock(d); return '<li><button type="button" data-day="' + key(d) + '"><span class="' + b.cls + '" style="--f:' + b.f + '"><small>' + fWd.format(d) + '</small><b>' + d.getDate() + '</b></span><span class="wkm"><b>' + esc(planFor(d).title) + '</b><small>' + dayLine(d) + '</small></span>' + CHEV_R + '</button></li>'; }).join('');
 }
 $('#wkPrev').addEventListener('click', () => { wkOff--; renderWeek(); });
 $('#wkNext').addEventListener('click', () => { wkOff++; renderWeek(); });
@@ -1689,28 +1762,31 @@ function renderProgress(){
   renderBwPanel();
   const U = S().units, s = START(), curW = Math.floor(dayDiff(s, TODAY) / 7), weeks = [];
   for (let w = curW - 7; w <= curW; w++) { let mi = 0; if (w < 0 && !weeks.length) { let any = false; for (let i = 0; i < 7; i++) { const r0 = peek(addDays(s, w * 7 + i)); if (r0 && r0.run && r0.run.dist) { any = true; break; } } if (!any) continue; } for (let i = 0; i < 7; i++) { const r = peek(addDays(s, w * 7 + i)); if (r && r.run && r.run.dist) mi += r.run.dist; } weeks.push({w, mi}); }
-  const mx = Math.max(1, ...weeks.map(x => x.mi), weekRunPlan(weekStartOf(TODAY)).t);
+  const planWk = weekRunPlan(weekStartOf(TODAY)).t, mx = Math.max(1, ...weeks.map(x => x.mi), planWk);
   $('#pRunBars').style.setProperty('--n', Math.max(4, weeks.length));
   const anyRun = weeks.some(x => x.mi > 0);
   $('#pRunBars').classList.toggle('none', !anyRun);
-  $('#pRunBars').innerHTML = !anyRun ? '<p class="rnote">No runs logged yet. Log your first run on the Today tab and weekly miles appear here.</p>' : weeks.map(x => '<div><em>' + (x.mi ? fmtN(distIn(x.mi), 1) : '') + '</em><i' + (x.w === curW ? ' class="cur"' : '') + ' style="height:' + (x.mi / mx * 100).toFixed(1) + '%"></i><small>' + (x.w >= 0 ? 'W' + (x.w + 1) : fMD.format(addDays(s, x.w * 7))) + '</small></div>').join('');
-  const planWk = weekRunPlan(weekStartOf(TODAY)).t, thisWk = weeks[weeks.length - 1].mi;
+  $('#pRunBars').innerHTML = !anyRun ? '<p class="rnote">No runs logged yet. Log your first run on the Today tab and weekly miles appear here.</p>' : weeks.map(x => { const now = x.w === curW, top = now ? Math.max(x.mi, planWk) : x.mi;
+    return '<div><em>' + (now ? fmtN(distIn(x.mi), 1) + '/' + fmtN(distIn(planWk), 1) : x.mi ? fmtN(distIn(x.mi), 1) : '') + '</em><i' + (now ? ' class="cur"' : '') + ' style="height:' + (top / mx * 88).toFixed(1) + 'px">' + (now ? '<u style="height:' + (top ? x.mi / top * 100 : 0).toFixed(1) + '%"></u>' : '') + '</i><small>' + fMD.format(addDays(s, x.w * 7)) + '</small></div>'; }).join('');
+  const thisWk = weeks[weeks.length - 1].mi;
   let longest = 0, pS = 0, pD = 0;
   for (const [k, r] of Object.entries(data.days)) { if (!r.run || !r.run.dist) continue; longest = Math.max(longest, r.run.dist); if (dayDiff(parseKey(k), TODAY) <= 28 && r.run.sec) { pS += r.run.sec; pD += r.run.dist; } }
-  $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. This week is the lighter bar.' + (S().season ? (nextRace(TODAY) ? ' Next race: ' + nextRace(TODAY).n + ', ' + fMD.format(parseKey(nextRace(TODAY).d)) + '.' : '') : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
-  $('#pRunKv').innerHTML = '<div><b>' + fmtN(distIn(thisWk), 1) + '/' + fmtN(distIn(planWk), 1) + '</b><small>this week, ' + U.dist + '</small></div><div><b>' + (longest ? fmtDist(longest) : '—') + '</b><small>longest run</small></div><div><b>' + (pD ? paceTxt(pD, pS) : '—') + '</b><small>avg pace, 4 wk</small></div>';
+  $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. The outline is this week\'s plan.' + (S().season ? (nextRace(TODAY) ? ' Next race: ' + nextRace(TODAY).n + ', ' + fMD.format(parseKey(nextRace(TODAY).d)) + '.' : '') : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
+  $('#pRunKv').innerHTML = '<div><b>' + fmtN(distIn(thisWk), 1) + '/' + fmtN(distIn(planWk), 1) + '</b><small>this week, ' + U.dist + '</small></div><div><b>' + (longest ? fmtDist(longest) : '—') + '</b><small>longest run</small></div><div><b>' + (pD ? paceTxt(pD, pS) : '—') + '</b><small>4-week pace</small></div>';
   // sets per muscle this week
   const ws = weekStartOf(TODAY), sets = {}; let tot = 0;
   for (let i = 0; i < 7; i++) { const r = peek(addDays(ws, i)); if (!r) continue; for (const L of r.lifts) { if (L.wu) continue; const m = muscleOf(L.ex); sets[m] = (sets[m] || 0) + 1; tot++; } }
   const groups = MUSCLES.concat(sets.Other ? ['Other'] : []), vmx = Math.max(22, ...Object.values(sets));
-  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + ' · ' + tot + ' working sets. The shaded band is 10–20 sets, a common range for growth.';
-  $('#pVol').innerHTML = !tot ? '<p class="rnote">No sets logged this week yet. Each muscle\'s weekly sets show here as you train.</p>' : groups.map(g => { const n = sets[g] || 0; return '<div class="vrow"><span>' + g + '</span><span class="vbar"><u style="left:' + (10 / vmx * 100) + '%;width:' + (10 / vmx * 100) + '%"></u><i style="width:' + (n / vmx * 100) + '%"></i></span><b>' + n + '</b></div>'; }).join('');
+  $('#pVolSub').textContent = 'This week, ' + fMD.format(ws) + ' – ' + fMD.format(addDays(ws, 6)) + ', ' + tot + ' working sets. The shaded band is 10–20 sets, a common range for growth.';
+  $('#pVol').innerHTML = !tot ? '<p class="rnote">No sets logged this week yet. Each muscle\'s weekly sets show here as you train.</p>' : groups.map(g => { const n = sets[g] || 0; return '<div class="vrow' + (n ? '' : ' zero') + '"><span>' + g + '</span><span class="vbar"><u style="left:' + (10 / vmx * 100) + '%;width:' + (10 / vmx * 100) + '%"></u><i style="width:' + (n / vmx * 100) + '%"></i></span><b>' + n + '</b></div>'; }).join('');
   // records
   const idx = liftIndex(), list = Object.entries(idx.best).sort((a, b) => b[1].last.localeCompare(a[1].last));
-  $('#pRec').innerHTML = list.length ? list.map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + '</small></span><span class="pt"><b>' + (b.w ? fmtN(b.sc, 0) : '—') + '</b> ' + (b.w ? U.lift : '') + '</span></button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
+  $('#pRecMore').hidden = list.length <= 6; $('#pRecMore').textContent = recAll ? 'Show fewer' : 'Show all ' + list.length + ' lifts'; $('#pRec').classList.toggle('cut', list.length > 6);
+  $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + '</small></span><span class="pt"><b>' + (b.w ? fmtN(b.sc, 0) : '—') + '</b> ' + (b.w ? U.lift : '') + '</span></button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
   renderCal();
 }
-let calOff = 0;
+let calOff = 0, recAll = false;
+$('#pRecMore').addEventListener('click', () => { recAll = !recAll; renderProgress(); });
 function renderCal(){
   const first = new Date(TODAY.getFullYear(), TODAY.getMonth() + calOff, 1), start = addDays(first, -dowOf(first)), mo = first.getMonth();
   $('#calLabel').textContent = new Intl.DateTimeFormat('en-US', {month:'long', year:'numeric'}).format(first);
@@ -1733,8 +1809,10 @@ $('#pRec').addEventListener('click', e => { const b = e.target.closest('[data-hi
 
 /* ================= settings ================= */
 let theme = lsGet(THEME_KEY, {mode:'system', accent:'cobalt'});
-const ACCENTS = [['cobalt', 'Cobalt', '#2F55E4'], ['ember', 'Ember', '#D9480F'], ['teal', 'Teal', '#0B7A70'], ['violet', 'Violet', '#6741D9'], ['rose', 'Rose', '#C2255C']];
-function applyTheme(){ const r = document.documentElement; if (theme.mode === 'light' || theme.mode === 'dark') r.setAttribute('data-theme', theme.mode); else r.removeAttribute('data-theme'); if (theme.accent && theme.accent !== 'cobalt') r.setAttribute('data-accent', theme.accent); else r.removeAttribute('data-accent'); }
+const ACCENTS = [['cobalt', 'Cobalt', '#2F55E4'], ['ember', 'Ember', '#C7400C'], ['teal', 'Teal', '#0B7A70'], ['violet', 'Violet', '#6741D9'], ['rose', 'Rose', '#C2255C']];
+function applyTheme(){ const r = document.documentElement; if (theme.mode === 'light' || theme.mode === 'dark') r.setAttribute('data-theme', theme.mode); else r.removeAttribute('data-theme'); if (theme.accent && theme.accent !== 'cobalt') r.setAttribute('data-accent', theme.accent); else r.removeAttribute('data-accent');
+  /* keep the phone's status bar in step when the mode is set by hand */
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m, i) => { m.content = (theme.mode === 'light' ? 0 : theme.mode === 'dark' ? 1 : i) ? '#0C0F15' : '#F2F4F7'; }); }
 const segH = (attr, opts, cur) => '<span class="seg">' + opts.map(([v, l]) => '<button type="button" ' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + l + '</button>').join('') + '</span>';
 const swH = (id, on, label) => '<button class="sw" type="button" role="switch" id="' + id + '" aria-checked="' + !!on + '" aria-label="' + label + '"></button>';
 function renderSettings(){
@@ -1763,7 +1841,7 @@ function renderSettings(){
     $('#rampOut').textContent = bits.join(' '); }
   $('#unitBox').innerHTML = '<div class="urow"><span>Weight</span>' + segH('data-ul', [['lb', 'lb'], ['kg', 'kg']], S().units.lift) + '</div><div class="urow"><span>Distance</span>' + segH('data-ud', [['mi', 'miles'], ['km', 'km']], S().units.dist) + '</div><div class="urow"><span>Bodyweight</span>' + segH('data-ub', [['kg', 'kg'], ['lb', 'lb']], S().units.body) + '</div>';
   $('#restBox').innerHTML = '<div class="field">Default rest<span class="seg sm">' + [60, 90, 120, 150, 180].map(s => '<button type="button" data-rest="' + s + '" aria-pressed="' + (S().rest === s) + '">' + fmtRest(s) + '</button>').join('') + '</span></div>' +
-    '<p class="calc">Big compound lifts rest at least 2:30. Set rest for any exercise by tapping its name in the log.</p>' +
+    '<p class="calc">Big compound lifts rest at least 2:30. Set rest for one exercise under History in the log.</p>' +
     '<div class="urow"><span>Start rest after each set</span>' + swH('swAuto', S().autoRest, 'Start rest after each set') + '</div>' +
     '<div class="urow"><span>Notify when rest ends</span>' + swH('swNotify', S().notify, 'Notify when rest ends') + '</div>';
   $('#apBox').innerHTML = '<div class="urow"><span>Mode</span>' + segH('data-mode', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme.mode) + '</div>' +
@@ -1816,11 +1894,19 @@ let edDay = 0;
 function editProgram(){ if (!S().program) S().program = JSON.parse(JSON.stringify(presetProgram())); return S().program; }
 function openEditor(i){ edDay = i == null ? planIdx(TODAY) : i; $('#setMain').hidden = true; $('#editor').hidden = false; renderEditor(); window.scrollTo(0, 0); }
 function closeEditor(){ $('#setMain').hidden = false; $('#editor').hidden = true; }
-const SET_DESC = {'Program':'Workouts, start date, deload, goal weight, protein', 'Run goal':'2027 races, half or full marathon', 'Units':'lb or kg, miles or km', 'Rest timer':'Default rest, auto-start, notifications', 'Appearance':'Light or dark, accent color', 'Cloud sync':'Keep your devices in step', 'Backup':'Copy, download or restore your data', 'Install on your phone':'Add Blocks to your Home Screen', 'Erase':'Delete all workout data'};
+/* The menu shows what each setting is now, so most checks need no extra tap */
+const SET_DESC = {
+  'Program':() => (S().program ? 'Your edited program' : S().preset === 6 ? '4 lifts + 3 runs' : '3 lifts + 3 runs') + (S().goal ? ', goal ' + fmtN(S().goal, 1) + ' ' + S().units.body : '') + (S().protein ? ', ' + S().protein + ' g protein' : ''),
+  'Run goal':() => S().season ? raceOf(RACES[4]).n + ' and ' + (RACES.length - 1) + ' more races' : 'Off',
+  'Units':() => S().units.lift + ', ' + (S().units.dist === 'km' ? 'km' : 'miles') + ', bodyweight in ' + S().units.body,
+  'Rest timer':() => fmtRest(S().rest) + (S().autoRest ? ', starts after each set' : ', started by hand'),
+  'Appearance':() => ({system:'Auto', light:'Light', dark:'Dark'}[theme.mode] || 'Auto') + ', ' + (ACCENTS.find(a => a[0] === theme.accent) || ACCENTS[0])[1].toLowerCase(),
+  'Cloud sync':() => sync ? 'On' : 'Off, data stays on this phone',
+  'Backup':() => 'Copy, download or restore your data', 'Install on your phone':() => 'Add Blocks to your Home Screen', 'Erase':() => 'Delete all workout data'};
 const setGroups = [...document.querySelectorAll('#setMain > .sgroup')];
 let setSec = null;
-$('#setMenu').innerHTML = setGroups.map((g, i) => { const t = g.querySelector('h2').textContent; return '<button class="navrow" type="button" data-sec="' + i + '"><span>' + t + '<small>' + (SET_DESC[t] || '') + '</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'; }).join('');
-function applySetSec(){ $('#setTop').hidden = setSec != null; $('#setSubBar').hidden = setSec == null; setGroups.forEach((g, i) => { g.hidden = i !== setSec; g.classList.toggle('solo', i === setSec); }); }
+const renderSetMenu = () => { $('#setMenu').innerHTML = setGroups.map((g, i) => { const t = g.querySelector('h2').textContent; return '<button class="navrow" type="button" data-sec="' + i + '"><span>' + t + '<small>' + (SET_DESC[t] ? esc(SET_DESC[t]()) : '') + '</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'; }).join(''); };
+function applySetSec(){ if (setSec == null) renderSetMenu(); $('#setTop').hidden = setSec != null; $('#setSubBar').hidden = setSec == null; setGroups.forEach((g, i) => { g.hidden = i !== setSec; g.classList.toggle('solo', i === setSec); }); }
 $('#setMenu').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; setSec = Number(b.dataset.sec); applySetSec(); window.scrollTo(0, 0); });
 $('#setBack').addEventListener('click', () => { setSec = null; applySetSec(); window.scrollTo(0, 0); });
 $('#openEditor').addEventListener('click', () => openEditor());
@@ -1973,26 +2059,38 @@ $('#syncBox').addEventListener('click', async e => {
 /* ================= bodyweight ================= */
 const bwU = () => S().units.body;
 function bwAvg(end, n){ let s = 0, c = 0; for (let i = 0; i < (n || 7); i++) { const r = peek(addDays(end, -i)); if (r && r.bw) { s += r.bw; c++; } } return c >= 3 ? s / c : null; }
-let bwEdit = false;
+/* Daily check-ins: one row of tiles, each opening its own editor underneath. Only protein stays open between visits, since it gets logged all day */
+let ckOpen = lsGet('blocks.ck', '') === 'pr' ? 'pr' : '';
+function renderChecks(){
+  const d = cur, r = peek(d) || blankRec(), t = S().protein, v = r.pr || 0, tiles = [];
+  if (d <= TODAY) tiles.push(['bw', 'Weight', r.bw ? fmtN(r.bw, 1) + ' ' + bwU() : 'Weigh in', r.bw, '']);
+  if (d <= TODAY && t) tiles.push(['pr', 'Protein', v + '<i>/' + t + ' g</i>', true, '<u' + (v >= t ? ' class="full"' : '') + ' style="width:' + Math.min(100, v / t * 100).toFixed(1) + '%"></u>']);
+  if (d >= START() && (same(d, TODAY) || (r.so && d < TODAY))) tiles.push(['so', 'Legs', r.so ? SORE[r.so] : 'Rate them', r.so, '']);
+  $('#tChecks').hidden = !tiles.length;
+  $('#tTiles').innerHTML = tiles.map(([id, l, val, set, bar]) => '<button type="button" data-ck="' + id + '"' + (set ? '' : ' class="todo"') + ' aria-expanded="' + (ckOpen === id) + '"><small>' + l + '</small><b>' + val + '</b>' + bar + '</button>').join('');
+  $('#tTip').hidden = !(r.so >= 3); if (r.so >= 3) $('#tTip').textContent = soreAdvice(r.so, planFor(d)) + '.';
+  renderBw(); renderProt(); renderSore();
+}
+$('#tTiles').addEventListener('click', e => {
+  const b = e.target.closest('[data-ck]'); if (!b) return;
+  ckOpen = ckOpen === b.dataset.ck ? '' : b.dataset.ck; lsSet('blocks.ck', ckOpen); renderChecks();
+  if (ckOpen === 'bw') { const i = $('#bwIn'); if (i) { i.focus(); i.select(); } }
+});
 function renderBw(){
   const el = $('#tBw'), d = cur;
-  if (d > TODAY) { el.hidden = true; return; }
+  if (d > TODAY || ckOpen !== 'bw') { el.hidden = true; return; }
   el.hidden = false;
   const r = peek(d), v = r && r.bw ? r.bw : '', avg = bwAvg(d), goal = S().goal;
   let hint = 'Weigh in after waking, before eating.';
   if (avg) hint = '7-day average ' + fmtN(avg, 1) + ' ' + bwU() + (goal ? ' · ' + (Math.abs(goal - avg) <= (bwU() === 'lb' ? 2.2 : 1) ? 'holding at ' + fmtN(goal, 1) : fmtN(Math.abs(goal - avg), 1) + ' ' + bwU() + ' to ' + fmtN(goal, 1)) : '');
   else if (goal) hint += ' Goal ' + fmtN(goal, 1) + ' ' + bwU() + '.';
-  el.classList.toggle('compact', !!v && !bwEdit);
-  if (v && !bwEdit) { el.innerHTML = '<button type="button" class="bwchip" data-bwedit="1"><b>' + fmtN(v, 1) + ' ' + bwU() + '</b><span>' + (avg ? hint : 'this morning') + '</span><u>Edit</u></button>'; return; }
   el.innerHTML = '<span class="bwtx"><b>Morning weight</b><small>' + hint + '</small></span><span class="cstep bwstep"><button type="button" data-bw="-" aria-label="0.1 less">' + MINUS_SVG + '</button><input id="bwIn" type="number" inputmode="decimal" min="0" step="any" placeholder="' + bwU() + '" value="' + v + '" aria-label="Bodyweight in ' + bwU() + '"><button type="button" data-bw="+" aria-label="0.1 more">' + PLUS_SVG + '</button></span>';
 }
 function setBw(v){
-  bwEdit = true;
   const r = rec(cur); if (v > 0) r.bw = Math.round(v * 10) / 10; else delete r.bw;
-  save(); renderBw();
+  save(); renderChecks();
 }
 $('#tBw').addEventListener('click', e => {
-  if (e.target.closest('[data-bwedit]')) { bwEdit = true; renderBw(); const i = $('#bwIn'); if (i) i.focus(); return; }
   const b = e.target.closest('[data-bw]'); if (!b) return;
   const r = peek(cur); let base = r && r.bw;
   if (!base) { for (let i = 1; i <= 30 && !base; i++) { const p = peek(addDays(cur, -i)); if (p && p.bw) base = p.bw; } if (!base) base = S().goal || 70; setBw(base); vib(6); return; }
@@ -2025,7 +2123,7 @@ function renderBwPanel(){
     '<text class="alab" x="' + P + '" y="14">' + fmtN(mx, 1) + '</text><text class="alab" x="' + P + '" y="' + (H - 6) + '">' + fmtN(mn, 1) + '</text>' +
     pts.map(p => '<circle class="pt" cx="' + X(p.i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="2.5"/>').join('') +
     (avgs.length > 1 ? '<polyline points="' + avgs.map(a => X(a.i).toFixed(1) + ',' + Y(a.v).toFixed(1)).join(' ') + '"/>' : '') + '</svg>' +
-    '<div class="kv"><div><b>' + (now ? fmtN(now, 1) : fmtN(pts[pts.length - 1].v, 1)) + ' ' + U + '</b><small>' + (now ? '7-day average' : 'latest') + '</small></div><div><b>' + (rate != null ? (rate >= 0 ? '+' : '−') + fmtN(Math.abs(rate), 2) : '—') + '</b><small>' + U + ' vs last week</small></div><div><b>' + (hold ? 'Hold' : goal ? fmtN(Math.abs(goal - (now || pts[pts.length - 1].v)), 1) + ' ' + U : '—') + '</b><small>' + (hold ? 'at ' + fmtN(goal, 1) + ' ' + U : 'to goal') + '</small></div></div><p class="calc" style="margin-top:10px">' + advice + '</p>';
+    '<div class="kv"><div><b>' + (now ? fmtN(now, 1) : fmtN(pts[pts.length - 1].v, 1)) + ' ' + U + '</b><small>' + (now ? '7-day average' : 'latest') + '</small></div><div><b>' + (rate != null ? (rate >= 0 ? '+' : '−') + fmtN(Math.abs(rate), 2) : '—') + '</b><small>' + U + ' a week</small></div><div><b>' + (hold ? 'Hold' : goal ? fmtN(Math.abs(goal - (now || pts[pts.length - 1].v)), 1) + ' ' + U : '—') + '</b><small>' + (hold ? 'at ' + fmtN(goal, 1) + ' ' + U : 'to goal') + '</small></div></div><p class="calc" style="margin-top:10px">' + advice + '</p>';
 }
 
 /* ================= exercise swap ================= */
@@ -2073,7 +2171,7 @@ function runLiveHtml(){
     h += '<p class="rtstate" id="rtState"></p>' + (done ? '<p class="calc">Reps: <strong>' + t.laps.map(s => mmss(s * 1000)).join(' · ') + '</strong></p>' : '') +
       '<div class="btnrow">' + (iv.phase === 'work' ? '<button class="btn primary rtbig" type="button" data-ract="repdone">Rep ' + (done + 1) + ' done</button>' : iv.phase === 'idle' && done < iv.n ? '<button class="btn primary rtbig" type="button" data-ract="repgo">Start rep ' + (done + 1) + ' of ' + iv.n + '</button>' : '') + '</div>';
   } else h += (t.rw ? '<p class="rtstate" id="rtState"></p>' : '') + (t.laps.length ? '<p class="calc">Laps: <strong>' + t.laps.map(s => mmss(s * 1000)).join(' · ') + '</strong></p>' : '') + '<div class="btnrow"><button class="btn rtbig" type="button" data-ract="lap">Lap</button></div>';
-  return h + '<div class="btnrow"><button class="btn" type="button" data-ract="full">Full screen</button><button class="btn primary" type="button" data-ract="stop">Stop and save</button><button class="btn danger" type="button" data-ract="discard">Discard</button></div>';
+  return h + '<div class="btnrow rtctl"><button class="btn" type="button" data-ract="full">Full screen</button><button class="btn primary" type="button" data-ract="stop">Stop and save</button><button class="btn danger" type="button" data-ract="discard">Discard</button></div>';
 }
 let rtOpen = false;
 function renderRunFull(){
@@ -2121,20 +2219,19 @@ function runAct(a){
 /* ================= protein tally ================= */
 function renderProt(){
   const el = $('#tProt'), t = S().protein, d = cur;
-  if (!t || d > TODAY) { el.hidden = true; return; }
+  if (!t || d > TODAY || ckOpen !== 'pr') { el.hidden = true; return; }
   el.hidden = false;
-  const r = peek(d), v = r && r.pr || 0, pc = Math.min(100, v / t * 100);
-  el.innerHTML = '<div class="ptop"><span class="bwtx"><b>Protein</b><small>' + v + ' of ' + t + ' g · ' + (v >= t ? 'target hit' : (t - v) + ' to go') + '</small></span><span class="pbtns"><button type="button" data-pr="10" aria-label="Add 10 grams">+10</button><button type="button" data-pr="25" aria-label="Add 25 grams">+25</button><button type="button" data-pr="40" aria-label="Add 40 grams">+40</button><button type="button" class="less" data-pr="-10" aria-label="Remove 10 grams"' + (v ? '' : ' disabled') + '>−10</button></span></div><span class="pbar" role="img" aria-label="' + Math.round(pc) + ' percent of protein target"><i' + (v >= t ? ' class="full"' : '') + ' style="width:' + pc.toFixed(1) + '%"></i></span>';
+  const r = peek(d), v = r && r.pr || 0;
+  el.innerHTML = '<div class="ptop"><span class="bwtx"><b>' + (v >= t ? 'Target hit' : (t - v) + ' g to go') + '</b><small>Tap to add grams</small></span><span class="pbtns"><button type="button" class="less" data-pr="-10" aria-label="Remove 10 grams"' + (v ? '' : ' disabled') + '>−10</button><button type="button" data-pr="10" aria-label="Add 10 grams">+10</button><button type="button" data-pr="25" aria-label="Add 25 grams">+25</button><button type="button" data-pr="40" aria-label="Add 40 grams">+40</button></span></div>';
 }
 $('#tProt').addEventListener('click', e => {
   const b = e.target.closest('[data-pr]'); if (!b) return;
   const r = rec(cur), v = Math.max(0, Math.min(1000, (r.pr || 0) + Number(b.dataset.pr)));
   if (v) r.pr = v; else delete r.pr;
-  save(); vib(6); renderProt();
+  save(); vib(6); renderChecks();
 });
 
 /* ================= soreness check-in ================= */
-let soEdit = false;
 const SORE = ['', 'Fresh', 'Good', 'A bit sore', 'Sore', 'Very sore'];
 function soreAdvice(v, p){
   if (v >= 4) return p.run ? 'Halve today\'s run or walk it' + (p.ex.length ? ', and keep the lifts as planned' : '') : p.ex.length && /leg/i.test(p.title) ? 'Drop one set from each leg exercise' : 'Keep today light and walk';
@@ -2142,16 +2239,14 @@ function soreAdvice(v, p){
 }
 function renderSore(){
   const el = $('#tSore'), d = cur, r = peek(d), v = r && r.so || 0;
-  if (!(same(d, TODAY) || (v && d < TODAY)) || d < START()) { el.hidden = true; return; }
-  el.hidden = false; el.classList.toggle('compact', !!v && !soEdit);
-  if (v && !soEdit) { el.innerHTML = '<button type="button" class="bwchip wrap" data-soedit="1"><b>Legs ' + v + '/5</b><span>' + SORE[v] + ' · ' + soreAdvice(v, planFor(d)) + '</span><u>Edit</u></button>'; return; }
+  if (ckOpen !== 'so' || !(same(d, TODAY) || (v && d < TODAY)) || d < START()) { el.hidden = true; return; }
+  el.hidden = false;
   el.innerHTML = '<span class="bwtx"><b>How are your legs?</b><small>1 fresh · 5 very sore</small></span><span class="seg sm">' + [1, 2, 3, 4, 5].map(x => '<button type="button" data-so="' + x + '" aria-pressed="' + (v === x) + '" aria-label="' + SORE[x] + '">' + x + '</button>').join('') + '</span>';
 }
 $('#tSore').addEventListener('click', e => {
-  if (e.target.closest('[data-soedit]')) { soEdit = true; renderSore(); return; }
   const b = e.target.closest('[data-so]'); if (!b) return;
   const r = rec(cur), v = Number(b.dataset.so); if (r.so === v) delete r.so; else r.so = v;
-  soEdit = false; save(); vib(6); renderSore(); renderNext();
+  ckOpen = ''; save(); vib(6); renderChecks(); renderNext();
 });
 
 /* ================= missed session ================= */
@@ -2249,6 +2344,8 @@ document.addEventListener('visibilitychange', () => {
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 setView('today');
+/* Phones drop a home-screen app between sets; reopening mid-workout lands back on the current exercise */
+{ const r = peek(TODAY); if (r && r.gymIn && !r.gOut && r.lifts.length && $('.excard.active')) $('.excard.active').scrollIntoView({block:'start'}); }
 renderTimer();
 if (migrated) toast('Blocks is now a gym and run tracker. Your lift and run history carried over.');
 if (sync) syncNow(false);
