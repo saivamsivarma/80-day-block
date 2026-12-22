@@ -10,6 +10,6 @@ test('damaged data is dropped, not fatal', {settings:{off:[{a:'x', b:3}, null, {
 });
 test('erase, then undo', {}, async t => { const n = await t.js(() => Object.keys(data.days).length); await t.js(() => { keepPrev(); replaceAll(blankDoc()); save(); }); t.assert.strictEqual(await t.js(() => Object.keys(data.days).length), 0); await t.js(() => undoPrev()); t.assert.strictEqual(await t.js(() => Object.keys(data.days).length), n); });
 test('protein: bars, average and the tile that opens it', {}, async t => {
-  await t.tab('prog'); t.assert.match(await t.text('#pnPro'), /1\/3 \/ logged days at goal \/ 131 g/); t.assert.strictEqual((await t.page.$$('#pPro [data-pro]')).length, 14); await t.tap('[data-pro="2026-12-20"]'); t.assert.match(await t.text('.prosay'), /Sun, Dec 20 155 g, goal hit/); t.assert.strictEqual(await t.page.$eval('#pSum [data-to=pnPro]', b => b.innerText.includes('Protein')), true);
+  await t.tab('prog'); await t.tap('[data-pfold=pnPro]'); t.assert.match(await t.text('#pnPro'), /1\/3 \/ logged days at goal \/ 131 g/); t.assert.strictEqual((await t.page.$$('#pPro [data-pro]')).length, 14); await t.tap('[data-pro="2026-12-20"]'); t.assert.match(await t.text('.prosay'), /Sun, Dec 20 155 g, goal hit/); t.assert.strictEqual(await t.page.$eval('#pSum [data-to=pnPro]', b => b.innerText.includes('Protein')), true);
 });
 test('a first-time user sees no errors on any page', {empty:true, now:'2026-12-19T08:00:00-08:00'}, async t => { for (const v of ['week', 'prog', 'set', 'today']) await t.tab(v); });

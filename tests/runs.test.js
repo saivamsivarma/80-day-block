@@ -19,7 +19,7 @@ test('pain once is noted, twice running offers an easier next run', {now:WED, da
 });
 test('two different spots is not twice running', {now:WED, days:{'2026-12-22':ran(1.5, ['shin']), '2026-12-23':ran(2.75, ['hip'])}}, async t => t.assert.deepStrictEqual(await t.js(() => hurtAgain(TODAY)), []));
 test('shoes: add a pair, runs count toward it, worn pairs say so', {now:WED}, async t => {
-  await t.tab('prog'); await t.tap('[data-shoed=new]'); await t.tap('[data-shs=save]'); t.assert.match(await t.text('#shBad'), /name/); await t.page.fill('#shN', 'Test Trainer <b>'); await t.page.fill('#shM', '297.5'); await t.tap('[data-shs=save]'); t.assert.match(await t.text('#pShoes'), /Test Trainer <b> \/ Used for new runs \/ 298 mi/);
+  await t.tab('prog'); await t.tap('[data-pfold=pnRun]'); await t.tap('[data-shoed=new]'); await t.tap('[data-shs=save]'); t.assert.match(await t.text('#shBad'), /name/); await t.page.fill('#shN', 'Test Trainer <b>'); await t.page.fill('#shM', '297.5'); await t.tap('[data-shs=save]'); t.assert.match(await t.text('#pShoes'), /Test Trainer <b> \/ Used for new runs \/ 298 mi/);
   await t.tab('today'); await t.js(() => saveRun({dist:2.75, sec:2150})); t.assert.ok((await t.day('2026-12-23')).run.shoe); t.assert.match(await t.text('#runBox'), /Shoes, 300 mi\. Check the tread/); t.assert.ok(!(await t.day('2026-12-16')).run.shoe, 'older runs are left alone');
   await t.reload(); await t.tab('prog'); t.assert.match(await t.text('#pShoes'), /Check the tread and cushioning \/ 300 mi/); await t.tap('.shoes [data-shoed]'); await t.tap('[data-shs=out]'); t.assert.match(await t.text('#pShoes'), /Retired/); await t.tap('#toastBtn'); t.assert.doesNotMatch(await t.text('#pShoes'), /Retired/);
 });

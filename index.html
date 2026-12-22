@@ -203,7 +203,6 @@ button.blkhead{width:100%;text-align:left}
 .bars.none{display:block;height:auto}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
-.racelist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}.racelist li{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.racelist li b{min-width:52px;font-variant-numeric:tabular-nums}.racelist li span{flex:1;min-width:0}.racelist li i{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap}.racelist li.done{opacity:.5}.racelist li.done span{text-decoration:line-through}
 .tgt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:15px}.tgt span{color:var(--muted);font-size:14px}.tgtres.up{color:var(--good)}.tgtres.down{color:var(--muted)}
 .plannote{font-size:14px;color:var(--muted);padding:12px 14px;border-radius:14px;background:var(--surface-2)}
 
@@ -307,6 +306,45 @@ button.setrow:active{background:var(--surface-2)}
 .shbar u{position:absolute;left:60%;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--pr-fg) 26%,var(--surface-2))}
 .shbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
 .shuse{width:100%;margin-top:16px;height:46px;font-size:15px}
+.tank{display:flex;flex-direction:column;gap:6px}
+.tank .seg{width:100%}
+.races{margin:10px 0 12px}
+.races button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;text-align:left;border-top:1px solid var(--line)}
+.races button>b{flex:none;width:56px;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+.races button>span{flex:1;min-width:0;font-weight:600;font-size:15px}
+.races small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.races svg,.goday svg{flex:none;width:18px;height:18px;stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.races .done{opacity:.55}
+.regoal{margin-top:16px}
+.rekey{margin-top:10px;border-top:0;flex-wrap:nowrap}
+.rekey .sw{flex:none}
+.regoal .tpair{max-width:200px}
+.offdates .field>.seg{width:100%;height:46px}
+.offdates .seg button{flex:1;padding:0 4px;height:100%}
+.goday{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:30px}
+.goday .nm{flex:none;white-space:nowrap}
+.goday .pt{margin-left:auto;text-align:right}
+.runby{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.runwk b{display:block;font-size:16px}
+.runwk span{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.panel h2:has(.pfh){margin:0;font-size:inherit}
+.pfh{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% + 32px);margin:-16px;padding:13px 16px;min-height:66px;text-align:left;border-radius:18px}
+.pfh>span{min-width:0}
+.pft{display:block;font-size:18px;font-weight:700;line-height:1.25}
+.pfh small{display:block;margin-top:1px;font-family:var(--font-body);font-size:14px;font-weight:500;line-height:1.35;color:var(--muted)}
+.pfh small.up{color:var(--good)}
+.pfh small.dn{color:var(--pr-fg)}
+.pfh svg{flex:none;width:20px;height:20px;stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.panel.open .pfh svg{transform:rotate(180deg)}
+.panel.open .pfb{margin-top:18px}
+.boost{margin-bottom:16px;padding:14px;border-radius:14px;background:var(--accent-soft);font-size:14px;line-height:1.45}
+.boost>b{font-size:16px}
+.boost ul{margin:8px 0 0;padding-left:18px}
+.boost li+li{margin-top:4px}
+.boost .boostn{margin-top:10px;font-size:15px}
+.boost .calc{margin-top:4px}
+.boost .btnrow{margin-top:12px}
+.boost .btn:not(.primary){background:var(--surface)}
 .gkeep{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--accent-soft);font-size:14px;line-height:1.35}
 .gkeep span{flex:1;min-width:0}
 .gkeep button{flex:none;height:40px;padding:0 13px;border-radius:10px;background:var(--surface);font-size:14px;font-weight:600}
@@ -883,11 +921,11 @@ button.setrow:active{background:var(--surface-2)}
   <section id="v-prog" hidden>
     <h1 class="page-title">Progress</h1>
     <div class="psum" id="pSum"></div>
-    <div class="panel" id="pRace" hidden><h2 id="pRaceName"></h2><p class="sub" id="pRaceSub"></p><div id="pRaceBox"></div></div>
+    <div class="panel" id="pRace" hidden><h2></h2><p class="sub" id="pRaceSub"></p><div id="pRaceBox"></div></div>
     <div class="panel" id="pnBw"><h2>Bodyweight</h2><p class="sub" id="pBwSub"></p><div id="pBw"></div></div>
     <div class="panel" id="pnPro"><h2>Protein</h2><p class="sub" id="pProSub"></p><div id="pPro"></div></div>
     <div class="panel" id="pnRun"><h2>Running</h2><p class="sub" id="pRunSub"></p><div class="bars" id="pRunBars"></div><div class="kv" id="pRunKv"></div><div id="pShoes"></div></div>
-    <div class="panel" id="pnVol"><h2>Sets per muscle</h2><p class="sub" id="pVolSub"></p><div id="pBody"></div><div id="pVol"></div><p class="callegend"><span><i class="sq"></i>Done</span><span><i class="sq pl"></i>Rest of your plan</span><span><i class="sq gr"></i>10–20 sets</span></p><p class="rnote volnote">Helping on another lift counts as half a set. 10–20 a week is a common range for growth.</p></div>
+    <div class="panel" id="pnVol"><h2>Sets per muscle</h2><div id="pBoost"></div><p class="sub" id="pVolSub"></p><div id="pBody"></div><div id="pVol"></div><p class="callegend"><span><i class="sq"></i>Done</span><span><i class="sq pl"></i>Rest of your plan</span><span><i class="sq gr"></i>10–20 sets</span></p><p class="rnote volnote">Helping on another lift counts as half a set. 10–20 a week is a common range for growth.</p></div>
     <div class="panel" id="pnRec"><h2>Lift records</h2><p class="sub">Best estimated 1-rep max and your last eight sessions. Tap one for its history.</p><ul class="rlist" id="pRec"></ul><button class="more" type="button" id="pRecMore" hidden></button></div>
   </section>
 
@@ -908,7 +946,7 @@ button.setrow:active{background:var(--surface-2)}
       </div></div>
       <div class="sgroup"><h2>Run goal</h2><div class="sbox">
         <div class="field">Ventura on Aug 22<span id="rampSw"></span></div>
-        <p class="calc">The 2027 season builds to every race below. <strong>Half</strong> or <strong>Full</strong> picks your Ventura distance; both plans are the same until May 22, so you can decide before then. <strong>Off</strong> keeps runs at the base distances.</p>
+        <p class="calc">The 2027 season builds to every race below. Tap a race to move it, skip it or set your own goal time. <strong>Half</strong> or <strong>Full</strong> picks your Ventura distance; both plans are the same until May 22. <strong>Off</strong> keeps runs at the base distances.</p>
         <label class="urow" id="raceRow" hidden><span>Marathon date</span><input class="inp" id="raceDate" type="date" style="width:auto"></label>
         <div id="raceList"></div>
         <p class="calc" id="rampOut"></p>
@@ -1057,7 +1095,7 @@ const isDeload = d => { const n = S().deload, w = Math.floor(dayDiff(parseKey(S(
 /* Marathon build: from the week it is switched on, every run grows ~10% a week with a cutback every 4th week; the last three weeks before a race date taper */
 const RACE_DAY = {title:'Marathon', focus:'Race day', ex:[], run:{kind:'Race', dist:26.2, note:'Start slower than feels right. Take fuel every 30–40 minutes.'}, rec:[], note:'No lifting today.'};
 function rampDist(run, d){
-  const rs = S().ramp; if (!rs || !run.dist) return run.dist;
+  const rs = S().ramp; if (!rs || !run.dist || run.own) return run.dist;
   const ws = weekStartOf(d), n = Math.floor(dayDiff(parseKey(rs), ws) / 7); if (n < 0) return run.dist;
   const cap = run.kind === 'Long run' ? Math.max(run.dist, 20) : Math.max(run.dist * 1.6, 6), b = m => m - Math.floor((m + 1) / 4), at = m => Math.min(cap, run.dist * Math.pow(1.1, Math.max(0, b(Math.max(0, m)))));
   const race = S().race ? parseKey(S().race) : null;
@@ -1077,6 +1115,7 @@ const K5 = [
 ];
 const k5Week = d => S().k5 ? Math.floor(dayDiff(parseKey(S().k5), weekStartOf(d)) / 7) : -1;
 function k5Run(run, d){
+  if (run.own) return run;
   const n = k5Week(d); if (n < 0 || !run.dist) return run;
   const w = K5[n <= 7 ? n : 6], test = n === 7, rw = w.j ? 'Run/walk: jog ' + w.j + ' min, walk ' + w.w + ' min, repeat. ' : 'Run it without planned walk breaks. ';
   if (/Interval/.test(run.kind)) return Object.assign({}, run, {dist:w.i[0], note:'Warm up: 5 min brisk walk, then easy jog\nMain set: ' + w.i[1] + ' × ' + w.i[2] + ' m brisk, 90 s walk between\nCool down: 5 min walk'});
@@ -1099,7 +1138,14 @@ const RACES = [
   {d:'2027-09-25', n:'Spartan Trail Half', mi:13.1, a:1, t:'9:00 AM', note:'Sanborn County Park, Saratoga. Steep single-track: hike the climbs, run the flats and downhills.', notef:'Sanborn County Park, Saratoga. Five weeks after the marathon, so run it by feel: hike every climb, run the flats and downhills.'}
 ];
 const raceOf = r => S().season === 'full' && r.nf ? {d:r.d, n:r.nf, mi:r.mf, a:r.a, t:r.t, note:r.notef || r.note} : {d:r.d, n:r.n, mi:r.mi, a:r.a, cut:r.cut, t:r.t, note:S().season === 'full' && r.notef ? r.notef : r.note};
-const seasonRaces = () => RACES.map(raceOf);
+/* The season's races with your changes: skipped, moved, given a goal time, or added. id is the original date, so an edit survives a move */
+let raceMemo = null;
+function seasonRaces(){
+  const st = data.settings; if (raceMemo && raceMemo.st === st && raceMemo.mode === st.season) return raceMemo.l;
+  const rx = st.rx || {}, l = RACES.filter(r => !(rx[r.d] || {}).x).map(r => { const o = raceOf(r), e = rx[r.d] || {}; o.id = r.d; o.wk = seasonWeek(parseKey(r.d)); if (e.d) o.d = e.d; if (e.t != null) o.t = e.t; if (e.g && e.gm === o.mi) o.g = e.g; if (e.a != null) o.a = e.a; o.tuned = !!r.a && !!o.a && seasonWeek(parseKey(o.d)) === o.wk; return o; })
+    .concat((st.ra || []).map(r => Object.assign({note:r.k === 'trail' ? 'Trail race: run by effort and hike the steep parts.' : r.k === 'fun' ? 'A fun run: keep it easy.' : 'Start slower than feels right.', mine:true}, r)));
+  l.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); raceMemo = {st, mode:st.season, l}; return l;
+}
 const nextRace = d => seasonRaces().find(r => r.d >= key(d)) || null;
 const Q = (k, mi, main) => [k, mi, main];
 const IV = (n, m, rest) => n + ' × ' + m + ', ' + rest + ' between';
@@ -1151,12 +1197,23 @@ const SEASON_HALF = seasonFix(SEASON_HALF0, {16:PRE_RACE(3, 5), 19:PRE_RACE(2, 3
 const SEASON_FULL = seasonFix(SEASON_FULL0, {16:PRE_RACE(3, 5), 19:PRE_RACE(2, 3), 20:[2, RECQ, 2, 'rec'], 34:PRE_RACE(3, 6), 39:PRE_RACE(2, 4, 'trail')});
 const SEASON_AFTER = [3, Q('Tempo run', 4, '2 mi steady, comfortably hard'), 6];
 const seasonWeek = d => Math.floor(dayDiff(parseKey(SEASON_START), d) / 7);
-const seasonRow = d => { const t = S().season === 'full' ? SEASON_FULL : SEASON_HALF, w = seasonWeek(d); return w < 0 ? t[0] : t[w] || SEASON_AFTER; };
+/* Weeks written around a race: its taper and recovery. When you skip or move that race they turn back into ordinary training, a cutback week first and every fourth */
+const TUNED = {'2027-04-18':[16, 17, 18], '2027-05-08':[19, 20, 21], '2027-08-22':[34, 35], '2027-09-25':[39, 40]};
+function seasonRow(d){
+  const t = S().season === 'full' ? SEASON_FULL : SEASON_HALF, w = seasonWeek(d); if (w < 0) return t[0]; if (!S().rx) return t[w] || SEASON_AFTER;
+  const free = new Set(), rs = seasonRaces(); for (const [id, ws] of Object.entries(TUNED)) if (!rs.some(r => r.id === id && r.tuned)) ws.forEach(x => free.add(x)); if (!free.has(w)) return t[w] || SEASON_AFTER;
+  let b = w, n = 0; while (free.has(b)) { b--; n++; } while (Object.values(TUNED).some(x => x.includes(b))) b--; const r = t[b];
+  return n % 4 === 1 ? [r[0], Q('Easy run', 3, STR(4)), Math.round(r[2] * 0.75 * 4) / 4] : [r[0], r[1], r[2]];
+}
+/* A key race the tables don't know about still gets its easy week before and after */
+function nearRace(d){ const k = key(d); for (const r of seasonRaces()) { if (!r.a || r.tuned) continue; const n = dayDiff(d, parseKey(r.d)); if (n >= 1 && n <= 6) return 'pre'; if (n <= -1 && n >= -6) return 'post'; } return ''; }
 const RW_J = [2, 3, 4, 5, 6, 8, 10];
 const rwCue = w => w >= 0 && w < RW_J.length ? 'Run/walk: jog ' + RW_J[w] + ' min, walk 1 min, repeat. ' : '';
 const QT = {Intervals:'Interval run', 'Tempo run':'Tempo run', 'Easy run':'Easy run + strides', 'Recovery run':'Recovery run'};
 function seasonRun(p, d){
-  const row = seasonRow(d), w = seasonWeek(d) + 1, k = p.run.kind, rw = rwCue(w); /* +1: cues and warm-ups count from Dec 13 */
+  if (p.run.own) return p; /* a run you set yourself stays as you set it */
+  let row = seasonRow(d); const near = S().rx || S().ra ? nearRace(d) : '', w = seasonWeek(d) + 1, k = p.run.kind, rw = rwCue(w); /* +1: cues and warm-ups count from Dec 13 */
+  if (near) row = near === 'pre' ? [Math.min(3, row[0]), Q('Easy run', 2, STR(4)), Math.max(2, Math.round(row[2] * 2) / 4)] : [2, RECQ, 2, 'rec'];
   if (/Long/.test(k)) {
     const mi = row[2], tag = row[3];
     if (tag === 'test') return Object.assign({}, p, {title:'5K test run', focus:'Timed 5K: see how far you have come', run:{kind:'Long run', dist:mi, note:'5K test: run 3.1 mi start to finish at a steady effort and time it. Walk only if you must.'}});
@@ -1184,6 +1241,7 @@ function seasonPlan(d){
   let p = program()[planIdx(d)];
   if (p.run && p.run.dist) p = seasonRun(p, d);
   if (/^legs/i.test(p.title) && p.ex.length) p = seasonLegs(p, d);
+  if (runFirst(p) && p.ex.length && seasonRaces().some(r => { const n = dayDiff(d, parseKey(r.d)); return r.a && n <= 3 && n >= -2; })) p = Object.assign({}, p, {ex:[]}); /* a few lifts after a run can wait until the race is done */
   const nr = nextRace(addDays(d, 1));
   if (nr) { const n = dayDiff(d, parseKey(nr.d)); if (n >= 1 && n <= 6) p = Object.assign({}, p, {note:(p.note ? p.note + ' ' : '') + 'Race ' + (n === 1 ? 'tomorrow' : fWd.format(parseKey(nr.d))) + ': ' + nr.n + '.'}); }
   return p;
@@ -1221,6 +1279,9 @@ function planBase(d){
   const dist = rampDist(p.run, d);
   return dist === p.run.dist ? p : Object.assign({}, p, {run:Object.assign({}, p.run, {dist})});
 }
+/* A run day with a few lifts after it is still a run day: the run comes first, and it isn't counted as a lifting session */
+const liftDay = p => p.ex.length > 0 && !(p.run && p.run.dist && p.ex.reduce((a, e) => a + e.s, 0) < 9);
+const runFirst = p => !!(p.run && p.run.dist) && !liftDay(p);
 const weekRunPlan = ws => { let t = 0, long = 0; for (let i = 0; i < 7; i++) { const r = planFor(addDays(ws, i)).run; if (r && r.dist) { t += r.dist; if (r.kind !== 'Race') long = Math.max(long, r.dist); } } return {t, long}; };
 const cycName = i => DAY_NAMES[dowOf(addDays(parseKey(S().start), i))];
 function parseReps(str){
@@ -1282,7 +1343,7 @@ function cleanProgram(p){
     return {
       title:str(x.title, 40, D.title), focus:str(x.focus, 80, ''), note:str(x.note, 300, ''),
       ex:Array.isArray(x.ex) ? x.ex.filter(e => e && typeof e.n === 'string' && e.n.trim()).slice(0, 20).map(e => { const o = {n:e.n.trim().slice(0, 60), s:Math.min(10, Math.max(1, parseInt(e.s, 10) || 3)), r:String(e.r || '8–12').slice(0, 20)}; if (typeof e.g === 'string' && e.g.trim()) o.g = e.g.trim().slice(0, 30); return o; }) : [],
-      run:x.run && typeof x.run === 'object' ? {kind:str(x.run.kind, 30, 'Easy run'), dist:posNum(x.run.dist) || 0, note:str(x.run.note, 300, '')} : null,
+      run:x.run && typeof x.run === 'object' ? Object.assign({kind:str(x.run.kind, 30, 'Easy run'), dist:posNum(x.run.dist) || 0, note:str(x.run.note, 300, '')}, x.run.own === true ? {own:true} : {}) : null,
       rec:Array.isArray(x.rec) ? x.rec.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim().slice(0, 80)).slice(0, 8) : []
     };
   });
@@ -1310,6 +1371,10 @@ function cleanSettings(s, fromOld){
   }
   if (!fromOld && Array.isArray(s.off)) { const lim = key(addDays(new Date(), -400)); o.off = s.off.filter(x => x && isKey(x.a) && isKey(x.b) && x.a <= x.b && x.b >= lim).slice(-20).map(x => { const y = {a:x.a, b:x.b, w:OFF_WHY[x.w] ? x.w : 'busy', p:{}}; if (x.p && typeof x.p === 'object') for (const [k, v] of Object.entries(x.p)) if (isKey(k) && (v === null || (Number.isInteger(v) && v >= 0 && v <= 6))) y.p[k] = v; return y; }); if (!o.off.length) delete o.off; }
   if (!fromOld && isKey(s.ezr)) o.ezr = s.ezr;
+  if (!fromOld && s.nb === true) o.nb = true;
+  { const tm = x => typeof x === 'string' && (x === '' || /^\d{1,2}:\d\d (AM|PM)$/.test(x)), gl = x => Number.isInteger(x) && x >= 600 && x <= 36000;
+    if (!fromOld && s.rx && typeof s.rx === 'object') { const m = {}; for (const [id, v] of Object.entries(s.rx)) if (RACES.some(r => r.d === id) && v && typeof v === 'object') { const e = {}; if (v.x === true) e.x = true; if (isKey(v.d)) e.d = v.d; if (tm(v.t)) e.t = v.t; if (gl(v.g) && posNum(v.gm)) { e.g = v.g; e.gm = v.gm; } if (v.a === 0 || v.a === 1) e.a = v.a; if (Object.keys(e).length) m[id] = e; } if (Object.keys(m).length) o.rx = m; }
+    if (!fromOld && Array.isArray(s.ra)) { const l = s.ra.filter(r => r && /^r[a-z0-9]{1,12}$/.test(r.id) && isKey(r.d) && typeof r.n === 'string' && r.n.trim() && posNum(r.mi) && r.mi <= 100).slice(0, 12).map(r => { const e = {id:r.id, n:r.n.trim().slice(0, 40), mi:Math.round(r.mi * 100) / 100, d:r.d, a:r.a === 1 ? 1 : 0, k:r.k === 'trail' || r.k === 'fun' ? r.k : '', t:tm(r.t) ? r.t : ''}; if (gl(r.g)) e.g = r.g; return e; }); if (l.length) o.ra = l; } }
   if (!fromOld && Array.isArray(s.shoes)) { o.shoes = s.shoes.filter(x => x && typeof x.id === 'string' && /^[a-z0-9]{1,12}$/.test(x.id) && typeof x.n === 'string' && x.n.trim()).slice(0, 20).map(x => { const y = {id:x.id, n:x.n.trim().slice(0, 30), m0:Math.min(2000, posNum(x.m0) || 0)}; if (x.out === true) y.out = true; return y; }); if (!o.shoes.length) delete o.shoes; else if (o.shoes.some(x => x.id === s.shoe && !x.out)) o.shoe = s.shoe; }
   if (Number.isFinite(s.wiped) && s.wiped > 0) o.wiped = s.wiped;
   if (!fromOld) { o.program = cleanProgram(s.program); o.pv = Number.isInteger(s.pv) ? s.pv : 1; }
@@ -1422,7 +1487,7 @@ function undoPrev(){
 }
 /* Swap in a whole log. The wipe mark tells cloud sync not to bring back days from before it */
 function replaceAll(doc){ stampAll(doc); doc.settings.wiped = doc.settings.u; data = doc; save(); }
-function saveSettings(){ S().u = Date.now(); save(); }
+function saveSettings(){ raceMemo = null; S().u = Date.now(); save(); }
 let toastT = null, toastFn = null;
 function toast(msg, undo, label){
   $('#toastBtn').textContent = label || 'Undo';
@@ -1779,7 +1844,7 @@ function renderGym(idx){
     let n = 0;
     h += '<ol class="setlist">' + mine.map(x => { const L = x.L; if (!L.wu) n++;
       return '<li><button class="setrow' + (gEdit === x.i ? ' editing' : '') + '" type="button" data-gact="edit" data-i="' + x.i + '" aria-label="Edit ' + (L.wu ? 'warm-up' : 'set ' + n) + ', ' + setLong(L.w, L.r, rp.sec) + '"><span class="sn' + (L.wu ? ' wu' : '') + '">' + (L.wu ? 'W' : n) + '</span><span class="sv">' + (L.w ? fmtN(L.w, 2) + ' ' + U.lift : 'Bodyweight') + ' × ' + L.r + (rp.sec ? ' s' : '') + '</span>' +
-        (L.rir != null ? '<small>RIR ' + L.rir + '</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + (!L.wu && was[n - 1] ? '<span class="was">' + setTxt(was[n - 1]) + '</span>' : '') + '</button></li>'; }).join('');
+        (L.rir != null ? '<small>' + L.rir + ' left</small>' : '') + (L.ss ? '<small class="ssb">superset</small>' : '') + (prs.has(x.i) ? '<span class="pr">PR</span>' : '') + (!L.wu && was[n - 1] ? '<span class="was">' + setTxt(was[n - 1]) + '</span>' : '') + '</button></li>'; }).join('');
     for (let q = done; q < tgt; q++) {
       const nxt = q === done, tg = nxt ? nextTarget(name, r) : null;
       const why = whyTxt(tg, rp);
@@ -1796,7 +1861,7 @@ function renderGym(idx){
       '<div class="cgrid"><label class="cfield"><span>Weight (' + U.lift + ')</span><span class="cstep"><button type="button" data-gact="w-" aria-label="Less weight">' + MINUS_SVG + '</button><input id="gW" type="number" inputmode="decimal" min="0" step="any" placeholder="BW" value="' + esc(gW) + '" aria-label="Weight"><button type="button" data-gact="w+" aria-label="More weight">' + PLUS_SVG + '</button></span></label>' +
       '<label class="cfield"><span>' + (rp.sec ? 'Seconds' : 'Reps' + (rp.txt ? ' (' + esc(rp.txt) + ')' : '')) + '</span><span class="cstep"><button type="button" data-gact="r-" aria-label="One less">' + MINUS_SVG + '</button><input id="gR" type="number" inputmode="numeric" min="1" step="1" placeholder="' + rp.lo + '" value="' + esc(gR) + '" aria-label="' + (rp.sec ? 'Seconds' : 'Reps') + '" enterkeyhint="done"><button type="button" data-gact="r+" aria-label="One more">' + PLUS_SVG + '</button></span></label></div>' +
       (isBarbell(name) ? '<p class="platehint" id="plateHint">' + plateSide(parseFloat(gW)) + '</p>' : '') +
-      '<div class="copts"><span class="clbl">RIR</span><span class="seg sm rirseg">' + [null, 0, 1, 2, 3, 4].map(v => '<button type="button" data-gact="rir" data-v="' + (v == null ? '' : v) + '" aria-pressed="' + (gRir === v) + '">' + (v == null ? '–' : v) + '</button>').join('') + '</span></div>' +
+      '<div class="tank"><span class="clbl">Reps left in the tank?</span><span class="seg sm rirseg">' + [null, 0, 1, 2, 3, 4].map(v => '<button type="button" data-gact="rir" data-v="' + (v == null ? '' : v) + '" aria-pressed="' + (gRir === v) + '">' + (v == null ? '–' : v) + '</button>').join('') + '</span></div>' +
       '<div class="copts"><button class="tog" type="button" data-gact="wu" aria-pressed="' + gWu + '">Warm-up set</button><button class="tog" type="button" data-gact="ss" aria-pressed="' + gSS + '">Superset with next</button></div>' +
       (ed ? '<div class="cbtns"><button class="btn primary" type="button" data-gact="save">Save set</button><button class="btn danger" type="button" data-gact="del">Delete</button><button class="btn" type="button" data-gact="cancel">Cancel</button></div>'
           : '<button class="btn primary cadd" type="button" data-gact="add">Add ' + (gWu ? 'warm-up' : 'set ' + (done + 1)) + '</button>') +
@@ -1938,7 +2003,7 @@ function exHistHtml(name, fromDay){
     '<label class="field">Your notes<textarea data-exf="note" maxlength="140" rows="2" placeholder="Seat 4, pin 6, close grip…">' + esc(c.note) + '</textarea></label>' +
     '<div class="field">Rest after each set<span class="seg sm">' + [60, 90, 120, 150, 180, 240].map(s => '<button type="button" data-exrest="' + s + '" aria-pressed="' + (c.rest === s) + '">' + fmtRest(s) + '</button>').join('') + '</span></div>' +
     (c.r ? '<p class="calc">Working at ' + c.r + ' reps instead of the program\'s range. <button class="lnk" type="button" data-exreps="1">Use the program\'s</button></p>' : '') +
-    (ses.length ? '<p class="rgroup">Recent sessions</p><ul class="rlist">' + ses.slice(0, 6).map(s => '<li><span class="nm">' + fShort.format(parseKey(s.k)) + '</span><span class="pt">' + s.sets.map(setTxt).join(' · ') + '</span></li>').join('') + '</ul>' : '<p class="rnote">No sessions logged yet.</p>') +
+    (ses.length ? '<p class="rgroup">Recent sessions. Tap one to open that day</p><ul class="rlist">' + ses.map(s => '<li><button type="button" class="goday" data-goday="' + s.k + '" data-goex="' + esc(name) + '"><span class="nm">' + fShort.format(parseKey(s.k)) + '</span><span class="pt">' + s.sets.map(setTxt).join(' · ') + '</span>' + CHEV_R + '</button></li>').join('') + '</ul>' : '<p class="rnote">No sessions logged yet.</p>') +
     (canSkip ? '<button class="btn" type="button" data-exskip="1">Skip it today</button>' : '');
 }
 let exSheetName = null;
@@ -2065,14 +2130,15 @@ function paceShift(){
 const fmtPace = spm => mmss((S().units.dist === 'km' ? spm / 1.609344 : spm) * 1000) + ' /' + S().units.dist;
 /* How much slower than 5K pace a race runs, in seconds a mile */
 function raceOff(mi, t){
-  const trail = /Spartan|Trail/i.test(t), alt = /Yosemite/i.test(t), fun = mi < 4 || /Breakers/i.test(t);
+  const own = (S().ra || []).find(r => r.n === t), trail = own ? own.k === 'trail' : /Spartan|Trail/i.test(t), alt = !own && /Yosemite/i.test(t), fun = own ? own.k === 'fun' : mi < 4 || /Breakers/i.test(t);
   return {off:mi > 20 ? 90 : mi > 10 ? 50 + (alt ? 30 : 0) + (trail ? 150 : 0) : fun ? 60 : 25, trail, alt, fun};
 }
 function runTarget(run, d, title){
   if (!run || !run.dist) return null;
   const P = curve5k(paceWeek(d)) + paceShift(), k = run.kind, note = run.note || '', t = title || '';
   if (k === 'Race') {
-    const mi = run.dist, {off, trail, fun} = raceOff(mi, t), pace = P + off;
+    const mi = run.dist, {off, trail, fun} = raceOff(mi, t), pace = P + off, own = S().season ? seasonRaces().find(r => r.d === key(d) && r.g && r.mi === mi) : null;
+    if (own) return {time:own.g, pace:own.g / mi, label:'Your goal'};
     return {time:mi * pace, pace, label:fun ? 'Fun-run goal' : trail ? 'Rough goal (run by effort)' : 'Goal finish'};
   }
   if (/uphill/.test(note)) return {time:run.dist * (P + 120), pace:P + 120, label:'About', rep:'Hills by effort: hard up, easy down'};
@@ -2223,18 +2289,16 @@ function renderStat(){ renderStrip(); renderNext(); renderStreak(); }
 const CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function nextInfo(){
   const d = cur, p = planFor(d), r = peek(d) || blankRec(), ls = liftStatus(d), rs = runStatus(d);
-  if (p.ex.length && !ls.fin) {
-    const it = gymPlan(d, r).find(x => setsDone(x.n, r) < x.s); if (!it) return null;
-    return {go:'secLift', ex:it.n, label:'Next', title:it.n, sub:it.s + ' × ' + it.r};
-  }
-  if (p.run && p.run.dist && rs.dist < p.run.dist * 0.95) { const tg = runTarget(p.run, d, p.title), pt = tg ? tgtLine(tg) : ''; return {go:'secRun', label:'Next', title:p.run.kind + ', ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? pt : 'Start the run timer when you head out'}; }
+  const lift = () => { if (!p.ex.length || ls.fin) return null; const it = gymPlan(d, r).find(x => setsDone(x.n, r) < x.s); return it ? {go:'secLift', ex:it.n, label:'Next', title:it.n, sub:it.s + ' × ' + it.r} : null; };
+  const run = () => { if (!(p.run && p.run.dist && rs.dist < p.run.dist * 0.95)) return null; const tg = runTarget(p.run, d, p.title), pt = tg ? tgtLine(tg) : ''; return {go:'secRun', label:'Next', title:p.run.kind + ', ' + fmtDist(p.run.dist), sub:rs.dist ? fmtDist(rs.dist) + ' logged so far' : r.so >= 4 ? 'Legs are sore: halve it or walk it' : pt ? pt : 'Start the run timer when you head out'}; };
+  const go = runFirst(p) ? run() || lift() : lift() || run(); if (go) return go;
   const left = p.rec.filter((_, i) => !(r.rec && r.rec[i])).length;
   if (left) return {go:'secRec', label:'Next', title:'Recovery', sub:p.rec.filter((_, i) => !(r.rec && r.rec[i])).slice(0, 2).join(', ') + (left > 2 ? ' and ' + (left - 2) + ' more' : '')};
   if (p.ex.length || p.run || p.rec.length) return {ok:true, label:'All done today', title:p.title.split(' + ')[0] + ' is in the log', sub:'Tomorrow: ' + planFor(addDays(d, 1)).title};
   return null;
 }
 function renderNext(){
-  const el = $('#tNext'), p = planFor(cur), first = p.ex.length ? 'secLift' : p.run ? 'secRun' : 'secRec';
+  const el = $('#tNext'), p = planFor(cur), first = runFirst(p) ? 'secRun' : p.ex.length ? 'secLift' : p.run ? 'secRun' : 'secRec';
   /* The first section sits right below, so only point at what comes after it */
   let n = same(cur, TODAY) ? nextInfo() : null; if (n && n.go === first) n = null;
   el.hidden = !n; if (!n) return;
@@ -2292,6 +2356,7 @@ function renderToday(){
   $('#tNote').textContent = p.note; $('#tNoteBtn').hidden = !p.note; showNote(/^(Race week|Just after|Lighter legs|Back from)/.test(p.note || ''));
   { const nr = S().season ? nextRace(d) : null, n = nr ? dayDiff(d, parseKey(nr.d)) : 0, el = $('#tRace'); el.hidden = !(n >= 1 && n <= 14); if (!el.hidden) el.textContent = nr.n + (n === 1 ? ' is tomorrow' : ' in ' + n + ' days'); }
   runOpen = false;
+  { const L = $('#secLift'), R = $('#secRun'), rf = runFirst(p); if (rf !== !!(R.compareDocumentPosition(L) & 4)) { if (rf) L.before(R); else R.before(L); } }
   if (ckOpen !== 'pr') ckOpen = ''; renderChecks(); renderMiss(); renderBkNudge(); renderTools(); computeAuto(); applyFolds();
   renderStat(); renderGym(); renderRun(); renderRec();
   $('#dpLabel').textContent = (wk >= 1 ? 'Week ' + wk + ', ' : 'Before week 1, ') + fMD.format(d);
@@ -2364,16 +2429,17 @@ function dayLine(d){
   if (rs.dist) add(fmtDist(rs.dist) + (rs.sec ? ' at ' + paceTxt(rs.dist, rs.sec) : ''), !rs.plan || rs.dist >= rs.plan * 0.95 ? 'ok' : '');
   else if (rs.plan) { const tg = runTarget(p.run, d, p.title); add(fmtDist(rs.plan) + (tg ? ', about ' + mmss(tg.time * 1000) : '')); }
   if (!out.length && p.rec.length) { const n = p.rec.filter((_, i) => r.rec && r.rec[i]).length; add(n ? n + ' of ' + p.rec.length + ' recovery items' : p.rec.length + (p.rec.length === 1 ? ' recovery item' : ' recovery items'), n === p.rec.length ? 'ok' : ''); }
+  if (runFirst(p) && ls.tgt && rs.plan && out.length > 1) out.push(out.splice(out.length - 2, 1)[0]); /* the run leads on a run day */
   return out.join('');
 }
 let wkMode = 'week';
 /* The whole season as a road: one bar a week, pale for planned miles and solid for run, with every race where it falls */
 function renderSeason(){
-  const from = weekStartOf(parseKey(SEASON_START)), races = seasonRaces(), to = weekStartOf(parseKey(races[races.length - 1].d)), rows = [], off0 = Math.round(dayDiff(START(), from) / 7);
+  const from = weekStartOf(parseKey(SEASON_START)), races = seasonRaces(), end0 = addDays(from, 7 * (SEASON_HALF.length - 1)), lastR = races.length ? weekStartOf(parseKey(races[races.length - 1].d)) : end0, to = lastR > end0 ? lastR : end0, rows = [], off0 = Math.round(dayDiff(START(), from) / 7);
   for (let i = 0, ws = from; ws <= to; i++, ws = addDays(ws, 7)) { const end = addDays(ws, 6); let ran = 0; for (let j = 0; j < 7; j++) { const x = peek(addDays(ws, j)); if (x && x.run && x.run.dist) ran += x.run.dist; }
     rows.push({ws, end, off:off0 + i, plan:weekRunPlan(ws).t, ran, race:races.filter(r => r.d >= key(ws) && r.d <= key(end))}); }
   const mx = Math.max(...rows.map(r => Math.max(r.plan, r.ran))), tot = rows.reduce((a, r) => a + r.plan, 0), ran = rows.reduce((a, r) => a + r.ran, 0), fMo = new Intl.DateTimeFormat('en-US', {month:'short'}); let mo = '';
-  $('#wkTitle').textContent = 'Season'; $('#wkLabel').textContent = races.length + ' races in ' + rows.length + ' weeks. ' + fmtN(distIn(ran), 0) + ' of ' + fmtN(distIn(tot), 0) + ' ' + S().units.dist + ' run.';
+  $('#wkTitle').textContent = 'Season'; $('#wkLabel').textContent = (races.length ? races.length + (races.length === 1 ? ' race in ' : ' races in ') : 'No races in ') + rows.length + ' weeks. ' + fmtN(distIn(ran), 0) + ' of ' + fmtN(distIn(tot), 0) + ' ' + S().units.dist + ' run.';
   $('#wkSeason').innerHTML = rows.map(r => { const m = fMo.format(addDays(r.ws, 3)), now = TODAY >= r.ws && TODAY <= r.end, lab = m !== mo ? m : ''; mo = m;
     return '<button type="button" class="srow' + (now ? ' now' : '') + (r.end < TODAY ? ' past' : '') + '" data-off="' + r.off + '" aria-label="Week of ' + fMD.format(r.ws) + ', ' + fmtDist(Math.round(r.plan * 10) / 10) + ' planned"><span>' + lab + '</span><span class="sbar"><i style="width:' + (r.plan / mx * 100).toFixed(1) + '%"></i>' + (r.ran ? '<u style="width:' + (r.ran / mx * 100).toFixed(1) + '%"></u>' : '') + '</span><em>' + (now || r.plan === mx ? fmtN(distIn(r.plan), 0) + ' ' + S().units.dist : '') + '</em></button>' +
       r.race.map(x => { const n = dayDiff(TODAY, parseKey(x.d)), done = n < 0, rr = done && peek(parseKey(x.d)); return '<button type="button" data-race="' + x.d + '" class="srace' + (x.a ? ' key' : '') + (done ? ' done' : '') + '"><span class="sdate"><small>' + fMo.format(parseKey(x.d)) + '</small><b>' + parseKey(x.d).getDate() + '</b></span><span><b>' + esc(x.n) + '</b><small>' + fmtDist(x.mi) + (done ? (rr && rr.run && rr.run.sec ? ', finished in ' + mmss(rr.run.sec * 1000) : '') : n === 0 ? ', today' : ', in ' + (n < 14 ? n + ' days' : Math.round(n / 7) + ' weeks')) + '</small></span>' + CHEV_R + '</button>'; }).join(''); }).join('');
@@ -2396,7 +2462,7 @@ function renderWeek(){
   let lt = 0, ld = 0, rp = 0, rd = 0, sets = 0;
   for (const d of days) {
     const p = planFor(d), r = peek(d) || blankRec(), ls = liftStatus(d), rs = runStatus(d);
-    if (p.ex.length) { lt++; if (ls.fin) ld++; }
+    if (liftDay(p)) { lt++; if (ls.fin) ld++; }
     rp += rs.plan; rd += rs.dist;
     sets += r.lifts.filter(wkSets).length;
   }
@@ -2465,7 +2531,8 @@ function raceWeeks(r){
   const rd = parseKey(r.d), last = weekStartOf(rd), from = weekStartOf(parseKey(SEASON_START)), out = [];
   for (let i = 17; i >= 0; i--) {
     const ws = addDays(last, -7 * i); if (ws < from) continue; const o = {ws, end:addDays(ws, 6), plan:0, ran:0, day:null, kind:''};
-    for (let j = 0; j < 7; j++) { const d = addDays(ws, j); if (d >= rd) break; const p = planFor(d).run, x = peek(d); if (p && p.dist > o.plan) { o.plan = p.dist; o.day = d; o.kind = p.kind; } if (x && x.run && x.run.dist) o.ran = Math.max(o.ran, x.run.dist); }
+    const runs = []; for (let j = 0; j < 7; j++) { const d = addDays(ws, j); if (d >= rd) break; const p = planFor(d).run, x = peek(d); if (p && p.dist > o.plan) { o.plan = p.dist; o.day = d; o.kind = p.kind; } if (x && x.run && x.run.dist) runs.push({m:x.run.dist, long:!!(p && /Long/.test(p.kind))}); }
+    for (const q of runs) if (q.long || q.m >= o.plan * 0.75) o.ran = Math.max(o.ran, q.m); /* an easy run doesn't stand in for the long one */
     if (o.plan) out.push(o);
   }
   return out;
@@ -2488,17 +2555,17 @@ function shapeNow(){
 function raceVerdict(r, wks, longest, n){
   const done = wks.filter(w => w.end < TODAY || w.ran >= w.plan * 0.9).slice(-4), hit = done.filter(w => w.ran >= w.plan * 0.9).length, e = easyPace(), gap = e ? e - planEasy(TODAY) : null;
   const next = wks.find(w => w.day >= TODAY && w.ran < w.plan * 0.9), when = next ? fmtDist(next.plan) + ' on ' + fShort.format(next.day) : '';
-  const pace = gap == null ? '' : Math.abs(gap) <= 5 ? 'Easy pace is right on plan.' : 'Easy pace is ' + perMi(gap) + (gap < 0 ? ' ahead of' : ' behind') + ' plan.';
-  if (!done.length) return {st:'new', head:'Just starting', txt:(next ? 'First long run: ' + when + '. ' : '') + pace};
+  const V = o => (o.nx = when, o), pace = gap == null ? '' : Math.abs(gap) <= 5 ? 'Easy pace is right on plan.' : 'Easy pace is ' + perMi(gap) + (gap < 0 ? ' ahead of' : ' behind') + ' plan.';
+  if (!done.length) return V({st:'new', head:'Just starting', txt:(next ? 'First long run: ' + when + '. ' : '') + pace});
   const of = hit + ' of the last ' + (done.length === 1 ? 'long run' : done.length + ' long runs') + ' done. ';
   const taper = 'There is no fitness left to gain before race day, so keep runs easy and arrive rested.';
   if (done.length - hit >= 2 || !hit) {
-    if (n <= 14) return {st:'late', head:'Short on long runs', txt:of + taper};
+    if (n <= 14) return V({st:'late', head:'Short on long runs', txt:of + taper});
     const safe = Math.round(Math.max(2, longest * 1.2, longest + 0.5) * 4) / 4;
-    return {st:'late', head:'Behind on long runs', txt:(done.length === 1 ? 'The last long run was missed. ' : of) + (next ? (next.plan > safe + 0.25 ? 'Don\'t jump straight to ' + fmtDist(next.plan) + ' on ' + fShort.format(next.day) + ': run about ' + fmtDist(safe) + ' and build from there.' : 'Don\'t double up to catch up. Just run the next one: ' + when + '.') : '')};
+    return V({st:'late', head:'Behind on long runs', txt:(done.length === 1 ? 'The last long run was missed. ' : of) + (next ? (next.plan > safe + 0.25 ? 'Don\'t jump straight to ' + fmtDist(next.plan) + ' on ' + fShort.format(next.day) + ': run about ' + fmtDist(safe) + ' and build from there.' : 'Don\'t double up to catch up. Just run the next one: ' + when + '.') : '')});
   }
-  if (gap != null && gap > 15) return {st:'late', head:'Distance on track, pace behind', txt:of + pace + ' ' + (n <= 14 ? taper : 'Keep the easy runs easy and don\'t skip the hard one.')};
-  return {st:'ok', head:'On track', txt:(done.length === 1 ? 'The last long run is done. ' : of) + (pace || 'Time an easy run to compare your pace with the plan.')};
+  if (gap != null && gap > 15) return V({st:'late', head:'Distance on track, pace behind', txt:of + pace + ' ' + (n <= 14 ? taper : 'Keep the easy runs easy and don\'t skip the hard one.')});
+  return V({st:'ok', head:'On track', txt:(done.length === 1 ? 'The last long run is done. ' : of) + (pace || 'Time an easy run to compare your pace with the plan.')});
 }
 /* Checkpoints and gels worked back from the goal. The race plan shows them and race mode runs on them */
 function raceSplits(r){
@@ -2536,12 +2603,12 @@ function raceCues(t){
 function openRacePlan(r){
   const rd = parseKey(r.d), {trail, fun} = raceOff(r.mi, r.n), {T0, slow, p0, p1, cps, gels, at} = raceSplits(r);
   const m = String(r.t || '').match(/(\d+):(\d+) (AM|PM)/), st = m ? (Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2]) : null, clock = x => { x = (x + 1440) % 1440; const h = Math.floor(x / 60); return (h % 12 || 12) + ':' + pad(x % 60) + (h < 12 ? ' AM' : ' PM'); }, n = dayDiff(TODAY, rd);
-  openExSheet(r.n, '<div class="rpgoal"><span><small>' + (trail || fun ? 'Rough time' : 'Goal') + '</small><b>' + mmss(Math.round(T0 / 60) * 60000).replace(/:00$/, T0 >= 3600 ? '' : ':00') + '</b></span><span><small>Pace</small><b>' + fmtPace(T0 / r.mi) + '</b></span><span><small>' + fShort.format(rd) + '</small><b>' + (n < 1 ? 'Today' : n < 14 ? n + ' days' : Math.round(n / 7) + ' weeks') + '</b></span></div>' +
+  openExSheet(r.n, '<div class="rpgoal"><span><small>' + (r.g ? 'Your goal' : trail || fun ? 'Rough time' : 'Goal') + '</small><b>' + mmss(Math.round(T0 / 60) * 60000).replace(/:00$/, T0 >= 3600 ? '' : ':00') + '</b></span><span><small>Pace</small><b>' + fmtPace(T0 / r.mi) + '</b></span><span><small>' + fShort.format(rd) + '</small><b>' + (n < 1 ? 'Today' : n < 14 ? n + ' days' : Math.round(n / 7) + ' weeks') + '</b></span></div>' +
     '<p class="calc">' + esc(r.note) + '</p>' +
     '<p class="rgroup">' + (trail ? 'Checkpoints (hills will move these)' : 'Checkpoints') + '</p><ol class="rpcp">' + cps.map(([q, l], i) => '<li' + (i === cps.length - 1 ? ' class="fin"' : '') + '><i style="width:' + (q / r.mi * 100).toFixed(1) + '%"></i><span>' + l + '</span><b>' + mmss(at(q) * 1000) + '</b></li>').join('') + '</ol>' +
     (slow ? '<p class="calc">First two miles at ' + fmtPace(p0) + ', then settle at ' + fmtPace(p1) + '.</p>' : '') +
     (gels.length ? '<p class="rgroup">Fuel</p><div class="rpgel">' + gels.map(x => '<span><b>' + mmss(x * 60000).replace(/:00$/, x >= 60 ? '' : ' min') + '</b><small>gel + water</small></span>').join('') + '</div><p class="calc">Use only what you have practiced on long runs.</p>' : '') +
-    (st != null ? '<p class="rgroup">Race morning</p><ul class="rlist">' + [[st - 150, 'Breakfast you know works'], [st - 60, 'Arrive, bib on, bathroom line'], [st - 15, fun ? 'Easy walk to warm up' : 'Brisk walk, then two short jogs'], [st, 'Start']].map(([x, l]) => '<li><span class="nm">' + l + '</span><span class="pt"><b>' + clock(x) + '</b></span></li>').join('') + '</ul>' : ''));
+    (st != null ? '<p class="rgroup">Race morning</p><ul class="rlist">' + [[st - 150, 'Breakfast you know works'], [st - 60, 'Arrive, bib on, bathroom line'], [st - 15, fun ? 'Easy walk to warm up' : 'Brisk walk, then two short jogs'], [st, 'Start']].map(([x, l]) => '<li><span class="nm">' + l + '</span><span class="pt"><b>' + clock(x) + '</b></span></li>').join('') + '</ul>' : '') + (r.id && n >= 0 ? '<button class="btn offgo" type="button" data-redit="' + r.id + '">Edit race</button>' : ''));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-race]'); if (b) { const r = seasonRaces().find(x => x.d === b.dataset.race); if (r) openRacePlan(r); } });
 let rdPick = null;
@@ -2549,7 +2616,7 @@ function renderRace(){
   const box = $('#pRace'), r = S().season ? seasonRaces().find(x => x.a && x.d >= key(TODAY)) : null; box.hidden = !r; raceNow = null; if (!r) return;
   const rd = parseKey(r.d), n = dayDiff(TODAY, rd), wks = raceWeeks(r), now = wks.findIndex(w => TODAY >= w.ws && TODAY <= w.end), peak = Math.max(0, ...wks.map(w => w.plan));
   let longest = 0; for (let i = 0; i <= 56; i++) { const x = peek(addDays(TODAY, -i)); if (x && x.run && x.run.dist) longest = Math.max(longest, x.run.dist); }
-  const v = raceVerdict(r, wks, longest, n), sh = shapeNow(), ro = raceOff(r.mi, r.n), goal = runTarget({kind:'Race', dist:r.mi}, rd, r.n), gapE = 105 - ro.off; raceNow = {n, st:v.st};
+  const v = raceVerdict(r, wks, longest, n), sh = shapeNow(), ro = raceOff(r.mi, r.n), goal = runTarget({kind:'Race', dist:r.mi}, rd, r.n), gapE = 105 - ro.off; raceNow = {n, st:v.st, line:n < 1 ? 'Race day' : v.nx ? 'Next long run: ' + v.nx : v.head};
   $('#pRaceName').textContent = r.n;
   $('#pRaceSub').textContent = fShort.format(rd) + ', ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? n + ' days away' : Math.round(n / 7) + ' weeks away') + '. ' + fmtDist(r.mi) + '.';
   const mx = Math.max(r.mi, peak, ...wks.map(w => w.ran)), H = 84, bar = x => (x / mx * H).toFixed(1) + 'px', iPk = wks.findIndex(w => w.plan === peak);
@@ -2568,7 +2635,7 @@ function renderRace(){
   h += '<button class="btn small rpbtn" type="button" data-race="' + r.d + '">Open race plan</button><p class="calc rdhow">' + (!sh ? 'Log the time on an easy or long run to get a finish estimate.' : sh.from ? 'The finish at your pace now is worked out from your ' + esc(sh.from) + '.' : 'The finish at your pace now is ' + perMi(gapE) + (gapE >= 0 ? ' faster' : ' slower') + ' than your easy pace, the same gap your targets use.') + (sh ? ' It counts on the long runs getting done.' : '') + '</p>' +
     '<details class="rdtab"><summary>Week by week</summary><table><thead><tr><th>Week of</th><th>Planned</th><th>Longest</th></tr></thead><tbody>' + wks.map((w, i) => '<tr' + (i === now ? ' class="now"' : '') + '><td>' + fMD.format(w.ws) + '</td><td>' + fmtDist(w.plan) + '</td><td>' + (w.ran ? fmtDist(w.ran) : w.end < TODAY ? 'none' : '') + '</td></tr>').join('') + '</tbody></table></details>';
   const wasOpen = $('#pRaceBox .rdtab') && $('#pRaceBox .rdtab').open; $('#pRaceBox').innerHTML = h; if (wasOpen) $('#pRaceBox .rdtab').open = true;
-  const say = i => { const w = wks[i]; $('#rdOut').innerHTML = !w ? '<b>' + fmtDist(r.mi) + '</b> on race day' : '<b>' + (w.ran ? fmtDist(w.ran) + ' run' : w.end < TODAY ? 'Not logged' : fmtDist(w.plan)) + '</b> ' + (w.ran || w.end < TODAY ? 'of ' + fmtDist(w.plan) + ' planned' : 'planned') + ', ' + (i === now ? 'this week' : 'week of ' + fMD.format(w.ws)); };
+  const say = i => { const w = wks[i]; $('#rdOut').innerHTML = !w ? '<b>' + fmtDist(r.mi) + '</b> on race day' : '<b>' + (w.ran ? fmtDist(w.ran) + ' run' : w.end < TODAY ? 'No long run' : fmtDist(w.plan)) + '</b> ' + (w.ran ? 'of ' + fmtDist(w.plan) + ' planned' : w.end < TODAY ? 'logged, ' + fmtDist(w.plan) + ' planned' : 'planned') + ', ' + (i === now ? 'this week' : 'week of ' + fMD.format(w.ws)); };
   say(rdPick);
   $('#pRaceBox .lrbars').onclick = e => { const b = e.target.closest('[data-rd]'); if (!b) return; rdPick = Number(b.dataset.rd); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); say(rdPick); };
   if (pts.length >= 2) wirePace(ew);
@@ -2600,6 +2667,47 @@ function wirePace(ew){
 }
 
 /* ================= progress ================= */
+/* Each section folds to its name and one line. What you open stays open */
+const PF = {pRace:'', pnBw:'Bodyweight', pnPro:'Protein', pnRun:'Running', pnVol:'Sets per muscle', pnRec:'Lift records'};
+let pfOpen = (x => Array.isArray(x) ? x.filter(k => k in PF) : [])(lsGet('blocks.pf', []));
+for (const [id, name] of Object.entries(PF)) {
+  const el = $('#' + id), h = el.querySelector('h2'), b = document.createElement('div'); b.className = 'pfb'; b.id = id + 'B'; while (h.nextSibling) b.append(h.nextSibling); el.append(b);
+  h.innerHTML = '<button class="pfh" type="button" data-pfold="' + id + '" aria-controls="' + id + 'B"><span><span class="pft"' + (id === 'pRace' ? ' id="pRaceName"' : '') + '>' + name + '</span><small id="' + id + 'S"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+}
+const pfLine = (id, t, c) => { const el = $('#' + id + 'S'); el.textContent = t; el.className = c || ''; };
+function pfShow(){ for (const id of Object.keys(PF)) { const on = pfOpen.includes(id); $('#' + id + 'B').hidden = !on; $('#' + id).classList.toggle('open', on); $('#' + id + ' .pfh').setAttribute('aria-expanded', on); } }
+pfShow();
+function pfSet(id, on){ pfOpen = pfOpen.filter(x => x !== id).concat(on ? id : []); lsSet('blocks.pf', pfOpen); pfShow(); if (on) renderProgress(); /* charts need their real width */ }
+$('#v-prog').addEventListener('click', e => { const b = e.target.closest('[data-pfold]'); if (b) pfSet(b.dataset.pfold, !pfOpen.includes(b.dataset.pfold)); });
+function pfLines(a, sets, plan){
+  const t = S().protein;
+  if (raceNow) pfLine('pRace', raceNow.line);
+  pfLine('pnBw', bwLine);
+  { let on = 0, hit = 0; for (let i = 0; i < 14; i++) { const r = peek(addDays(TODAY, -i)); if (r && r.pr) { on++; if (r.pr >= t) hit++; } } pfLine('pnPro', on ? 'Goal hit on ' + hit + ' of ' + on + ' logged days' : 'Nothing logged in two weeks'); }
+  { const w = liveShoes().find(x => shoeMi(x) >= 300); const ep = easyPace(); pfLine('pnRun', w ? w.n + ': ' + shoeSay(shoeMi(w)).toLowerCase() : ep ? 'Easy pace ' + fmtPace(ep) + ' lately' : 'Time an easy run to see your pace', w ? 'dn' : ''); }
+  { const l = MUSCLES.map(m => [m, (plan[m] || 0) - sets(m)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]); pfLine('pnVol', boost() ? 'Suggestion: more ' + boost().low + ' sets' : l.length ? 'Most left this week: ' + l.slice(0, 2).map(x => x[0].toLowerCase()).join(' and ') : Object.keys(plan).length ? 'Every muscle done for the week' : 'Nothing planned this week'); }
+  { const l = a.prs[a.prs.length - 1]; pfLine('pnRec', l ? 'Latest: ' + l.ex + ' ' + setTxt(l) : 'Best sets and history for every lift'); }
+}
+/* ---- a few more chest and back sets, after runs that leave the upper body fresh ---- */
+function weekSets(P){ const o = {}; for (const p of P) for (const e of p.ex) { const m = muscleOf(e.n); o[m] = (o[m] || 0) + e.s; for (const x of helpersOf(e.n)) o[x] = (o[x] || 0) + e.s / 2; } return o; }
+function boost(){
+  if (S().nb) return null; const P = program(), w = weekSets(P); if ((w.Chest || 0) >= 8 && (w.Back || 0) >= 11) return null;
+  const all = P.flatMap(p => p.ex), find = (re, m) => all.find(e => re.test(e.n) && muscleOf(e.n) === m) || all.find(e => muscleOf(e.n) === m && COMPOUND.test(e.n)), easy = P.findIndex(p => runFirst(p) && /Easy/.test(p.run.kind)), hard = P.findIndex(p => runFirst(p) && /Interval|Tempo/.test(p.run.kind)), out = [];
+  const add = (i, e, s) => { if (i < 0 || !e || P[i].ex.some(x => exKey(x.n) === exKey(e.n)) || P[i].ex.concat(out.filter(x => x.i === i)).reduce((a, x) => a + (x.s || 0), 0) + s > 8) return false; out.push({i, n:e.n, s, r:e.r}); return true; };
+  if ((w.Chest || 0) < 8) { const e = find(/incline/i, 'Chest'); add(easy, e, 3) || add(hard, e, 3); const i = P.findIndex(p => liftDay(p) && p.ex.some(e => muscleOf(e.n) === 'Chest' && !/incline/i.test(e.n) && e.s < 4)); if (i >= 0) out.push({i, n:P[i].ex.find(e => muscleOf(e.n) === 'Chest' && !/incline/i.test(e.n)).n, more:1}); }
+  if ((w.Back || 0) < 11) { const e = find(/row/i, 'Back'); add(hard, e, 3) || add(easy, e, 3); }
+  if (!out.some(x => x.s)) return null; const Q = JSON.parse(JSON.stringify(P)); for (const x of out) { if (x.more) Q[x.i].ex.find(e => e.n === x.n).s += x.more; else Q[x.i].ex.push({n:x.n, s:x.s, r:x.r}); }
+  const b = weekSets(Q), up = ['Chest', 'Back'].filter(m => (b[m] || 0) > (w[m] || 0)); return {out, P:Q, a:w, b, up, low:up.join(' and ').toLowerCase()};
+}
+function renderBoost(){
+  const b = boost(), el = $('#pBoost'); el.hidden = !b; if (!b) { el.innerHTML = ''; return; } const ch = m => m + ' ' + fmtN(b.a[m] || 0) + ' → <b>' + fmtN(b.b[m] || 0) + '</b>';
+  el.innerHTML = '<div class="boost"><b>A few more ' + b.low + ' sets</b><p>' + (b.up.length > 1 ? 'Both are' : 'It is') + ' light for a V-taper. Run days leave your upper body fresh, so that is where most of it goes:</p><ul>' + b.out.slice().sort((x, y) => x.i - y.i).map(x => '<li><b>' + cycName(x.i) + '</b> ' + (x.more ? 'one more set of ' + esc(x.n) : esc(x.n) + ', ' + x.s + ' × ' + esc(x.r) + ', after the run') + '</li>').join('') + '</ul><p class="boostn">Sets a week: ' + b.up.map(ch).join(', ') + '</p><p class="calc">About 10 more minutes on each run day. They drop out by themselves around key races.</p><div class="btnrow"><button class="btn small primary" type="button" data-boost="add">Add to my plan</button><button class="btn small" type="button" data-boost="no">No thanks</button></div></div>';
+}
+$('#pBoost').addEventListener('click', e => {
+  const q = e.target.closest('[data-boost]'); if (!q) return; const was = S().program ? JSON.parse(JSON.stringify(S().program)) : null, b = boost(), back = () => { S().program = was; delete S().nb; saveSettings(); setView(view); };
+  if (q.dataset.boost === 'add') { if (!b) return; S().program = b.P; } else S().nb = true; saveSettings(); renderProgress(); toast(q.dataset.boost === 'add' ? 'Added to your plan' : 'Okay, hidden', back);
+});
+let bwLine = '';
 function renderProgress(){
   renderRace(); renderBwPanel(); renderPro(); renderShoes();
   const U = S().units, s = START(), curW = Math.floor(dayDiff(s, TODAY) / 7), weeks = [];
@@ -2628,7 +2736,7 @@ function renderProgress(){
   const idx = liftIndex(), list = Object.entries(idx.best).sort((a, b) => b[1].last.localeCompare(a[1].last)), stN = new Map(list.map(([k, b]) => [k, stalled(b.lastName)]));
   $('#pRecMore').hidden = list.length <= 6; $('#pRecMore').textContent = recAll ? 'Show fewer' : 'Show all ' + list.length + ' lifts'; $('#pRec').classList.toggle('cut', list.length > 6);
   $('#pRec').innerHTML = list.length ? (recAll ? list : list.slice(0, 6)).map(([k, b]) => '<li><button type="button" data-hist="' + esc(b.lastName) + '"><span class="nm">' + esc(b.lastName) + '<small>Best ' + setTxt(b) + ' on ' + fMD.format(parseKey(b.k)) + (stN.get(k) ? '. <span class="stl">Stalled for ' + stN.get(k) + ' sessions</span>' : '') + '</small></span>' + (() => { const k = spark(b.lastName); return k.svg + '<span class="pt rv"><b>' + (b.w ? fmtN(b.sc, 0) + ' ' + U.lift : b.r + ' reps') + '</b><small' + (k.ch > 0.5 ? ' class="up"' : '') + '>' + (k.ch == null ? '' : Math.abs(k.ch) <= 0.5 ? 'steady' : (k.ch > 0 ? '+' : '−') + fmtN(Math.abs(k.ch), 0) + '%') + '</small></span>'; })() + '</button></li>').join('') : '<li><span class="rnote">Log a few sets to see records here.</span></li>';
-  renderSum(curW, tot, ptot, [...stN.values()].filter(Boolean).length);
+  renderSum(curW, tot, ptot, [...stN.values()].filter(Boolean).length); renderBoost(); pfLines(weekStats(curW), got, plan);
 }
 /* Protein, last two weeks: a bar a day against the goal. Tap one to read it */
 let proAt = null;
@@ -2659,7 +2767,7 @@ function renderSum(off, tot, ptot, stuck){
 }
 $('#pSum').addEventListener('click', e => {
   const b = e.target.closest('[data-to]'); if (!b) return; 
-  const el = $('#' + b.dataset.to), h = el.querySelector('h2'); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); h.tabIndex = -1; h.focus({preventScroll:true});
+  if (!pfOpen.includes(b.dataset.to)) pfSet(b.dataset.to, true); const el = $('#' + b.dataset.to), h = el.querySelector('.pfh'); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); h.focus({preventScroll:true});
 });
 /* A front and back figure built from blocks. Each muscle fills from the bottom and is full once its planned sets for the week are done */
 const BODY = (() => {
@@ -2728,7 +2836,8 @@ function renderSettings(){
   $('#protT').value = S().protein || '';
   $('#rampSw').innerHTML = segH('data-rgoal', [['off', 'Off'], ['half', 'Half'], ['full', 'Full']], S().season || 'off').replace('class="seg"', 'class="seg sm"'); $('#raceDate').value = S().race || '';
   $('#presetSeg').innerHTML = segH('data-preset', [[4, '3 lifts + 3 runs'], [6, '4 lifts + 3 runs']], S().preset === 6 ? 6 : 4).replace('class="seg"', 'class="seg sm"');
-  $('#raceList').innerHTML = S().season ? '<ul class="racelist">' + seasonRaces().map(r => { const dd = parseKey(r.d), n = dayDiff(TODAY, dd); return '<li' + (n < 0 ? ' class="done"' : '') + '><b>' + esc(fMD.format(dd)) + '</b><span>' + esc(r.n) + ' · ' + fmtDist(r.mi) + '</span><i>' + (n < 0 ? 'done' : n === 0 ? 'today' : n < 14 ? n + ' days' : Math.round(n / 7) + ' wks') + '</i></li>'; }).join('') + '</ul>' : '';
+  $('#raceList').innerHTML = S().season ? '<div class="races">' + seasonRaces().map(r => { const dd = parseKey(r.d), n = dayDiff(TODAY, dd); return '<button type="button" data-re="' + r.id + '"' + (n < 0 ? ' class="done"' : '') + '><b>' + esc(fMD.format(dd)) + '</b><span>' + esc(r.n) + '<small>' + [fmtDist(r.mi), n < 0 ? 'done' : n === 0 ? 'today' : n < 14 ? 'in ' + n + (n === 1 ? ' day' : ' days') : 'in ' + Math.round(n / 7) + ' weeks'].concat(r.g ? ['goal ' + hm(r.g)] : []).join(', ') + '</small></span>' + CHEV_R + '</button>'; }).join('') +
+    RACES.filter(r => ((S().rx || {})[r.d] || {}).x).map(r => '<button type="button" class="done" data-re="' + r.d + '"><b>' + esc(fMD.format(parseKey(r.d))) + '</b><span>' + esc(raceOf(r).n) + '<small>Skipped</small></span>' + CHEV_R + '</button>').join('') + '</div><button class="btn small" type="button" data-re="new">Add a race</button>' : '';
   { const ws = weekStartOf(TODAY), a = weekRunPlan(ws), bits = [];
     if (S().season) { const w = seasonWeek(TODAY), nr = nextRace(TODAY); bits.push((w < 0 ? 'Starts ' + fShort.format(parseKey(SEASON_START)) + '.' : 'Week ' + (w + 1) + ': ' + fmtDist(a.t) + ' of running, long run ' + fmtDist(a.long) + '.') + (nr ? ' Next race: ' + nr.n + ', ' + fShort.format(parseKey(nr.d)) + '.' : ' Season done.'));
       if (S().season === 'full') { let pk = 0; for (let x = 0; x < 40; x++) { const r = weekRunPlan(addDays(ws, x * 7)); if (r.long < 26) pk = Math.max(pk, r.long); } bits.push('Longest training run before Ventura: ' + fmtDist(pk) + ', three weeks out.'); } }
@@ -2749,7 +2858,7 @@ function renderSettings(){
   $('#restBox').innerHTML = '<div class="field">Default rest<span class="seg sm">' + [60, 90, 120, 150, 180].map(s => '<button type="button" data-rest="' + s + '" aria-pressed="' + (S().rest === s) + '">' + fmtRest(s) + '</button>').join('') + '</span></div>' +
     '<p class="calc">Big compound lifts rest at least 2:30. Set rest for one exercise under History in the log.</p>' +
     '<div class="urow"><span>Start rest after each set</span>' + swH('swAuto', S().autoRest, 'Start rest after each set') + '</div>' +
-    '<div class="urow"><span>Notify when rest ends</span>' + swH('swNotify', S().notify, 'Notify when rest ends') + '</div>' + lockHtml();
+    lockHtml();
   $('#apBox').innerHTML = '<div class="urow"><span>Mode</span>' + segH('data-mode', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme.mode) + '</div>' +
     '<div class="urow"><span>Accent</span><span class="swatches">' + ACCENTS.map(([v, l, c]) => '<button type="button" data-accent="' + v + '" aria-pressed="' + (theme.accent === v) + '" aria-label="' + l + '" style="background:' + c + '"></button>').join('') + '</span></div>';
   renderSync(); renderBackup();
@@ -2764,18 +2873,17 @@ $('#v-set').addEventListener('click', async e => {
   else if (t.dataset.rgoal) { const g = t.dataset.rgoal; S().season = g === 'half' || g === 'full' ? g : ''; S().k5 = ''; S().ramp = ''; saveSettings(); renderSettings(); toast(g === 'full' ? 'Training for the Ventura Marathon' : g === 'half' ? 'Training for the Ventura Half' : 'Runs back to the base plan'); }
   else if (t.dataset.preset) { const v = Number(t.dataset.preset) === 4 ? 4 : 6; if (v === (S().preset === 6 ? 6 : 4) && !S().program) return; const had = !!S().program; S().preset = v; S().program = null; S().ov = {}; saveSettings(); renderSettings(); toast((v === 6 ? 'Four lifts, three runs a week' : 'Three lifts, three runs a week') + (had ? '. Your program edits were reset.' : '')); }
   else if (t.id === 'swAuto') { S().autoRest = !S().autoRest; saveSettings(); renderSettings(); }
-  else if (t.id === 'swLock') lockToggle();
+  else if (t.dataset.lock === 'on') lockToggle();
   else if (t.dataset.lock === 'test') lockTest();
   else if (t.dataset.lock === 'check') lockCheck();
   else if (t.dataset.lock === 'sql') { try { await navigator.clipboard.writeText(ALERT_SQL); toast('Alert script copied'); } catch (x) { toast('Couldn\'t copy. Try again.'); } }
-  else if (t.id === 'swNotify') {
-    if (!S().notify) {
-      if (!canNotify()) { toast('This browser can\'t show notifications. Add the app to your Home Screen first.'); return; }
-      let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (x) {} }
-      if (p !== 'granted') { toast('Notifications are blocked. Allow them in your phone settings.'); return; }
-      S().notify = true;
-    } else S().notify = false;
-    saveSettings(); renderSettings();
+  else if (t.id === 'swAlert') {
+    if ((push.on && sync) || S().notify) { if (push.on) { push.on = false; savePush(); dropAlert(); dropCues(timers.run); } pushNote = ''; S().notify = false; saveSettings(); renderSettings(); return; }
+    if (sync && canPush()) { await lockToggle(); if (push.on || pushSetup) return; }
+    if (!canNotify()) { toast('This browser can\'t show notifications. Add the app to your Home Screen first.'); return; }
+    let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (x) {} }
+    if (p !== 'granted') { toast('Notifications are blocked. Allow them in your phone settings.'); return; }
+    S().notify = true; saveSettings(); renderSettings();
   }
   else if (t.dataset.mode) { theme.mode = t.dataset.mode; lsSet(THEME_KEY, theme); applyTheme(); renderSettings(); }
   else if (t.dataset.accent) { theme.accent = t.dataset.accent; lsSet(THEME_KEY, theme); applyTheme(); renderSettings(); }
@@ -2830,7 +2938,7 @@ function closeEditor(){ $('#setMain').hidden = false; $('#editor').hidden = true
 /* The menu shows what each setting is now, so most checks need no extra tap */
 const SET_DESC = {
   'Program':() => (S().program ? 'Your edited program' : S().preset === 6 ? '4 lifts + 3 runs' : '3 lifts + 3 runs') + (S().goal ? ', goal ' + fmtN(S().goal, 1) + ' ' + S().units.body : '') + (S().protein ? ', ' + S().protein + ' g protein' : ''),
-  'Run goal':() => S().season ? raceOf(RACES[4]).n + ' and ' + (RACES.length - 1) + ' more races' : 'Off',
+  'Run goal':() => { const l = seasonRaces().filter(r => r.d >= key(TODAY)); return !S().season ? 'Off' : l.length ? l[0].n + (l.length > 1 ? ' and ' + (l.length - 1) + ' more' : '') : 'No races left'; },
   'Units':() => S().units.lift + ', ' + (S().units.dist === 'km' ? 'km' : 'miles') + ', bodyweight in ' + S().units.body,
   'Rest timer':() => fmtRest(S().rest) + (S().autoRest ? ', starts after each set' : ', started by hand'),
   'Appearance':() => ({system:'Auto', light:'Light', dark:'Dark'}[theme.mode] || 'Auto') + ', ' + (ACCENTS.find(a => a[0] === theme.accent) || ACCENTS[0])[1].toLowerCase(),
@@ -2844,6 +2952,16 @@ $('#setMenu').addEventListener('click', e => { const b = e.target.closest('[data
 $('#setBack').addEventListener('click', () => { setSec = null; applySetSec(); window.scrollTo(0, 0); });
 $('#openEditor').addEventListener('click', () => openEditor());
 $('#edBack').addEventListener('click', () => { closeEditor(); renderSettings(); window.scrollTo(0, 0); });
+/* With a race plan on, its runs grow and taper by themselves. Your own run replaces that on this day, every week */
+const planned = i => !!((S().season || S().k5 || S().ramp) && presetProgram()[i].run);
+function thisWeekRun(i){ const d = weekKeys(TODAY).map(parseKey).find(x => planIdx(x) === i), p = d && planBase(d); return p && p.run && !isRace(p) ? p : program()[i]; }
+function runEdHtml(p, U){
+  const pl = planned(edDay), own = !!(p.run && p.run.own) || (pl && !p.run), follow = pl && !own; let h = pl ? '<div class="seg runby"><button type="button" data-runby="plan" aria-pressed="' + follow + '">Race plan</button><button type="button" data-runby="own" aria-pressed="' + !follow + '">My own</button></div>' : '';
+  if (follow) { const w = thisWeekRun(edDay); return h + '<p class="runwk"><b>This week: ' + esc(w.run.kind.toLowerCase()) + ', ' + fmtDist(w.run.dist) + '</b><span>The distance and details change every week as you build toward your races.</span></p>'; }
+  h += '<label class="field">Type<select class="inp" data-pr="kind"><option value="">No run</option>' + RUN_KINDS.map(k => '<option' + (p.run && p.run.kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></label>' +
+    (p.run ? '<label class="field">Distance (' + U + ')<input class="inp" data-pr="dist" type="number" inputmode="decimal" min="0" step="any" value="' + (p.run.dist ? distIn(p.run.dist) : '') + '"></label><label class="field">Details (one step per line, like "Main set: 6 × 400 m")<textarea data-pr="note" rows="3" maxlength="300">' + esc(p.run.note) + '</textarea></label>' : '');
+  return h + (pl ? '<p class="calc">The same every week, race weeks included. Switch back to Race plan any time.</p>' : '');
+}
 function renderEditor(){
   const p = program()[edDay], U = S().units.dist;
   $('#edDays').innerHTML = DAY_NAMES.map((_, i) => '<button type="button" data-ed="' + i + '" aria-pressed="' + (i === edDay) + '">' + cycName(i).slice(0, 3) + '</button>').join('');
@@ -2857,8 +2975,7 @@ function renderEditor(){
       '<div class="btnrow"><button class="btn small" type="button" data-padd="1">Add exercise</button>' + (p.ex.length > 1 ? '<button class="btn small" type="button" data-psort="1">Move last to top</button>' : '') + '</div>' +
       '<p class="calc">Reps can be a range (8–10), a number (10), seconds (45s) or a note (10 each side).</p></div></div>' +
     '<div class="sgroup"><h2>Run</h2><div class="sbox">' +
-      '<label class="field">Type<select class="inp" data-pr="kind"><option value="">No run</option>' + RUN_KINDS.map(k => '<option' + (p.run && p.run.kind === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></label>' +
-      (p.run ? '<label class="field">Distance (' + U + ')<input class="inp" data-pr="dist" type="number" inputmode="decimal" min="0" step="any" value="' + (p.run.dist ? distIn(p.run.dist) : '') + '"></label><label class="field">Details (one step per line, like "Main set: 6 × 400 m")<textarea data-pr="note" rows="3" maxlength="300">' + esc(p.run.note) + '</textarea></label>' : '') +
+      runEdHtml(p, U) +
     '</div></div>' +
     '<div class="sgroup"><h2>Recovery checklist</h2><div class="sbox"><label class="field">One item per line<textarea data-pf="rec" rows="3">' + esc(p.rec.join('\n')) + '</textarea></label></div></div>' +
     '<div class="btnrow" style="margin-top:18px"><button class="btn small" type="button" id="edResetDay">Reset ' + cycName(edDay) + ' to the original plan</button><button class="btn small danger" type="button" id="edResetAll">Reset whole program</button></div>';
@@ -2867,6 +2984,7 @@ $('#editor').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ed) { edDay = Number(b.dataset.ed); renderEditor(); return; }
   const P = () => editProgram()[edDay];
+  if (b.dataset.runby) { const x = P(); if (b.dataset.runby === 'plan') x.run = JSON.parse(JSON.stringify(presetProgram()[edDay].run)); else if (!(x.run && x.run.own)) { const w = thisWeekRun(edDay).run; x.run = {kind:w.kind, dist:w.dist, note:w.note || '', own:true}; } saveSettings(); renderEditor(); toast(b.dataset.runby === 'plan' ? 'Following the race plan' : 'Your own run, every ' + cycName(edDay)); return; }
   if (b.dataset.pdel) { P().ex.splice(Number(b.dataset.pdel), 1); saveSettings(); renderEditor(); }
   else if (b.dataset.padd) { P().ex.push({n:'New exercise', s:3, r:'8–12'}); saveSettings(); renderEditor(); const ins = $('#edBody').querySelectorAll('[data-pe="n"]'); const l = ins[ins.length - 1]; if (l) { l.focus(); l.select(); } }
   else if (b.dataset.psort) { const x = P().ex.pop(); P().ex.unshift(x); saveSettings(); renderEditor(); }
@@ -2878,7 +2996,7 @@ $('#editor').addEventListener('change', e => {
   if (t.dataset.pf) { if (t.dataset.pf === 'rec') P.rec = t.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8); else P[t.dataset.pf] = t.value.trim(); }
   else if (t.dataset.pe) { const x = P.ex[Number(t.dataset.i)]; if (!x) return; if (t.dataset.pe === 's') x.s = Math.min(10, Math.max(1, parseInt(t.value, 10) || 3)); else if (t.dataset.pe === 'n') { if (!t.value.trim()) return; x.n = t.value.trim(); } else x.r = t.value.trim() || '8–12'; }
   else if (t.dataset.pr) {
-    if (t.dataset.pr === 'kind') { if (!t.value) P.run = null; else P.run = Object.assign({dist:0, note:''}, P.run || {}, {kind:t.value}); saveSettings(); renderEditor(); return; }
+    if (t.dataset.pr === 'kind') { if (!t.value) P.run = null; else P.run = Object.assign({dist:0, note:''}, P.run || {}, {kind:t.value}, S().season || S().k5 || S().ramp ? {own:true} : {}); saveSettings(); renderEditor(); return; }
     if (!P.run) return;
     if (t.dataset.pr === 'dist') { const v = parseFloat(t.value); P.run.dist = v > 0 ? distOut(v) : 0; } else P.run.note = t.value.trim();
   }
@@ -3228,15 +3346,15 @@ function tickCues(t, now){
 }
 /* Settings: turn on, set up the database once, and prove it works with a real alert */
 function lockHtml(){
-  let h = '<div class="urow"><span>Alerts with the phone locked<small>End of rest, and jog/walk cues on runs</small></span>' + swH('swLock', push.on, 'Alerts with the phone locked') + '</div>';
-  if (!sync) return h + '<p class="calc">Needs cloud sync, because your Supabase project sends the alert.</p>';
-  if (pushSetup) h += '<p class="calc">One step first: copy this script, paste it into the SQL editor in your Supabase project and run it. Then turn the switch on.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy alert script</button></div>';
+  const lk = push.on && !!sync, on = lk || S().notify; let h = '<div class="urow"><span>Alerts<small>' + (lk ? 'End of rest and jog/walk cues, with the phone locked too' : S().notify ? 'End of rest, while Blocks is still open in the background' : 'Hear when rest ends or a run cue is due') + '</small></span>' + swH('swAlert', on, 'Alerts') + '</div>';
+  if (on && !lk) h += !sync ? '<p class="calc">To get them with the phone locked, turn on Cloud sync first. Your own Supabase project sends them.</p>' : '<p class="calc">They stop when the phone locks.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="on">Make them work when locked</button></div>';
+  if (!sync) return h;
+  if (pushSetup) h += '<p class="calc">One step first: copy this script, paste it into the SQL editor in your Supabase project and run it. Then tap ' + (on ? '"Make them work when locked"' : 'the switch') + ' again.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy alert script</button></div>';
   if (push.on && push.v !== 2) h += '<div class="lkup"><b>Run cues need an updated script</b><p>Copy it, paste it into the SQL editor in your Supabase project and run it. It replaces the old one.</p><div class="btnrow"><button class="btn small primary" type="button" data-lock="sql">Copy updated script</button><button class="btn small" type="button" data-lock="check">I ran it</button></div></div>';
   if (push.on) h += '<div class="btnrow"><button class="btn small" type="button" data-lock="test">Send a test alert</button></div>';
   return h + (pushNote ? '<p class="status">' + esc(pushNote) + '</p>' : '');
 }
 async function lockToggle(){
-  if (push.on) { push.on = false; savePush(); dropAlert(); dropCues(timers.run); pushNote = ''; renderSettings(); return; }
   if (!sync) { toast('Turn on cloud sync first'); return; }
   if (!canPush()) { toast('Add Blocks to your Home Screen, then open it from there.'); return; }
   let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) {} }
@@ -3305,21 +3423,21 @@ function renderBwPanel(){
   const pts = [], goal = S().goal, U = bwU();
   for (let i = 55; i >= 0; i--) { const d = addDays(TODAY, -i), r = peek(d); if (r && r.bw) pts.push({i:55 - i, v:r.bw, d}); }
   const box = $('#pBw');
-  if (pts.length < 2) { $('#pBwSub').textContent = 'Log your morning weight on the Today tab.'; box.innerHTML = '<p class="rnote">' + (pts.length ? 'One weigh-in so far. The trend appears after a few more.' : 'No weigh-ins yet.') + '</p>'; return; }
+  if (pts.length < 2) { bwLine = pts.length ? 'One weigh-in so far' : 'No weigh-ins yet'; $('#pBwSub').textContent = 'Log your morning weight on the Today tab.'; box.innerHTML = '<p class="rnote">' + (pts.length ? 'One weigh-in so far. The trend appears after a few more.' : 'No weigh-ins yet.') + '</p>'; return; }
   const avgs = []; for (let i = 0; i <= 55; i++) { const a = bwAvg(addDays(TODAY, i - 55)); if (a) avgs.push({i, v:a}); }
   const all = pts.map(p => p.v).concat(avgs.map(a => a.v)), mn = Math.min(...all) - 0.4, mx = Math.max(...all) + 0.4, W = 320, H = 130, P = 6, gIn = goal && goal >= mn && goal <= mx;
   const X = i => P + (W - 2 * P) * i / 55, Y = v => H - P - (H - 2 * P) * (v - mn) / (mx - mn);
   const now = bwAvg(TODAY), prev = bwAvg(addDays(TODAY, -7)), rate = now && prev ? now - prev : null;
-  let advice = 'Keep logging. The weekly rate shows after two weeks of weigh-ins.';
+  let advice = 'Keep logging. The weekly rate shows after two weeks of weigh-ins.'; bwLine = goal ? 'Goal ' + fmtN(goal, 1) + ' ' + U : 'Set a goal in Setup';
   const band = U === 'lb' ? 2.2 : 1, hold = goal && now && Math.abs(goal - now) <= band, drift = U === 'lb' ? 0.45 : 0.2;
-  if (hold) advice = rate == null ? 'Holding at ' + fmtN(goal, 1) + ' ' + U + ' for a recomp: same weight, more muscle, less fat. Keep protein high.' : rate > drift ? 'Drifting up. For a recomp, trim about 150 kcal a day.' : rate < -drift ? 'Drifting down. Add about 150 kcal a day so the lifts keep moving.' : 'Holding steady, which is what a recomp needs. Judge progress by the lifts and the mirror, not the scale.';
+  if (hold) advice = rate == null ? 'Holding at ' + fmtN(goal, 1) + ' ' + U + ' for a recomp: same weight, more muscle, less fat. Keep protein high.' : rate > drift ? 'Drifting up. For a recomp, trim about 150 kcal a day.' : rate < -drift ? 'Drifting down. Add about 150 kcal a day so the lifts keep moving.' : 'Holding steady, which is what a recomp needs. Judge progress by the lifts and the mirror, not the scale.', bwLine = rate == null ? 'Holding at ' + fmtN(goal, 1) + ' ' + U : rate > drift ? 'Drifting up, trim a little' : rate < -drift ? 'Drifting down, eat a little more' : 'Holding steady at ' + fmtN(goal, 1) + ' ' + U;
   else if (rate != null && goal && now < goal - 0.05) {
     const lo = U === 'lb' ? 0.2 : 0.1, hi = U === 'lb' ? 0.9 : 0.4;
-    advice = rate < lo ? 'Gaining slower than planned. Eat a little more each day, about 200 kcal.' : rate > hi ? 'Gaining faster than a lean bulk needs. Trim about 200 kcal a day.' : 'On pace for a lean bulk. Keep eating the same.';
+    advice = rate < lo ? 'Gaining slower than planned. Eat a little more each day, about 200 kcal.' : rate > hi ? 'Gaining faster than a lean bulk needs. Trim about 200 kcal a day.' : 'On pace for a lean bulk. Keep eating the same.'; bwLine = fmtN(goal - now, 1) + ' ' + U + ' to gain';
   } else if (goal && (now || pts[pts.length - 1].v) > goal + 0.05 && !(now && now < goal)) {
-    const ref = now || pts[pts.length - 1].v, lo = U === 'lb' ? 0.3 : 0.15, hi = U === 'lb' ? 1.1 : 0.5, wk = Math.ceil((ref - goal) / (U === 'lb' ? 0.66 : 0.3));
-    advice = rate == null ? 'Slow cut to ' + fmtN(goal, 1) + ' ' + U + ': lose about ' + (U === 'lb' ? '0.5–0.8 lb' : '0.25–0.35 kg') + ' a week, roughly ' + wk + ' weeks. Eat about 300 kcal under maintenance and keep protein at 150 g.'
-      : rate > -lo ? 'Losing slower than planned. Trim about 200 kcal a day or add 3,000 steps.' : rate < -hi ? 'Losing too fast, which costs muscle. Add about 200 kcal a day.' : 'On pace for a slow cut, about ' + wk + ' weeks to go. Keep it steady.';
+    const ref = now || pts[pts.length - 1].v, lo = U === 'lb' ? 0.3 : 0.15, hi = U === 'lb' ? 1.1 : 0.5, real = rate != null && rate <= -lo && rate >= -hi ? -rate : U === 'lb' ? 0.66 : 0.3, wk = Math.max(1, Math.round((ref - goal) / real)), wkS = wk + (wk === 1 ? ' week' : ' weeks');
+    advice = rate == null ? 'Slow cut to ' + fmtN(goal, 1) + ' ' + U + ': lose about ' + (U === 'lb' ? '0.5–0.8 lb' : '0.25–0.35 kg') + ' a week, roughly ' + wkS + '. Eat about 300 kcal under maintenance' + (S().protein ? ' and keep protein at ' + S().protein + ' g.' : ' and keep protein high.')
+      : rate > -lo ? 'Losing slower than planned. Trim about 200 kcal a day or add 3,000 steps.' : rate < -hi ? 'Losing too fast, which costs muscle. Add about 200 kcal a day.' : 'On pace for a slow cut, about ' + wkS + ' to go. Keep it steady.'; bwLine = fmtN(ref - goal, 1) + ' ' + U + ' to go, about ' + wkS;
   }
   $('#pBwSub').textContent = 'Last 8 weeks, zoomed to your range. Dots are weigh-ins, the line is the 7-day average.';
   box.innerHTML = '<svg class="bwchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bodyweight over the last 8 weeks">' +
@@ -3603,6 +3721,43 @@ function layOff(o){
 }
 const nextOn = o => { let d = addDays(parseKey(o.b), 1); for (let i = 0; i < 14 && !dayPlanned(d); i++) d = addDays(d, 1); return d; };
 const backTxt = o => { if (!o) return ''; const d = nextOn(o); return 'Back ' + fShort.format(d) + ' with ' + planFor(d).title.split(' · ')[0] + '.'; };
+/* ---- races: move, skip, add, set a goal ---- */
+let reId = null;
+$('#exBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-goday]'); if (!b) return; const k = b.dataset.goday, ex = b.dataset.goex; closeExSheet(); cur = parseKey(k); setView('today');
+  unfold('secLift'); gymActivate(ex, peek(cur) || blankRec()); renderGym(); const c = $('.excard.active'); if (c) c.scrollIntoView({block:'start'});
+});
+const redraw = () => view === 'set' ? renderSettings() : setView(view); /* stay in the section you are in */
+const to24 = t => { const m = String(t || '').match(/^(\d+):(\d+) (AM|PM)$/); return m ? pad(Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0)) + ':' + m[2] : ''; };
+const to12 = t => { const m = String(t || '').match(/^(\d+):(\d+)/); return m ? (Number(m[1]) % 12 || 12) + ':' + m[2] + (Number(m[1]) < 12 ? ' AM' : ' PM') : ''; };
+function raceNow_(id){ const live = seasonRaces().find(r => r.id === id); if (live) return live; const b = RACES.find(r => r.d === id); return b ? Object.assign(raceOf(b), {id, skipped:true}) : null; }
+function openRaceEdit(id){
+  const r = id === 'new' ? {d:'', n:'', mi:'', t:'', a:1, k:'', mine:true} : raceNow_(id); if (!r) return; reId = id; const g = r.g || 0, auto = r.d && r.mi ? runTarget({kind:'Race', dist:r.mi}, parseKey(r.d), r.n) : null, est = auto && !r.g ? hm(auto.time) : '';
+  openExSheet(id === 'new' ? 'Add a race' : r.n, (r.skipped ? '<p class="offn">Skipped</p><p class="calc">Its easy weeks have turned back into normal training.</p>' :
+    (r.mine ? '<label class="field">Name<input class="inp text" id="reN" maxlength="40" value="' + esc(r.n) + '"></label><div class="offdates"><label class="field">Distance (' + S().units.dist + ')<input class="inp" id="reM" type="number" inputmode="decimal" min="0" step="any" value="' + (r.mi ? distIn(r.mi) : '') + '"></label><div class="field">Course<span class="seg sm" id="reK">' + [['', 'Road'], ['trail', 'Trail'], ['fun', 'Fun']].map(([v, l]) => '<button type="button" data-rek="' + v + '" aria-pressed="' + ((r.k || '') === v) + '">' + l + '</button>').join('') + '</span></div></div>' : '') +
+    '<div class="offdates"><label class="field">Date<input class="inp" type="date" id="reD" value="' + r.d + '"></label><label class="field">Start time<input class="inp" type="time" id="reT" value="' + to24(r.t) + '"></label></div>' +
+    '<div class="field regoal"><span>Goal time' + (est ? ', or leave empty for ' + est : '') + '</span><span class="tpair"><input id="reH" type="number" inputmode="numeric" min="0" max="9" placeholder="h" value="' + (g ? Math.floor(g / 3600) : '') + '" aria-label="Hours"><span>:</span><input id="reMi" type="number" inputmode="numeric" min="0" max="59" placeholder="min" value="' + (g ? pad(Math.floor(g % 3600 / 60)) : '') + '" aria-label="Minutes"></span></div>' +
+    '<div class="urow rekey"><span>Key race<small>Easy running the week before and after</small></span>' + swH('reA', r.a, 'Key race') + '</div>' + (r.mine ? '<p class="calc">Your long runs stay as they are. They don\'t change to build up to a race you add.</p>' : '') + '<p class="offbad" id="reBad" role="alert" hidden></p><button class="btn primary offgo" type="button" data-rs="save">' + (id === 'new' ? 'Add race' : 'Save') + '</button>') +
+    (id === 'new' ? '' : r.mine ? '<button class="btn danger offgo" type="button" data-rs="del">Delete race</button>' : '<button class="btn' + (r.skipped ? ' primary' : '') + ' offgo" type="button" data-rs="skip">' + (r.skipped ? 'Put it back' : 'Skip this race') + '</button>'));
+}
+$('#v-set').addEventListener('click', e => { const b = e.target.closest('[data-re]'); if (b) openRaceEdit(b.dataset.re); });
+$('#exBody').addEventListener('click', e => {
+  const k = e.target.closest('[data-rek]'); if (k) { k.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === k)); return; }
+  const t = e.target.closest('#reA'); if (t) { t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); return; }
+  const o = e.target.closest('[data-redit]'); if (o) { openRaceEdit(o.dataset.redit); return; }
+  const b = e.target.closest('[data-rs]'); if (!b) return; const a = b.dataset.rs, was = JSON.parse(JSON.stringify([S().rx || null, S().ra || null])), bad = m => { $('#reBad').textContent = m; $('#reBad').hidden = false; }; let msg = 'Race saved';
+  const back = () => { if (was[0]) S().rx = was[0]; else delete S().rx; if (was[1]) S().ra = was[1]; else delete S().ra; saveSettings(); redraw(); };
+  if (a === 'skip') { const x = S().rx || (S().rx = {}), v = x[reId] || (x[reId] = {}); if (v.x) { delete v.x; msg = 'Back in your season'; } else { v.x = true; msg = 'Race skipped. The weeks around it are normal training now'; } if (!Object.keys(v).length) delete x[reId]; if (!Object.keys(x).length) delete S().rx; }
+  else if (a === 'del') { S().ra = S().ra.filter(r => r.id !== reId); if (!S().ra.length) delete S().ra; msg = 'Race deleted'; }
+  else {
+    const cur0 = reId === 'new' ? null : raceNow_(reId), mine = !cur0 || cur0.mine, d = $('#reD').value, H = parseInt($('#reH').value, 10) || 0, M = parseInt($('#reMi').value, 10) || 0, g = H * 3600 + M * 60, n = mine ? $('#reN').value.trim().slice(0, 40) : cur0.n, mi = mine ? Math.round(distOut(parseFloat($('#reM').value) || 0) * 100) / 100 : cur0.mi, key1 = $('#reA').getAttribute('aria-checked') === 'true' ? 1 : 0, tt = to12($('#reT').value);
+    if (!n) return bad('Give the race a name.'); if (!(mi > 0) || mi > 100) return bad('Enter the distance.'); if (!d) return bad('Pick a date.'); if (d < S().start) return bad('Pick a date after your plan starts.'); if (M > 59) return bad('Minutes go up to 59.');
+    const clashR = seasonRaces().find(r => r.id !== reId && r.d === d); if (clashR) return bad(clashR.n + ' is on that day already.'); if (g && (g / mi < 210 || g / mi > 2400)) return bad('That goal works out at ' + fmtPace(g / mi) + '. Check the time.');
+    if (mine) { const l = S().ra || (S().ra = []), v = reId === 'new' ? {id:'r' + Date.now().toString(36)} : l.find(r => r.id === reId); if (reId === 'new') l.push(v); const kb = $('#reK [aria-pressed=true]'); Object.assign(v, {n, mi, d, a:key1, k:kb ? kb.dataset.rek : '', t:tt}); if (g) v.g = g; else delete v.g; if (reId === 'new') msg = 'Race added'; }
+    else { const base = RACES.find(r => r.d === reId), x = S().rx || (S().rx = {}), v = {}; if (d !== reId) v.d = d; if (tt !== (raceOf(base).t || '')) v.t = tt; if (g) { v.g = g; v.gm = mi; } if (key1 !== (base.a ? 1 : 0)) v.a = key1; if (Object.keys(v).length) x[reId] = v; else delete x[reId]; if (!Object.keys(x).length) delete S().rx; }
+  }
+  saveSettings(); closeExSheet(); redraw(); toast(msg, back);
+});
 let offF = null;
 function openOff(k){
   const o = offOn(k), a = o ? o.a : k; offF = {a, b:o ? o.b : key(addDays(parseKey(a), 2)), w:o ? o.w : 'travel', old:o ? o.a : null}; openExSheet('Time off', '<div id="offBox"></div>'); drawOff();
@@ -3645,14 +3800,14 @@ $('#exBody').addEventListener('click', e => {
 $('#exBody').addEventListener('change', e => { if (e.target.id === 'offA') { const n = offF.b && offF.a && offF.b >= offF.a ? dayDiff(parseKey(offF.a), parseKey(offF.b)) : 2; offF.a = e.target.value; if (offF.a && !(offF.b >= offF.a)) offF.b = key(addDays(parseKey(offF.a), n)); drawOff(); } else if (e.target.id === 'offB') { offF.b = e.target.value; drawOff(); } });
 /* What got done in the first n days of a week. A lift day is a finished planned session, or any real session from before the plan began */
 function weekTo(ws, n){
-  const o = {lifts:0, mi:0, sets:0}; for (let i = 0; i < n; i++) { const d = addDays(ws, i), r = peek(d); if (!r) continue; const c = r.lifts.filter(wkSets).length; o.sets += c; if (r.run && r.run.dist) o.mi += r.run.dist; if (d < START() ? c >= 6 : planFor(d).ex.length && liftStatus(d).fin) o.lifts++; } return o;
+  const o = {lifts:0, mi:0, sets:0}; for (let i = 0; i < n; i++) { const d = addDays(ws, i), r = peek(d); if (!r) continue; const c = r.lifts.filter(wkSets).length; o.sets += c; if (r.run && r.run.dist) o.mi += r.run.dist; if (d < START() ? c >= 6 : liftDay(planFor(d)) && liftStatus(d).fin) o.lifts++; } return o;
 }
 function weekStats(off){
   const ws = addDays(START(), off * 7), o = {ws, lt:0, ld:0, sets:0, vol:0, rp:0, rd:0, mt:0, md:0, prs:[], bw:null};
   const idx = liftIndex();
   for (let i = 0; i < 7; i++) {
     const d = addDays(ws, i), p = planFor(d), r = peek(d) || blankRec(), ls = liftStatus(d), rs = runStatus(d);
-    if (p.ex.length) { o.lt++; if (ls.fin) o.ld++; }
+    if (liftDay(p)) { o.lt++; if (ls.fin) o.ld++; }
     o.sets += r.lifts.filter(wkSets).length; o.vol += volOf(r.lifts); o.rp += rs.plan; o.rd += rs.dist;
     const pr = idx.prs[key(d)]; if (pr) for (const j of pr) if (r.lifts[j]) o.prs.push(r.lifts[j]);
     if (r.pr) { o.pg = (o.pg || 0) + r.pr; o.pn = (o.pn || 0) + 1; }
@@ -3671,7 +3826,7 @@ function openReview(off){
   const miss = [];
   if (a.lt && a.ld < a.lt) miss.push((a.lt - a.ld) + (a.lt - a.ld === 1 ? ' lift session' : ' lift sessions') + ' missed');
   if (a.rp && a.rd < a.rp * 0.95) miss.push(fmtDist(a.rp - a.rd) + ' of running short');
-  const days = Array.from({length:7}, (_, i) => addDays(a.ws, i)), nx = addDays(a.ws, 7), over = addDays(a.ws, 6) < TODAY, nw = weekRunPlan(nx), nl = Array.from({length:7}, (_, i) => addDays(nx, i)).filter(d => planFor(d).ex.length).length, race = seasonRaces().find(r => S().season && r.d >= key(nx) && r.d <= key(addDays(nx, 6)));
+  const days = Array.from({length:7}, (_, i) => addDays(a.ws, i)), nx = addDays(a.ws, 7), over = addDays(a.ws, 6) < TODAY, nw = weekRunPlan(nx), nl = Array.from({length:7}, (_, i) => addDays(nx, i)).filter(d => liftDay(planFor(d))).length, race = seasonRaces().find(r => S().season && r.d >= key(nx) && r.d <= key(addDays(nx, 6)));
   const chip = (x, y) => !over || !y ? '' : (d => Math.abs(d) < 1 ? '<em>same</em>' : '<em class="' + (d > 0 ? 'up' : '') + '">' + (d > 0 ? '+' : '−') + fmtN(Math.abs(d), 0) + '%</em>')((x - y) / y * 100);
   const all = a.lt && a.ld >= a.lt && (!a.rp || a.rd >= a.rp * 0.95), head = !over ? (a.ld + (a.rd ? 1 : 0) ? 'So far this week' : 'The week is just starting') : all ? 'Full week. Everything done.' : a.ld >= a.lt ? 'Every lift done' : a.rp && a.rd >= a.rp * 0.95 ? 'Every mile done' : a.ld || a.rd ? 'A partial week' : 'A week off';
   openExSheet(off >= 0 ? 'Week ' + (off + 1) : 'Before week 1', '<p class="rchead">' + head + '</p><div class="wstrip rcs">' + days.map(d => { const q = dayBlock(d); return '<span class="' + q.cls.replace(' now', '') + '" style="--f:' + q.f + '"><small>' + fWd.format(d) + '</small><em>' + dayShort(planFor(d)) + '</em></span>'; }).join('') + '</div>' +
