@@ -324,13 +324,49 @@ button.setrow:active{background:var(--surface-2)}
 .wklist svg{width:18px;height:18px;stroke:var(--box-line);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 /* Progress */
+:root{--pale:color-mix(in srgb,var(--accent) 24%,var(--surface))}
+.rdv p{font-size:15px;margin-top:2px}
+.rdv b{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600}
+.rdv svg{width:18px;height:18px;padding:3px;border-radius:50%;background:var(--done);stroke:var(--done-ink);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rdv.late b::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--warn);flex:none}
+#pRaceBox h3{font-size:15px;font-weight:600;margin:20px 0 8px}
+#pRaceBox h3 small{font-size:12px;font-weight:400;color:var(--muted);margin-left:4px}
+.rdcut{font-size:14px;font-weight:600;color:var(--bad);margin-top:10px}
+.lrbars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;height:106px;border-bottom:1px solid var(--line)}
+.lrbars button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border-radius:6px 6px 0 0}
+.lrbars button[aria-pressed="true"]::after{content:'';position:absolute;bottom:-9px;width:6px;height:6px;border-radius:50%;background:var(--fg)}
+.lrbars em{font-style:normal;font-size:12px;font-weight:600;line-height:1;margin-bottom:4px;white-space:nowrap}
+.lrbars span{position:relative;display:block;width:min(70%,24px)}
+.lrbars i,.lrbars u{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--pale)}
+.lrbars u{background:var(--accent)}
+.lrbars .race i{background:var(--fg)}
+.lrax{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--muted)}
+.rdout{font-size:14px;color:var(--muted);margin-top:8px}
+.rdout b{color:var(--fg);font-weight:600}
+.pacec{display:block;width:100%;height:auto;touch-action:pan-y}
+.pacec .ax{stroke:var(--line);stroke-width:1}
+.pacec .cross{stroke:var(--box-line);stroke-width:1}
+.pacec .pl{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+.pacec .me{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pacec .dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.pacec .vl{font-family:var(--font-body);font-size:13px;font-weight:600;fill:var(--fg)}
+.pacec .nl{font-family:var(--font-body);font-size:11px;fill:var(--muted)}
+.rdhow{margin-top:14px}
+.rdtab{margin-top:10px;font-size:14px}
+.rdtab summary{min-height:36px;display:flex;align-items:center;font-weight:600;color:var(--accent);cursor:pointer;list-style:none}
+.rdtab summary::-webkit-details-marker{display:none}
+.rdtab table{width:100%;border-collapse:collapse}
+.rdtab th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:4px 0}
+.rdtab td{padding:7px 0;border-top:1px solid var(--line)}
+.rdtab th+th,.rdtab td+td{text-align:right}
+.rdtab .now td{font-weight:600}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .panel h2{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:2px}
 .panel .sub{font-size:13px;color:var(--muted);margin-bottom:12px}
 .bars{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:6px;align-items:end;height:130px}
 .bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
 .bars i{display:block;flex:none;width:100%;border-radius:6px 6px 3px 3px;background:var(--accent);min-height:2px}
-.bars i.cur{display:flex;align-items:flex-end;overflow:hidden;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.bars i.cur{display:flex;align-items:flex-end;overflow:hidden;background:var(--pale)}
 .bars i.cur u{display:block;width:100%;background:var(--accent)}
 .bars small{font-size:11px;color:var(--muted);font-family:var(--font-data);white-space:nowrap}
 .bars em{font-style:normal;white-space:nowrap;font-size:12px;font-family:var(--font-data);font-weight:600}
@@ -468,6 +504,9 @@ button.setrow:active{background:var(--surface-2)}
 .callegend span{display:flex;align-items:center;gap:5px}
 .callegend i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .callegend i.rn{background:var(--good)}
+.callegend i.sq{width:10px;height:10px;border-radius:3px}
+.callegend i.sq.pl{background:var(--pale)}
+.callegend i.sq.rc{background:var(--fg)}
 .callegend i.no{background:none;box-shadow:inset 0 0 0 1.5px var(--faint)}
 .sumd{font-size:12px;font-weight:600;margin-left:6px}
 .sumd.up{color:var(--good)}
@@ -574,6 +613,7 @@ button.setrow:active{background:var(--surface-2)}
 
   <section id="v-prog" hidden>
     <h1 class="page-title">Progress</h1>
+    <div class="panel" id="pRace" hidden><h2 id="pRaceName"></h2><p class="sub" id="pRaceSub"></p><div id="pRaceBox"></div></div>
     <div class="panel"><h2>Bodyweight</h2><p class="sub" id="pBwSub"></p><div id="pBw"></div></div>
     <div class="panel"><h2>Running</h2><p class="sub" id="pRunSub"></p><div class="bars" id="pRunBars"></div><div class="kv" id="pRunKv"></div></div>
     <div class="panel"><h2>Sets per muscle</h2><p class="sub" id="pVolSub"></p><div id="pVol"></div></div>
@@ -776,14 +816,14 @@ function k5Run(run, d){
    Half and Full are the same until Bay to Breakers (week 23); Full then builds to a 18-mile long run three weeks before Ventura. */
 const SEASON_START = '2026-12-19';
 const RACES = [
-  {d:'2027-04-18', n:'Santa Cruz Westside Half', mi:13.1, a:1, t:'8:00 AM', note:'Boardwalk start, out along West Cliff Drive to Wilder Ranch and back. 3-hour cutoff (15 min/mi). Start slower than feels right.'},
+  {d:'2027-04-18', n:'Santa Cruz Westside Half', mi:13.1, a:1, cut:10800, t:'8:00 AM', note:'Boardwalk start, out along West Cliff Drive to Wilder Ranch and back. 3-hour cutoff (15 min/mi). Start slower than feels right.'},
   {d:'2027-05-01', n:'Wicked Wine Run 5K', mi:3.1, t:'11:00 AM', note:'Maxville Winery, St Helena. A fun run: keep it easy, Yosemite Half is next Saturday.'},
   {d:'2027-05-08', n:'Yosemite Half', mi:13.1, a:1, t:'6:00 AM', note:'Bass Lake, about 3,400 ft up. Run by effort, not pace, and walk the steep bits. Three weeks after Santa Cruz: enjoy it.'},
   {d:'2027-05-16', n:'Bay to Breakers 12K', mi:7.5, t:'', note:'San Francisco. Easy effort, 8 days after Yosemite. Walk the Hayes Street Hill if you need to.'},
   {d:'2027-08-22', n:'Ventura Half', mi:13.1, nf:'Ventura Marathon', mf:26.2, a:1, t:'6:30 AM', note:'Downtown Ventura. Start slower than feels right.', notef:'Downtown Ventura. Start slower than feels right, take a gel every 30–40 min from mile 4, and drink at every aid station.'},
   {d:'2027-09-25', n:'Spartan Trail Half', mi:13.1, a:1, t:'9:00 AM', note:'Sanborn County Park, Saratoga. Steep single-track: hike the climbs, run the flats and downhills.', notef:'Sanborn County Park, Saratoga. Five weeks after the marathon, so run it by feel: hike every climb, run the flats and downhills.'}
 ];
-const raceOf = r => S().season === 'full' && r.nf ? {d:r.d, n:r.nf, mi:r.mf, a:r.a, t:r.t, note:r.notef || r.note} : {d:r.d, n:r.n, mi:r.mi, a:r.a, t:r.t, note:S().season === 'full' && r.notef ? r.notef : r.note};
+const raceOf = r => S().season === 'full' && r.nf ? {d:r.d, n:r.nf, mi:r.mf, a:r.a, t:r.t, note:r.notef || r.note} : {d:r.d, n:r.n, mi:r.mi, a:r.a, cut:r.cut, t:r.t, note:S().season === 'full' && r.notef ? r.notef : r.note};
 const seasonRaces = () => RACES.map(raceOf);
 const nextRace = d => seasonRaces().find(r => r.d >= key(d)) || null;
 const Q = (k, mi, main) => [k, mi, main];
@@ -1275,7 +1315,7 @@ function renderGym(idx){
     if (!act) return open + '<button class="exhead" type="button" data-gact="open"><span class="exname"><b>' + esc(name) + '</b><small>' + grp + (mine.length ? esc(setsTxt(mine.filter(x => wkSets(x.L)).map(x => x.L)) || 'Warm-up done') : tgt + ' × ' + esc(it.r) + (last ? ', last ' + setsTxt(was) : '')) + '</small></span>' + dots + '</button></section>';
     let h = open + '<div class="exhead"><div class="exname"><b>' + esc(name) + '</b><small>' + grp + esc(muscleOf(name)) + ', ' + tgt + ' × ' + esc(it.r) + ', rest ' + fmtRest(c.rest) + (it.orig ? '. Swapped from ' + esc(it.orig) : '') + '</small></div>' + dots + '</div>';
     h += '<div class="extools"><button type="button" data-gact="hist">History</button>' + (it.plan && !mine.length ? '<button type="button" data-gact="swap">Swap</button>' : '') +
-      (plateLoaded(name) ? '<button type="button" data-gact="warm">Warm-up</button>' + (isBarbell(name) ? '' : '<button type="button" data-gact="plates">Plates</button>') : '') + '</div><p class="exout" id="plateOut" hidden></p>';
+      (plateLoaded(name) ? '<button type="button" data-gact="warm">Warm-up</button>' + (SLED.test(name) ? '<button type="button" data-gact="plates">Plates</button>' : '') : '') + '</div><p class="exout" id="plateOut" hidden></p>';
     if (c.note) h += '<p class="exnote">' + esc(c.note) + '</p>';
     h += '<p class="setcap"><span>This session</span><span>' + (last ? 'Last ' + (last.same ? esc(planFor(d).title.split(' + ')[0]) : 'time') + ', ' + fMD.format(parseKey(last.k)) : 'First time') + '</span></p>';
     let n = 0;
@@ -1314,9 +1354,10 @@ function renderGym(idx){
 function renderExtra(){
   $('#tExtra').innerHTML = ($('#secLift').hidden ? '<button class="btn small" type="button" data-extra="secLift">Log a lift</button>' : '') + ($('#secRun').hidden ? '<button class="btn small" type="button" data-extra="secRun">Log a run</button>' : '');
 }
-const BARBELL = /barbell|back squat|front squat|deadlift|\brdl\b|bench press|overhead press|military|hip thrust|bent.?over row/i, NOT_BAR = /\bdb\b|dumbbell|machine|cable|smith|kettlebell/i;
+const BARBELL = /barbell|back squat|front squat|deadlift|\brdl\b|bench press|overhead press|military|hip thrust|bent.?over row|^squat$/i, NOT_BAR = /\bdb\b|dumbbell|machine|cable|smith|kettlebell/i;
 /* Lifts where counting plates or a warm-up ramp makes sense */
 const plateLoaded = n => COMPOUND.test(n) && !NOT_BAR.test(n) && !/pulldown|pull-?up|chin-?up|supported/i.test(n);
+const SLED = /hack|leg press|t-?bar/i;
 const isBarbell = n => BARBELL.test(n) && !NOT_BAR.test(n);
 function plateSide(w){
   const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, plates = kg ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5], u = kg ? 'kg' : 'lb';
@@ -1327,19 +1368,21 @@ function plateSide(w){
   return 'Per side: <b>' + out.map(p => fmtN(p, 2)).join(' + ') + '</b>' + (side > 0.01 ? ' · ' + fmtN(side * 2, 2) + ' ' + u + ' short' : '') + ' · ' + bar + ' ' + u + ' bar';
 }
 function plateHint(){ const el = $('#plateHint'); if (el) el.innerHTML = plateSide(parseFloat(gW)); }
-function plateText(w){
-  const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, plates = kg ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5], u = kg ? 'kg' : 'lb';
-  if (!(w > bar)) return 'Enter a barbell weight above the ' + bar + ' ' + u + ' bar.';
-  let side = (w - bar) / 2; const out = [];
+/* Hack squat, leg press: the logged weight is the plates, split over two sides, with no bar in it */
+function sledText(w){
+  const kg = S().units.lift === 'kg', plates = kg ? [25, 20, 15, 10, 5, 2.5, 1.25] : [45, 35, 25, 10, 5, 2.5], u = kg ? 'kg' : 'lb';
+  if (!(w > 0)) return 'Enter your working weight first, then tap Plates.';
+  let side = w / 2; const out = [];
   for (const p of plates) while (side >= p - 1e-9) { out.push(p); side -= p; }
-  return 'Each side: ' + out.map(p => fmtN(p, 2)).join(' + ') + ' ' + u + (side > 0.01 ? ' (' + fmtN(side * 2, 2) + ' ' + u + ' short)' : '') + ', on a ' + bar + ' ' + u + ' bar.';
+  return 'Each side: ' + out.map(p => fmtN(p, 2)).join(' + ') + ' ' + u + (side > 0.01 ? ' (' + fmtN(side * 2, 2) + ' ' + u + ' short)' : '') + '. The machine\'s own weight isn\'t counted.';
 }
-function warmupText(w){
-  const kg = S().units.lift === 'kg', bar = kg ? 20 : 45, inc = kg ? 2.5 : 5, u = kg ? 'kg' : 'lb';
-  if (!(w > bar)) return 'Enter a working weight above the empty ' + bar + ' ' + u + ' bar, then tap Warm-up.';
-  const rnd = x => Math.max(bar, Math.round(x / inc) * inc), out = [];
-  for (const [x, rp] of [[bar, 10], [rnd(w * 0.4), 8], [rnd(w * 0.6), 5], [rnd(w * 0.8), 3]]) if (x < w && (!out.length || x > out[out.length - 1][0])) out.push([x, rp]);
-  return 'Warm-up: ' + out.map(([x, rp]) => (x === bar ? 'empty bar' : fmtN(x, 2)) + ' × ' + rp).join(', ') + ', then ' + fmtN(w, 2) + ' ' + u + ' for working sets.';
+/* Barbell lifts ramp up from the empty bar; machines have no bar, so they start at about 40% */
+function warmupText(w, name){
+  const kg = S().units.lift === 'kg', bb = isBarbell(name), bar = bb ? (kg ? 20 : 45) : 0, inc = kg ? 2.5 : 5, u = kg ? 'kg' : 'lb';
+  if (!(w > bar)) return bb ? 'Enter a working weight above the empty ' + bar + ' ' + u + ' bar, then tap Warm-up.' : 'Enter your working weight first, then tap Warm-up.';
+  const rnd = x => Math.max(bar || inc, Math.round(x / inc) * inc), out = [];
+  for (const [x, rp] of bb ? [[bar, 10], [rnd(w * 0.4), 8], [rnd(w * 0.6), 5], [rnd(w * 0.8), 3]] : [[rnd(w * 0.4), 10], [rnd(w * 0.6), 6], [rnd(w * 0.8), 3]]) if (x < w && (!out.length || x > out[out.length - 1][0])) out.push([x, rp]);
+  return (out.length ? 'Warm-up: ' + out.map(([x, rp]) => (bb && x === bar ? 'empty bar' : fmtN(x, 2)) + ' × ' + rp).join(', ') + ', then ' : 'Light enough to go straight to ') + fmtN(w, 2) + ' ' + u + ' for working sets.';
 }
 function gymAddSet(){
   const card = $('.excard.active'); if (!card) return;
@@ -1444,7 +1487,7 @@ $('#gymLog').addEventListener('click', e => {
     openExSheet('Workout done', gymSummaryHtml(cur)); chime(3); return;
   }
   if (a === 'summary') { openExSheet(planFor(cur).title.split(' + ')[0] + ' · ' + fMD.format(cur), gymSummaryHtml(cur)); return; }
-  if (a === 'plates' || a === 'warm') { const o = $('#plateOut'); o.textContent = a === 'warm' ? warmupText(parseFloat(gW)) : plateText(parseFloat(gW)); o.hidden = false; return; }
+  if (a === 'plates' || a === 'warm') { const o = $('#plateOut'); o.textContent = a === 'warm' ? warmupText(parseFloat(gW), card.dataset.name) : sledText(parseFloat(gW)); o.hidden = false; return; }
 });
 $('#gymLog').addEventListener('input', e => { if (e.target.id === 'gW') { gW = e.target.value; plateHint(); } else if (e.target.id === 'gR') gR = e.target.value; });
 $('#gymLog').addEventListener('keydown', e => {
@@ -1466,10 +1509,11 @@ function tickGym(){
 
 /* ================= run ================= */
 /* Easy pace (seconds per mile) from timed easy and long runs in the last 6 weeks; other targets are offsets from it */
-function easyPace(){
+function easyPace(asOf){
+  const at = asOf || TODAY;
   let s = 0, m = 0, s2 = 0, m2 = 0;
   for (const [k, r] of Object.entries(data.days)) {
-    if (!r.run || !r.run.dist || !r.run.sec) continue; const d = parseKey(k), ago = dayDiff(d, TODAY); if (ago < 0 || ago > 42) continue;
+    if (!r.run || !r.run.dist || !r.run.sec) continue; const d = parseKey(k), ago = dayDiff(d, at); if (ago < 0 || ago > 42) continue;
     const kind = d >= START() && planFor(d).run ? planFor(d).run.kind : '';
     s2 += r.run.sec; m2 += r.run.dist; if (!kind || /Easy|Long|Recovery/.test(kind)) { s += r.run.sec; m += r.run.dist; }
   }
@@ -1492,12 +1536,16 @@ function paceShift(){
   return Math.max(-60, Math.min(90, Math.round(e - (curve5k(paceWeek(TODAY)) + 105))));
 }
 const fmtPace = spm => mmss((S().units.dist === 'km' ? spm / 1.609344 : spm) * 1000) + ' /' + S().units.dist;
+/* How much slower than 5K pace a race runs, in seconds a mile */
+function raceOff(mi, t){
+  const trail = /Spartan|Trail/i.test(t), alt = /Yosemite/i.test(t), fun = mi < 4 || /Breakers/i.test(t);
+  return {off:mi > 20 ? 90 : mi > 10 ? 50 + (alt ? 30 : 0) + (trail ? 150 : 0) : fun ? 60 : 25, trail, alt, fun};
+}
 function runTarget(run, d, title){
   if (!run || !run.dist) return null;
   const P = curve5k(paceWeek(d)) + paceShift(), k = run.kind, note = run.note || '', t = title || '';
   if (k === 'Race') {
-    const mi = run.dist, trail = /Spartan|Trail/i.test(t), alt = /Yosemite/i.test(t), fun = mi < 4 || /Breakers/i.test(t);
-    const pace = mi > 20 ? P + 90 : mi > 10 ? P + 50 + (alt ? 30 : 0) + (trail ? 150 : 0) : fun ? P + 60 : P + 25;
+    const mi = run.dist, {off, trail, fun} = raceOff(mi, t), pace = P + off;
     return {time:mi * pace, pace, label:fun ? 'Fun-run goal' : trail ? 'Rough goal (run by effort)' : 'Goal finish'};
   }
   if (/uphill/.test(note)) return {time:run.dist * (P + 120), pace:P + 120, label:'About', rep:'Hills by effort: hard up, easy down'};
@@ -1737,9 +1785,9 @@ function dayLine(d){
 function renderWeek(){
   if (wkOff == null) wkOff = Math.max(0, Math.floor(dayDiff(START(), TODAY) / 7));
   const ws = addDays(START(), wkOff * 7), days = Array.from({length:7}, (_, i) => addDays(ws, i));
-  const nr = S().season && days[6] >= TODAY ? nextRace(days[0]) : null, wks = nr ? Math.floor(dayDiff(days[0], parseKey(nr.d)) / 7) : 0;
+  const nr = S().season && days[6] >= TODAY ? nextRace(days[0]) : null, wks = nr ? Math.round(dayDiff(TODAY > days[0] ? TODAY : days[0], parseKey(nr.d)) / 7) : 0;
   $('#wkTitle').textContent = wkOff >= 0 ? 'Week ' + (wkOff + 1) : 'Before week 1';
-  $('#wkLabel').textContent = fMD.format(days[0]) + ' – ' + fMD.format(days[6]) + (isDeload(days[0]) ? ', deload' : '') + (nr ? '. ' + (wks < 1 ? nr.n + ' on ' + fWd.format(parseKey(nr.d)) : wks + (wks === 1 ? ' week' : ' weeks') + ' to ' + nr.n) : '');
+  $('#wkLabel').textContent = fMD.format(days[0]) + ' – ' + fMD.format(days[6]) + (isDeload(days[0]) ? ', deload' : '') + (nr ? '. ' + (parseKey(nr.d) <= days[6] || wks < 1 ? nr.n + ' on ' + fShort.format(parseKey(nr.d)) : wks + (wks === 1 ? ' week' : ' weeks') + ' to ' + nr.n) : '');
   $('#wkPrev').disabled = wkOff <= -12;
   let lt = 0, ld = 0, rp = 0, rd = 0, sets = 0;
   for (const d of days) {
@@ -1757,9 +1805,109 @@ $('#wkList').addEventListener('click', e => { const b = e.target.closest('[data-
 $('#wkReview').addEventListener('click', () => openReview(wkOff));
 $('#wkEdit').addEventListener('click', () => { setView('set'); setSec = 0; applySetSec(); openEditor(planIdx(TODAY)); });
 
+/* ================= race readiness ================= */
+/* The next race that matters: long runs against the plan, easy pace against the plan's curve, and what both say about the finish */
+const planEasy = d => curve5k(paceWeek(d)) + 105;
+const perMi = s => { const n = Math.round(Math.abs(s) / (S().units.dist === 'km' ? 1.609344 : 1)); return (n < 60 ? n + ' s/' : mmss(n * 1000) + ' /') + S().units.dist; };
+const hm = sec => { const m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + ':' + pad(m % 60) : m + ' min'; };
+/* One row a week, up to 18 weeks out: longest planned run and longest logged run before race day */
+function raceWeeks(r){
+  const rd = parseKey(r.d), last = weekStartOf(rd), from = weekStartOf(parseKey(SEASON_START)), out = [];
+  for (let i = 17; i >= 0; i--) {
+    const ws = addDays(last, -7 * i); if (ws < from) continue; const o = {ws, end:addDays(ws, 6), plan:0, ran:0, day:null, kind:''};
+    for (let j = 0; j < 7; j++) { const d = addDays(ws, j); if (d >= rd) break; const p = planFor(d).run, x = peek(d); if (p && p.dist > o.plan) { o.plan = p.dist; o.day = d; o.kind = p.kind; } if (x && x.run && x.run.dist) o.ran = Math.max(o.ran, x.run.dist); }
+    if (o.plan) out.push(o);
+  }
+  return out;
+}
+/* Easy pace as it stood at the end of each of the last ten weeks, on the same six-week average the targets use */
+const easyWeeks = () => Array.from({length:10}, (_, i) => { const ws = addDays(weekStartOf(TODAY), -7 * (9 - i)), end = addDays(ws, 6); return {ws, v:easyPace(end < TODAY ? end : TODAY)}; });
+/* 5K pace right now: from a 5K test or race in the last 8 weeks if there is one, otherwise easy pace less 1:45.
+   A test logged as anything but hard was probably jogged, so easy pace wins if it points to something faster */
+function shapeNow(){
+  const e = easyPace(), ez = e ? {P:e - 105, from:''} : null;
+  for (let i = 0; i <= 56; i++) {
+    const d = addDays(TODAY, -i), x = peek(d); if (d < START() || !x || !x.run || !x.run.sec || !(x.run.dist >= 3)) continue;
+    const p = planFor(d); if (!(isRace(p) || p.title === '5K test run')) continue;
+    const o = raceOff(x.run.dist, p.title); if (isRace(p) && (o.trail || o.alt || o.fun)) continue;
+    const t = {P:x.run.sec / x.run.dist * Math.pow(3.107 / x.run.dist, 0.06), from:p.title + ' on ' + fMD.format(d)};
+    return ez && ez.P < t.P && !(x.run.eff >= 4) ? ez : t;
+  }
+  return ez;
+}
+function raceVerdict(r, wks, longest, n){
+  const done = wks.filter(w => w.end < TODAY || w.ran >= w.plan * 0.9).slice(-4), hit = done.filter(w => w.ran >= w.plan * 0.9).length, e = easyPace(), gap = e ? e - planEasy(TODAY) : null;
+  const next = wks.find(w => w.day >= TODAY && w.ran < w.plan * 0.9), when = next ? fmtDist(next.plan) + ' on ' + fShort.format(next.day) : '';
+  const pace = gap == null ? '' : Math.abs(gap) <= 5 ? 'Easy pace is right on plan.' : 'Easy pace is ' + perMi(gap) + (gap < 0 ? ' ahead of' : ' behind') + ' plan.';
+  if (!done.length) return {st:'new', head:'Just starting', txt:(next ? 'First long run: ' + when + '. ' : '') + pace};
+  const of = hit + ' of the last ' + (done.length === 1 ? 'long run' : done.length + ' long runs') + ' done. ';
+  const taper = 'There is no fitness left to gain before race day, so keep runs easy and arrive rested.';
+  if (done.length - hit >= 2 || !hit) {
+    if (n <= 14) return {st:'late', head:'Short on long runs', txt:of + taper};
+    const safe = Math.round(Math.max(2, longest * 1.2, longest + 0.5) * 4) / 4;
+    return {st:'late', head:'Behind on long runs', txt:(done.length === 1 ? 'The last long run was missed. ' : of) + (next ? (next.plan > safe + 0.25 ? 'Don\'t jump straight to ' + fmtDist(next.plan) + ' on ' + fShort.format(next.day) + ': run about ' + fmtDist(safe) + ' and build from there.' : 'Don\'t double up to catch up. Just run the next one: ' + when + '.') : '')};
+  }
+  if (gap != null && gap > 15) return {st:'late', head:'Distance on track, pace behind', txt:of + pace + ' ' + (n <= 14 ? taper : 'Keep the easy runs easy and don\'t skip the hard one.')};
+  return {st:'ok', head:'On track', txt:(done.length === 1 ? 'The last long run is done. ' : of) + (pace || 'Time an easy run to compare your pace with the plan.')};
+}
+let rdPick = null;
+function renderRace(){
+  const box = $('#pRace'), r = S().season ? seasonRaces().find(x => x.a && x.d >= key(TODAY)) : null; box.hidden = !r; if (!r) return;
+  const rd = parseKey(r.d), n = dayDiff(TODAY, rd), wks = raceWeeks(r), now = wks.findIndex(w => TODAY >= w.ws && TODAY <= w.end), peak = Math.max(0, ...wks.map(w => w.plan));
+  let longest = 0; for (let i = 0; i <= 56; i++) { const x = peek(addDays(TODAY, -i)); if (x && x.run && x.run.dist) longest = Math.max(longest, x.run.dist); }
+  const v = raceVerdict(r, wks, longest, n), sh = shapeNow(), ro = raceOff(r.mi, r.n), goal = runTarget({kind:'Race', dist:r.mi}, rd, r.n), gapE = 105 - ro.off;
+  $('#pRaceName').textContent = r.n;
+  $('#pRaceSub').textContent = fShort.format(rd) + ', ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? n + ' days away' : Math.round(n / 7) + ' weeks away') + '. ' + fmtDist(r.mi) + '.';
+  const mx = Math.max(r.mi, peak, ...wks.map(w => w.ran)), H = 84, bar = x => (x / mx * H).toFixed(1) + 'px', iPk = wks.findIndex(w => w.plan === peak);
+  if (rdPick == null || rdPick > wks.length) rdPick = now >= 0 ? now : wks.length;
+  let h = '<div class="rdv ' + v.st + '"><b>' + (v.st === 'ok' ? CHECK_SVG : '') + v.head + '</b><p>' + esc(v.txt) + '</p></div>' +
+    '<div class="kv"><div><b>' + (sh ? hm(r.mi * (sh.P + ro.off)) : '—') + '</b><small>finish at your pace now</small></div><div><b>' + hm(goal.time) + '</b><small>race-day goal</small></div><div><b>' + (longest ? fmtN(distIn(longest), S().units.dist === 'km' ? 1 : 2) : '0') + '/' + fmtN(distIn(peak), 1) + '</b><small>' + S().units.dist + ', longest run vs plan peak</small></div></div>';
+  const fin = sh ? r.mi * (sh.P + ro.off) : 0;
+  if (r.cut && fin > r.cut * 0.95) h += '<p class="rdcut">' + (fin > r.cut ? 'That finish is past the ' : 'That finish is close to the ') + hm(r.cut) + ' cutoff.</p>';
+  h += '<h3>Long runs</h3><div class="lrbars" style="--n:' + (wks.length + 1) + '">' + wks.map((w, i) => '<button type="button" data-rd="' + i + '" class="' + (i === now ? 'now' : '') + '" aria-pressed="' + (i === rdPick) + '" aria-label="Week of ' + fMD.format(w.ws) + ', ' + fmtDist(w.plan) + ' planned, ' + (w.ran ? fmtDist(w.ran) + ' run' : 'nothing logged') + '"><em>' + (i === iPk ? fmtN(distIn(w.plan), 1) : '') + '</em><span style="height:' + bar(Math.max(w.plan, w.ran)) + '"><i style="height:' + bar(w.plan) + '"></i>' + (w.ran ? '<u style="height:' + bar(w.ran) + '"></u>' : '') + '</span></button>').join('') +
+    '<button type="button" data-rd="' + wks.length + '" class="race" aria-pressed="' + (rdPick === wks.length) + '" aria-label="Race day, ' + fmtDist(r.mi) + '"><em>' + fmtN(distIn(r.mi), 1) + '</em><span style="height:' + bar(r.mi) + '"><i style="height:100%"></i></span></button></div>' +
+    '<p class="lrax"><span>' + (wks.length ? fMD.format(wks[0].ws) : '') + '</span><span>' + fMD.format(rd) + '</span></p><p class="rdout" id="rdOut" aria-live="polite"></p><p class="callegend"><span><i class="sq pl"></i>Planned</span><span><i class="sq"></i>Run</span><span><i class="sq rc"></i>Race</span></p>';
+  PC.W = Math.round(box.querySelector('#pRaceBox').clientWidth) || 326;
+  const ew = easyWeeks(), pts = ew.filter(x => x.v);
+  if (pts.length >= 2) h += '<h3>Easy pace <small>6-week average, faster is up</small></h3>' + paceChart(ew) + '<p class="rdout" id="pcOut" aria-live="polite"></p>';
+  else h += '<h3>Easy pace</h3><p class="rnote">Time your easy and long runs. The trend shows after two weeks of them.</p>';
+  h += '<p class="calc rdhow">' + (!sh ? 'Log the time on an easy or long run to get a finish estimate.' : sh.from ? 'The finish at your pace now is worked out from your ' + esc(sh.from) + '.' : 'The finish at your pace now is ' + perMi(gapE) + (gapE >= 0 ? ' faster' : ' slower') + ' than your easy pace, the same gap your targets use.') + (sh ? ' It counts on the long runs getting done.' : '') + '</p>' +
+    '<details class="rdtab"><summary>Week by week</summary><table><thead><tr><th>Week of</th><th>Planned</th><th>Longest</th></tr></thead><tbody>' + wks.map((w, i) => '<tr' + (i === now ? ' class="now"' : '') + '><td>' + fMD.format(w.ws) + '</td><td>' + fmtDist(w.plan) + '</td><td>' + (w.ran ? fmtDist(w.ran) : w.end < TODAY ? 'none' : '') + '</td></tr>').join('') + '</tbody></table></details>';
+  const wasOpen = $('#pRaceBox .rdtab') && $('#pRaceBox .rdtab').open; $('#pRaceBox').innerHTML = h; if (wasOpen) $('#pRaceBox .rdtab').open = true;
+  const say = i => { const w = wks[i]; $('#rdOut').innerHTML = !w ? '<b>' + fmtDist(r.mi) + '</b> on race day' : '<b>' + (w.ran ? fmtDist(w.ran) + ' run' : w.end < TODAY ? 'Not logged' : fmtDist(w.plan)) + '</b> ' + (w.ran || w.end < TODAY ? 'of ' + fmtDist(w.plan) + ' planned' : 'planned') + ', ' + (i === now ? 'this week' : 'week of ' + fMD.format(w.ws)); };
+  say(rdPick);
+  $('#pRaceBox .lrbars').onclick = e => { const b = e.target.closest('[data-rd]'); if (!b) return; rdPick = Number(b.dataset.rd); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); say(rdPick); };
+  if (pts.length >= 2) wirePace(ew);
+}
+/* Faster is up. Solid line: your six-week average. Dashed: the easy pace your plan expects that week */
+const PC = {W:326, H:112, L:4, R:58, T:12, B:20};
+function paceGeo(ew){
+  const f = ew.findIndex(x => x.v), rows = ew.slice(f).map(x => Object.assign({p:x.ws >= weekStartOf(parseKey(SEASON_START)) ? planEasy(addDays(x.ws, 6) < TODAY ? addDays(x.ws, 6) : TODAY) : 0}, x)), all = rows.flatMap(x => [x.v, x.p]).filter(Boolean), lo = Math.min(...all) - 8, hi = Math.max(...all) + 8;
+  return {rows, X:i => PC.L + (PC.W - PC.L - PC.R) * (rows.length > 1 ? i / (rows.length - 1) : 0), Y:v => PC.T + (PC.H - PC.T - PC.B) * (v - lo) / (hi - lo)};
+}
+function paceChart(ew){
+  const {rows, X, Y} = paceGeo(ew), mine = rows.map((x, i) => ({i, v:x.v})).filter(x => x.v), plan = rows.map((x, i) => ({i, v:x.p})).filter(x => x.v), end = mine[mine.length - 1], pe = plan[plan.length - 1], num = v => mmss((S().units.dist === 'km' ? v / 1.609344 : v) * 1000);
+  let ly = Y(end.v), py = pe ? Y(pe.v) : 0; if (pe && Math.abs(ly - py) < 30) { const mid = (ly + py) / 2, up = ly <= py; ly = mid + (up ? -15 : 15); py = mid + (up ? 15 : -15); const lowest = Math.max(ly, py), sh = Math.max(0, lowest - (PC.H - PC.B)); ly -= sh; py -= sh; }
+  const lab = (y, t, n) => '<text x="' + (PC.W - PC.R + 12) + '" y="' + (y - 1).toFixed(1) + '" class="vl">' + n + '</text><text x="' + (PC.W - PC.R + 12) + '" y="' + (y + 11).toFixed(1) + '" class="nl">' + t + '</text>';
+  return '<svg class="pacec" id="pcSvg" viewBox="0 0 ' + PC.W + ' ' + PC.H + '" role="img" aria-label="Six-week average easy pace, from ' + num(mine[0].v) + ' to ' + num(end.v) + ' per ' + S().units.dist + (pe ? '. The plan expects ' + num(pe.v) + ' this week' : '') + '">' +
+    '<line class="ax" x1="' + PC.L + '" x2="' + (PC.W - PC.R) + '" y1="' + (PC.H - PC.B) + '" y2="' + (PC.H - PC.B) + '"/><line class="cross" id="pcX" y1="' + PC.T + '" y2="' + (PC.H - PC.B) + '" x1="0" x2="0" visibility="hidden"/>' +
+    (plan.length > 1 ? '<polyline class="pl" points="' + plan.map(q => X(q.i).toFixed(1) + ',' + Y(q.v).toFixed(1)).join(' ') + '"/>' : pe ? '<line class="pl" x1="' + (X(pe.i) - 14).toFixed(1) + '" x2="' + X(pe.i).toFixed(1) + '" y1="' + Y(pe.v).toFixed(1) + '" y2="' + Y(pe.v).toFixed(1) + '"/>' : '') +
+    '<polyline class="me" points="' + mine.map(q => X(q.i).toFixed(1) + ',' + Y(q.v).toFixed(1)).join(' ') + '"/><circle class="dot" id="pcDot" r="4.5" cx="' + X(end.i).toFixed(1) + '" cy="' + Y(end.v).toFixed(1) + '"/>' +
+    lab(ly, 'you', num(end.v)) + (pe ? lab(py, 'plan', num(pe.v)) : '') +
+    '<text class="nl" x="' + PC.L + '" y="' + (PC.H - 5) + '">' + fMD.format(rows[0].ws) + '</text><text class="nl" text-anchor="end" x="' + (PC.W - PC.R) + '" y="' + (PC.H - 5) + '">' + fMD.format(rows[rows.length - 1].ws) + '</text></svg>';
+}
+function wirePace(ew){
+  const {rows, X, Y} = paceGeo(ew), svg = $('#pcSvg'), mine = rows.map((x, i) => ({i, v:x.v, p:x.p, ws:x.ws})).filter(x => x.v), a = mine[0], z = mine[mine.length - 1], d = z.v - a.v;
+  $('#pcOut').innerHTML = '<b>' + (Math.abs(d) < 3 ? 'Steady' : perMi(d) + (d < 0 ? ' faster' : ' slower')) + '</b> ' + (Math.abs(d) < 3 ? 'since' : 'than') + ' the week of ' + fMD.format(a.ws);
+  const at = e => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * PC.W, q = mine.reduce((m, y) => Math.abs(X(y.i) - x) < Math.abs(X(m.i) - x) ? y : m);
+    const c = $('#pcX'); c.setAttribute('x1', X(q.i)); c.setAttribute('x2', X(q.i)); c.setAttribute('visibility', 'visible'); $('#pcDot').setAttribute('cx', X(q.i)); $('#pcDot').setAttribute('cy', Y(q.v));
+    $('#pcOut').innerHTML = '<b>' + fmtPace(q.v) + '</b> week of ' + fMD.format(q.ws) + (q.p ? ', plan ' + fmtPace(q.p) : ''); };
+  svg.addEventListener('pointerdown', at); svg.addEventListener('pointermove', at);
+}
+
 /* ================= progress ================= */
 function renderProgress(){
-  renderBwPanel();
+  renderRace(); renderBwPanel();
   const U = S().units, s = START(), curW = Math.floor(dayDiff(s, TODAY) / 7), weeks = [];
   for (let w = curW - 7; w <= curW; w++) { let mi = 0; if (w < 0 && !weeks.length) { let any = false; for (let i = 0; i < 7; i++) { const r0 = peek(addDays(s, w * 7 + i)); if (r0 && r0.run && r0.run.dist) { any = true; break; } } if (!any) continue; } for (let i = 0; i < 7; i++) { const r = peek(addDays(s, w * 7 + i)); if (r && r.run && r.run.dist) mi += r.run.dist; } weeks.push({w, mi}); }
   const planWk = weekRunPlan(weekStartOf(TODAY)).t, mx = Math.max(1, ...weeks.map(x => x.mi), planWk);
@@ -1771,7 +1919,7 @@ function renderProgress(){
   const thisWk = weeks[weeks.length - 1].mi;
   let longest = 0, pS = 0, pD = 0;
   for (const [k, r] of Object.entries(data.days)) { if (!r.run || !r.run.dist) continue; longest = Math.max(longest, r.run.dist); if (dayDiff(parseKey(k), TODAY) <= 28 && r.run.sec) { pS += r.run.sec; pD += r.run.dist; } }
-  $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. The outline is this week\'s plan.' + (S().season ? (nextRace(TODAY) ? ' Next race: ' + nextRace(TODAY).n + ', ' + fMD.format(parseKey(nextRace(TODAY).d)) + '.' : '') : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
+  $('#pRunSub').textContent = 'Miles per week' + (U.dist === 'km' ? ' (shown in km)' : '') + '. The pale bar is this week\'s plan.' + (S().season ? '' : S().race && parseKey(S().race) >= TODAY ? ' Race in ' + Math.ceil(dayDiff(TODAY, parseKey(S().race)) / 7) + ' weeks.' : '');
   $('#pRunKv').innerHTML = '<div><b>' + fmtN(distIn(thisWk), 1) + '/' + fmtN(distIn(planWk), 1) + '</b><small>this week, ' + U.dist + '</small></div><div><b>' + (longest ? fmtDist(longest) : '—') + '</b><small>longest run</small></div><div><b>' + (pD ? paceTxt(pD, pS) : '—') + '</b><small>4-week pace</small></div>';
   // sets per muscle this week
   const ws = weekStartOf(TODAY), sets = {}; let tot = 0;
@@ -2233,9 +2381,15 @@ $('#tProt').addEventListener('click', e => {
 
 /* ================= soreness check-in ================= */
 const SORE = ['', 'Fresh', 'Good', 'A bit sore', 'Sore', 'Very sore'];
+const legWork = p => p.ex.some(e => /Quads|Hamstrings|Glutes|Calves/.test(muscleOf(e.n)));
 function soreAdvice(v, p){
-  if (v >= 4) return p.run ? 'Halve today\'s run or walk it' + (p.ex.length ? ', and keep the lifts as planned' : '') : p.ex.length && /leg/i.test(p.title) ? 'Drop one set from each leg exercise' : 'Keep today light and walk';
-  return v === 3 ? 'Normal training soreness. Warm up a little longer' : 'Train as planned';
+  const upper = p.ex.length && !legWork(p);
+  if (v >= 4) {
+    if (isRace(p)) return 'Start slower than planned and walk when you need to';
+    if (p.run) return 'Halve today\'s run or walk it' + (upper ? ', and lift as planned' : p.ex.length ? ', and drop one set from each leg exercise' : '');
+    return upper ? 'Upper body only today, so lift as planned' : p.ex.length ? 'Drop one set from each leg exercise' : 'Keep today light and walk';
+  }
+  return v === 3 ? 'Normal training soreness. ' + (upper && !p.run ? 'Upper body only today, so lift as planned' : 'Warm up a little longer') : 'Train as planned';
 }
 function renderSore(){
   const el = $('#tSore'), d = cur, r = peek(d), v = r && r.so || 0;
@@ -2257,8 +2411,8 @@ function missInfo(){
   if (ry && (ry.lifts.length || ry.gymIn || (ry.run && (ry.run.dist || ry.run.sec)))) return null;
   if (rt && (rt.lifts.length || rt.gymIn || rt.run)) return null;
   if (S().ov[key(y)] != null || lsGet('blocks.miss', '') === key(y)) return null;
-  const {idx} = pushPlan(y), lost = program()[idx[idx.length - 1]];
-  return {y, title:p.title, lost:lost.ex.length || lost.run ? lost.title : ''};
+  if (isRace(p) || isRace(planFor(TODAY))) return null; /* a race can't move, and nothing gets made up on race day */
+  return {y, title:p.title, lost:dropped(y)};
 }
 function renderMiss(){
   const el = $('#tMiss'), m = missInfo(); el.hidden = !m; if (!m) return;
@@ -2274,6 +2428,9 @@ $('#tMiss').addEventListener('click', e => {
 const weekKeys = d => { const ws = weekStartOf(d); return Array.from({length:7}, (_, i) => key(addDays(ws, i))); };
 const restIdx = () => { const i = program().findIndex((p, j) => j > 0 && !p.ex.length && !p.run); return i < 0 ? 6 : i; };
 function pushPlan(d){ const end = addDays(weekStartOf(d), 6), seq = []; for (let x = new Date(d); x <= end; x = addDays(x, 1)) seq.push(x); return {seq, idx:seq.map(planIdx)}; }
+const isRace = p => !!(p.run && p.run.kind === 'Race');
+/* The session that falls off the end when the week moves back a day, named as the app shows it */
+function dropped(d){ const {seq, idx} = pushPlan(d), base = program()[idx[idx.length - 1]]; return base.ex.length || base.run ? planFor(seq[seq.length - 1]).title : ''; }
 function pushBack(d){
   const {seq, idx} = pushPlan(d), ov = S().ov;
   ov[key(seq[0])] = restIdx(); for (let i = 1; i < seq.length; i++) ov[key(seq[i])] = idx[i - 1];
@@ -2282,9 +2439,8 @@ function pushBack(d){
 function renderTools(){
   const d = cur, el = $('#tTools'), p = planFor(d), r = peek(d), wk = weekNo(d), bits = [];
   const moved = weekKeys(d).some(k => S().ov[k] != null);
-  if (d >= TODAY && wk >= 1 && (p.ex.length || p.run) && !(r && (r.lifts.length || r.run)) && dayDiff(d, addDays(weekStartOf(d), 6)) > 0) {
-    const {idx} = pushPlan(d), lost = program()[idx[idx.length - 1]];
-    bits.push('<button class="btn small" type="button" id="toolPush" data-lost="' + esc(lost.ex.length || lost.run ? lost.title : '') + '">Can\'t train? Push this to tomorrow</button>');
+  if (d >= TODAY && wk >= 1 && (p.ex.length || p.run) && !isRace(p) && !(r && (r.lifts.length || r.run)) && dayDiff(d, addDays(weekStartOf(d), 6)) > 0) {
+    bits.push('<button class="btn small" type="button" id="toolPush" data-lost="' + esc(dropped(d)) + '">Can\'t train? Push this to tomorrow</button>');
   }
   if (moved) bits.push('<button class="btn small" type="button" id="toolReset">Restore this week\'s order</button>');
   if (wk >= 1 && d <= TODAY && dayDiff(d, addDays(weekStartOf(d), 6)) === 0) bits.push('<button class="btn small" type="button" id="toolReview">Week ' + wk + ' review</button>');

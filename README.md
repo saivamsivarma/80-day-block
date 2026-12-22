@@ -4,7 +4,7 @@ Gym and run tracker for a 2027 race season with a "Dorito" (V-taper) lifting blo
 
 - Today: a week of day blocks that fill as you log, weight/protein/legs check-ins, then the day's session: exercise cards with every set next to last time's, -/+ for weight and reps, warm-up and superset sets, a full-screen rest timer, run logging with pace, and a recovery checklist
 - Week: what is planned or logged each day, weekly totals and the countdown to the next race
-- Progress: weekly running distance, sets per muscle, lift records and recent sessions
+- Progress: readiness for the next key race (long runs and easy pace against the plan, finish estimate), weekly running distance, sets per muscle, lift records and recent sessions
 - Setup: edit the program, units, rest timer, appearance, cloud sync and backup
 
 Open it on your phone at https://saivamsivarma.github.io/80-day-block/ and use Add to Home Screen. It works offline after the first visit.
