@@ -30,6 +30,9 @@ The old Fitbit Web API was switched off in November 2026, so Fitbit data now com
 2. **Google Cloud project.** Go to [console.cloud.google.com](https://console.cloud.google.com) with that Google account and create a project, for example "Blocks".
 3. **Turn on the API.** APIs & Services → Library → search **Google Health API** → **Enable**.
 4. **Consent screen.** Open **Google Auth Platform** and get started: any app name, your email, user type **External**.
+   - **Branding** → under App domain, fill in the links below and save. Google won't let you publish without them. Add `github.com` under Authorized domains.
+     - Home page: `https://github.com/saivamsivarma/80-day-block`
+     - Privacy policy: `https://github.com/saivamsivarma/80-day-block/blob/main/PRIVACY.md`
    - **Audience** → **Test users** → add your own Google email.
    - **Data Access** → **Add or remove scopes** → search Google Health API and tick these four, read-only: `sleep`, `health_metrics_and_measurements`, `activity_and_fitness`, `location`. Save.
 5. **Key.** Clients → **Create client** → **Web application**. Under **Authorized redirect URIs** add the return address that Setup → Wearables shows. It looks like
@@ -39,7 +42,7 @@ The old Fitbit Web API was switched off in November 2026, so Fitbit data now com
    - `GOOGLE_CLIENT_SECRET`
 
    Never put these in this repo or in a chat.
-7. **Stop the weekly sign-out.** In Google Auth Platform → **Audience**, press **Publish app**. While the app is in testing, Google ends the sign-in every 7 days. Publishing keeps it private to you: it only means "not a test". You don't need Google's review for personal use, but Google limits unreviewed apps to 100 people and shows a warning when you sign in.
+7. **Stop the weekly sign-out.** In Google Auth Platform → **Audience**, press **Publish app**. While the app is in testing, Google ends the sign-in every 7 days. Sign in after publishing, because a sign-in made during testing still ends after 7 days. Publishing keeps it private to you: it only means "not a test". You don't need Google's review for personal use, but Google limits unreviewed apps to 100 people and shows a warning when you sign in.
 8. **Connect.** In Blocks tap **Connect Fitbit**. Google says it hasn't verified the app. That is expected, because it's yours: tap **Advanced**, then continue. Tick every box, including location if you want route maps.
 
 The first read brings in 60 days. After that Blocks reads new data each time you open it. Readiness appears after 5 nights.
@@ -83,6 +86,7 @@ Export a run as GPX or TCX from Garmin Connect or the COROS app, then tap **Impo
 | The health function isn't in your project yet | Check that it's named exactly `health` |
 | Switch off "Verify JWT" | Function details in Supabase, step 3 above |
 | `redirect_uri_mismatch` from Google | The return address in Google must match the one in Blocks exactly |
+| **Publish app** is greyed out | Fill in the home page and privacy links on the Branding page, Fitbit step 4 |
 | `access_denied` from Google | Add your email under Audience → Test users |
 | Fitbit asks you to sign in every week | Publish the app, Fitbit step 7 |
 | "not allowed" next to a data type | Disconnect, connect again and tick every box |

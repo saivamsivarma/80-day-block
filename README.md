@@ -18,7 +18,7 @@ Blocks reminds you to save a backup when the last one is more than two weeks old
 
 Fitbit (through the Google Health API), WHOOP and Oura sign in through a small function in your own Supabase project. Apple Health posts to the same function. Garmin and COROS runs come in as GPX or TCX files. Setup → Wearables walks through it, and [CONNECT.md](CONNECT.md) has every click.
 
-Until something is connected, sleep, heart and route cards show made-up numbers marked "Sample". They are never saved, and one tap hides them. Health data is kept in two closed tables in your Supabase project and on the device you're using. It never goes into this repo or into the synced log.
+Until something is connected, sleep, heart and route cards show made-up numbers marked "Sample". They are never saved, and one tap hides them. Health data is kept in two closed tables in your Supabase project and on the device you're using. It never goes into this repo or into the synced log. See the [privacy policy](PRIVACY.md).
 
 ## How the code is laid out
 
