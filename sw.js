@@ -1,6 +1,6 @@
 // Blocks offline cache. Bump CACHE when the app changes.
-const CACHE = 'blocks-v62', FONTS = 'blocks-fonts-1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const V = '63', CACHE = 'blocks-v' + V, FONTS = 'blocks-fonts-1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './home.css?v=' + V, './health.js?v=' + V, './home.js?v=' + V, './wearables.js?v=' + V];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
@@ -32,9 +32,9 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // Everything else: serve from cache, refresh in the background.
+  // Scripts and styles carry the version in their address, so a new page never runs with old ones. Everything else: serve from cache, refresh in the background.
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, {ignoreSearch: true});
+    const hit = await c.match(req, {ignoreSearch: !/[?]v=/.test(req.url)});
     const net = fetch(req).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => hit || Response.error());
     return hit || net;
   }));

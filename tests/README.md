@@ -17,6 +17,8 @@ node run.js
 | `runs.test.js` | pause, race mode, pain check, shoes |
 | `plan.test.js` | swapping days, time off, week comparison, month view |
 | `races.test.js` | your own runs, moving, skipping and adding races, goal times, every day of the season |
+| `home.test.js` | the dashboard: samples and empty states, readiness, goals, supplements, calendar, run files, the set-up steps, four screen sizes |
+| `health-fn.test.js` | the Supabase function against a pretend Google, WHOOP, Oura, Apple Health and database |
 | `progress.test.js` | folding sections, weeks to goal, long-run count, lift history, the alert switch, suggested sets |
 | `data.test.js` | saving, restoring, erasing, damaged data, protein |
 | `layout.test.js` | small screens, the keyboard |

@@ -38,7 +38,8 @@ async function run(browser, {name, opt, fn}){
     const doc = sample(); Object.assign(doc.settings, o.settings); Object.assign(doc.days, o.days);
     if (!o.empty) await page.addInitScript(d => { if (!localStorage.getItem('blocks.v2')) localStorage.setItem('blocks.v2', JSON.stringify(d)); }, doc);
     await page.addInitScript(() => { window.__said = []; if (window.speechSynthesis) speechSynthesis.speak = u => window.__said.push(u.text); });
-    await page.goto('https://blocks.test/'); await page.clock.runFor(600);
+    const start = async () => { await page.clock.runFor(600); if (!o.home) await page.evaluate(() => { if (view === 'home') setView('today'); }); }; /* the app opens on Home; most tests are about Today */
+    await page.goto('https://blocks.test/'); await start();
     const t = {
       page, assert, doc,
       wait:ms => page.clock.runFor(ms), jump:ms => page.clock.fastForward(ms),
@@ -47,7 +48,7 @@ async function run(browser, {name, opt, fn}){
       tab:async v => { await page.click('.tab[data-view=' + v + ']'); await page.clock.runFor(350); },
       day:k => page.evaluate(k => data.days[k] || null, k), plan:k => page.evaluate(k => { const p = planFor(parseKey(k)); return {title:p.title, dist:p.run ? p.run.dist : 0, kind:p.run ? p.run.kind : '', sets:p.ex.reduce((a, e) => a + e.s, 0)}; }, k),
       quiet:() => page.evaluate(() => { delete timers.rest; tfOpen = false; renderTimer(); renderGym(); }),
-      reload:async () => { await page.reload(); await page.clock.runFor(600); }
+      reload:async () => { await page.reload(); await start(); }
     };
     await fn(t); assert.deepStrictEqual(errors, [], 'the page threw an error');
   } finally { await ctx.close(); }

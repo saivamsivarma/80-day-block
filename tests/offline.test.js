@@ -1,6 +1,6 @@
 const {test, launch} = require('./harness');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), TYPE = {'.html':'text/html', '.js':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json'};
+const ROOT = path.join(__dirname, '..'), TYPE = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webmanifest':'application/manifest+json'};
 
 /* A small server that can stall, break or publish a new version, so the real service worker is what gets tested */
 test('opens on a dead or broken connection, and picks up a new version', {}, async t => {
@@ -12,7 +12,7 @@ test('opens on a dead or broken connection, and picks up a new version', {}, asy
   });
   await new Promise(ok => srv.listen(0, ok));
   const url = 'http://localhost:' + srv.address().port + '/', own = await launch(), p = await own.newPage(); /* its own browser: a service worker next to a page with a fake clock can crash Chrome */
-  const open = async () => { const at = Date.now(); await p.goto(url, {waitUntil:'commit', timeout:12000}); await p.waitForSelector('#tDay:not(:empty)', {timeout:12000}); return Date.now() - at; };
+  const open = async () => { const at = Date.now(); await p.goto(url, {waitUntil:'commit', timeout:12000}); await p.waitForSelector('.hhero h1', {timeout:12000}); return Date.now() - at; };
   try {
     await open(); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1000); await open();
     mode = 'dead'; const ms = await open(); t.assert.ok(ms < 6000, 'took ' + ms + ' ms with no signal'); mode = 'broken'; srv.closeAllConnections(); /* a real one times out */ await open(); t.assert.doesNotMatch(await p.title(), /error/);

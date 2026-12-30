@@ -857,9 +857,11 @@ button.setrow:active{background:var(--surface-2)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="home.css?v=63">
 </head>
 <body>
 <main class="app" id="app">
+  <section id="v-home" hidden></section>
   <section id="v-today">
     <div class="prestart" id="tPre" hidden></div>
     <div class="prestart missrow" id="tMiss" hidden></div>
@@ -951,6 +953,7 @@ button.setrow:active{background:var(--surface-2)}
         <div id="raceList"></div>
         <p class="calc" id="rampOut"></p>
       </div></div>
+      <div class="sgroup"><h2>Wearables</h2><div class="sbox" id="wearBox"></div></div>
       <div class="sgroup"><h2>Units</h2><div class="sbox" id="unitBox"></div></div>
       <div class="sgroup"><h2>Rest timer</h2><div class="sbox" id="restBox"></div></div>
       <div class="sgroup"><h2>Appearance</h2><div class="sbox" id="apBox"></div></div>
@@ -963,7 +966,7 @@ button.setrow:active{background:var(--surface-2)}
       </div></div>
       <div class="sgroup"><h2>Install on your phone</h2><div class="sbox"><p class="calc">iPhone: open this page in Safari, tap Share, then Add to Home Screen. Android: open the browser menu and tap Install app.</p></div></div>
       <div class="sgroup"><h2>Erase</h2><div class="sbox">
-        <p class="calc">Deletes every workout, run and weigh-in, in cloud sync too. The program itself stays. You can undo it from Backup for a week.</p>
+        <p class="calc">Deletes every workout, run, weigh-in and daily check, in cloud sync too. The program itself stays. To remove wearable data, disconnect it under Wearables. You can undo it from Backup for a week.</p>
         <div class="btnrow"><button class="btn small danger" type="button" id="eraseAll">Erase all data</button></div>
       </div></div>
     </div>
@@ -980,7 +983,8 @@ button.setrow:active{background:var(--surface-2)}
   <div class="dock-in">
     <div class="tbar" id="tbar" hidden></div>
     <div class="tabs">
-      <button class="tab" type="button" data-view="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Today</button>
+      <button class="tab" type="button" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4.5l8 7M6 10v9.5h12V10"/></svg>Home</button>
+      <button class="tab" type="button" data-view="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Today</button>
       <button class="tab" type="button" data-view="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Week</button>
       <button class="tab" type="button" data-view="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Progress</button>
       <button class="tab" type="button" data-view="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Setup</button>
@@ -1014,8 +1018,13 @@ button.setrow:active{background:var(--surface-2)}
 </div>
 <div class="savewarn" id="saveWarn" role="alert" hidden><div><b>Your last change wasn't saved</b><span id="saveTxt"></span></div><button class="btn small" type="button" id="saveFix">Back up</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
+<script src="health.js?v=63"></script>
+<script src="home.js?v=63"></script>
+<script src="wearables.js?v=63"></script>
 <script>
 'use strict';
+/* If a script file didn't arrive, the log still works. Home and Wearables come back on the next reload */
+if (!window.Health || !window.Home || !window.Wearables) { const no = () => {}; window.noHome = true; window.Health = {pull:no, runOn:() => null, NAMES:{}}; window.Wearables = {init:no, open:no, render:no, check:no, returned:no, word:() => 'Reload Blocks to see this'}; window.Home = {init:no, wide:no, reset:no, render:() => { document.querySelector('#v-home').innerHTML = '<h1 class="page-title">Home</h1><p class="rnote">This page didn\'t load. Check your connection and reload. Your log is safe, and the other tabs work.</p><button class="btn primary" type="button" onclick="location.reload()">Reload</button>'; }}; }
 /* ================= helpers ================= */
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
@@ -1331,10 +1340,13 @@ function cleanDay(v, distKm){
   if (Number.isInteger(v.so) && v.so >= 1 && v.so <= 5) d.so = v.so;
   if (v.sw && typeof v.sw === 'object' && !Array.isArray(v.sw)) { const o = {}; for (const [k, n] of Object.entries(v.sw)) if (k.length <= 60 && typeof n === 'string' && n.trim()) o[k] = n.trim().slice(0, 60); if (Object.keys(o).length) d.sw = o; }
   for (const f of ['rec', 'meals']) if (v[f] && typeof v[f] === 'object' && !Array.isArray(v[f])) { const o = {}; for (const [i, t] of Object.entries(v[f])) if (/^\d$/.test(i) && t === true) o[i] = true; if (Object.keys(o).length) d[f] = o; }
+  { const wa = Number(v.wa); if (Number.isInteger(wa) && wa > 0 && wa <= 20000) d.wa = wa; } /* water, ml */
+  for (const [f, re] of [['go', /^(water|protein|sleep|steps)$/], ['sp', /^[a-z0-9]{1,14}$/]]) if (v[f] && typeof v[f] === 'object' && !Array.isArray(v[f])) { const o = {}; for (const [k, x] of Object.entries(v[f]).slice(0, 30)) if (re.test(k) && (x === true || (f === 'go' && x === false))) o[k] = x; if (Object.keys(o).length) d[f] = o; }
+  if (v.spd === true) d.spd = true; /* every supplement on that day's list was taken */
   if (typeof v.u === 'number') d.u = v.u;
   return d;
 }
-const dayEmpty = d => !d.lifts.length && !d.run && !d.rec && !d.meals && !d.gymIn && !d.gx && !d.gs && !d.dur && !d.bw && !d.sw && !d.pr && !d.so;
+const dayEmpty = d => !d.lifts.length && !d.run && !d.rec && !d.meals && !d.gymIn && !d.gx && !d.gs && !d.dur && !d.bw && !d.sw && !d.pr && !d.so && !d.wa && !d.go && !d.sp;
 function cleanProgram(p){
   if (!Array.isArray(p) || p.length !== 7) return null;
   return p.map((x, i) => {
@@ -1372,6 +1384,10 @@ function cleanSettings(s, fromOld){
   if (!fromOld && Array.isArray(s.off)) { const lim = key(addDays(new Date(), -400)); o.off = s.off.filter(x => x && isKey(x.a) && isKey(x.b) && x.a <= x.b && x.b >= lim).slice(-20).map(x => { const y = {a:x.a, b:x.b, w:OFF_WHY[x.w] ? x.w : 'busy', p:{}}; if (x.p && typeof x.p === 'object') for (const [k, v] of Object.entries(x.p)) if (isKey(k) && (v === null || (Number.isInteger(v) && v >= 0 && v <= 6))) y.p[k] = v; return y; }); if (!o.off.length) delete o.off; }
   if (!fromOld && isKey(s.ezr)) o.ezr = s.ezr;
   if (!fromOld && s.nb === true) o.nb = true;
+  if (!fromOld) { /* dashboard: name, daily goals, supplements, samples hidden */
+    if (typeof s.nm === 'string') o.nm = s.nm.trim().slice(0, 30); if (s.ns === true) o.ns = true;
+    for (const [k, a, b] of [['gw', 500, 10000], ['gst', 500, 60000], ['gsl', 240, 720], ['mhr', 120, 230]]) if (Number.isInteger(s[k]) && s[k] >= a && s[k] <= b) o[k] = s[k];
+    if (Array.isArray(s.sup)) o.sup = s.sup.filter(x => x && /^[a-z0-9]{1,14}$/.test(x.id) && typeof x.n === 'string' && x.n.trim()).slice(0, 20).map(x => ({id:x.id, n:x.n.trim().slice(0, 40), q:typeof x.q === 'string' ? x.q.trim().slice(0, 20) : ''})); }
   { const tm = x => typeof x === 'string' && (x === '' || /^\d{1,2}:\d\d (AM|PM)$/.test(x)), gl = x => Number.isInteger(x) && x >= 600 && x <= 36000;
     if (!fromOld && s.rx && typeof s.rx === 'object') { const m = {}; for (const [id, v] of Object.entries(s.rx)) if (RACES.some(r => r.d === id) && v && typeof v === 'object') { const e = {}; if (v.x === true) e.x = true; if (isKey(v.d)) e.d = v.d; if (tm(v.t)) e.t = v.t; if (gl(v.g) && posNum(v.gm)) { e.g = v.g; e.gm = v.gm; } if (v.a === 0 || v.a === 1) e.a = v.a; if (Object.keys(e).length) m[id] = e; } if (Object.keys(m).length) o.rx = m; }
     if (!fromOld && Array.isArray(s.ra)) { const l = s.ra.filter(r => r && /^r[a-z0-9]{1,12}$/.test(r.id) && isKey(r.d) && typeof r.n === 'string' && r.n.trim() && posNum(r.mi) && r.mi <= 100).slice(0, 12).map(r => { const e = {id:r.id, n:r.n.trim().slice(0, 40), mi:Math.round(r.mi * 100) / 100, d:r.d, a:r.a === 1 ? 1 : 0, k:r.k === 'trail' || r.k === 'fun' ? r.k : '', t:tm(r.t) ? r.t : ''}; if (gl(r.g)) e.g = r.g; return e; }); if (l.length) o.ra = l; } }
@@ -2174,6 +2190,7 @@ function renderRun(){
   { const tm = same(d, TODAY) && !run.sec && !timers.run, rc = raceOn(d), plan = p && p.dist && !run.dist && !(rc && !rc.test);
     if (tm && rc) h += '<p class="calc" style="margin-top:10px">Tap ' + (rc.test ? 'when you start running' : 'as you cross the start line') + '. You get a cue at each goal time' + (raceSplits(rc).gels.length ? ' and for each gel' : '') + '.</p>';
     if (tm || plan) h += '<div class="rungo">' + (tm ? '<button class="btn primary" type="button" data-ract="timer">' + (rc ? (rc.test ? 'Start 5K test' : 'Start race') : p && p.kind === 'Intervals' ? 'Start intervals' : rwOf(p) ? 'Start run/walk' : 'Start run') + '</button>' : '') + (plan ? '<button class="btn" type="button" data-ract="asplan">Done as planned</button>' : '') + '</div>'; }
+  if (!run.dist && !live) { const f = Health.runOn(key(d)); if (f) h += '<div class="hrow"><p>' + (f.src === 'file' ? 'You imported ' : Health.NAMES[f.src] + ' recorded ') + fmtDist(f.mi) + (f.sec ? ' in ' + mmss(f.sec * 1000) : '') + '.</p><button class="btn small primary" type="button" data-ract="wear">Use it</button></div>'; }
   const dv = run.dist ? distIn(run.dist) : '', mn = run.sec ? Math.floor(run.sec / 60) : '', sc = run.sec ? run.sec % 60 : '';
   h += '<div class="runlog"><label class="cfield"><span>Distance (' + U + ')</span><span class="cstep"><button type="button" data-ract="d-" aria-label="Less distance">' + MINUS_SVG + '</button><input id="rDist" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="' + dv + '" aria-label="Distance in ' + U + '"><button type="button" data-ract="d+" aria-label="More distance">' + PLUS_SVG + '</button></span></label>' +
     '<label class="cfield"><span>Time</span><span class="tpair"><input id="rMin" type="number" inputmode="numeric" min="0" placeholder="min" value="' + mn + '" aria-label="Minutes"><span>:</span><input id="rSec" type="number" inputmode="numeric" min="0" max="59" placeholder="ss" value="' + (sc === '' ? '' : pad(sc)) + '" aria-label="Seconds"></span></label></div>';
@@ -2206,6 +2223,7 @@ $('#runBox').addEventListener('click', e => {
   const b = e.target.closest('[data-ract]'); if (!b) return; const a = b.dataset.ract;
   if (['timer', 'full', 'lap', 'repgo', 'repdone', 'pause', 'resume', 'cp', 'stop', 'discard'].includes(a)) { runAct(a); return; }
   if (a === 'eff') { const v = Number(b.dataset.v), r = peek(cur); saveRun({eff:r && r.run && r.run.eff === v ? null : v}); vib(6); return; }
+  if (a === 'wear') { const f = Health.runOn(key(cur)); if (f) { saveRun({dist:f.mi, sec:f.sec || null}); vib(10); toast('Run logged'); } return; }
   if (a === 'asplan') { saveRun({dist:planFor(cur).run.dist}); vib(10); toast('Run logged'); return; }
   if (a === 'd-' || a === 'd+') { const r = peek(cur), curv = r && r.run && r.run.dist ? distIn(r.run.dist) : 0, v = Math.max(0, Math.round((curv + (a === 'd+' ? 0.25 : -0.25)) * 100) / 100); saveRun({dist:v ? distOut(v) : null}); vib(6); }
 });
@@ -2407,13 +2425,14 @@ $('#dp').addEventListener('change', e => { if (isKey(e.target.value)) goDay(pars
 
 /* ================= views ================= */
 let view = 'today';
-const VIEWS = {today:'#v-today', week:'#v-week', prog:'#v-prog', set:'#v-set'};
+const VIEWS = {home:'#v-home', today:'#v-today', week:'#v-week', prog:'#v-prog', set:'#v-set'};
 function setView(v){
   view = v;
   for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== v;
   if (v !== 'week') swapOff();
   document.querySelectorAll('.tab').forEach(t => { if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-  if (v === 'today') renderToday(); else if (v === 'week') renderWeek(); else if (v === 'prog') renderProgress(); else if (v === 'set') { closeEditor(); setSec = null; applySetSec(); renderSettings(); }
+  Home.wide(); if (v !== 'home') Home.reset();
+  if (v === 'home') Home.render(); else if (v === 'today') renderToday(); else if (v === 'week') renderWeek(); else if (v === 'prog') renderProgress(); else if (v === 'set') { closeEditor(); setSec = null; applySetSec(); renderSettings(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
@@ -2939,6 +2958,7 @@ function closeEditor(){ $('#setMain').hidden = false; $('#editor').hidden = true
 const SET_DESC = {
   'Program':() => (S().program ? 'Your edited program' : S().preset === 6 ? '4 lifts + 3 runs' : '3 lifts + 3 runs') + (S().goal ? ', goal ' + fmtN(S().goal, 1) + ' ' + S().units.body : '') + (S().protein ? ', ' + S().protein + ' g protein' : ''),
   'Run goal':() => { const l = seasonRaces().filter(r => r.d >= key(TODAY)); return !S().season ? 'Off' : l.length ? l[0].n + (l.length > 1 ? ' and ' + (l.length - 1) + ' more' : '') : 'No races left'; },
+  'Wearables':() => Wearables.word(),
   'Units':() => S().units.lift + ', ' + (S().units.dist === 'km' ? 'km' : 'miles') + ', bodyweight in ' + S().units.body,
   'Rest timer':() => fmtRest(S().rest) + (S().autoRest ? ', starts after each set' : ', started by hand'),
   'Appearance':() => ({system:'Auto', light:'Light', dark:'Dark'}[theme.mode] || 'Auto') + ', ' + (ACCENTS.find(a => a[0] === theme.accent) || ACCENTS[0])[1].toLowerCase(),
@@ -2948,7 +2968,7 @@ const setGroups = [...document.querySelectorAll('#setMain > .sgroup')];
 let setSec = null;
 const renderSetMenu = () => { $('#setMenu').innerHTML = setGroups.map((g, i) => { const t = g.querySelector('h2').textContent; return '<button class="navrow" type="button" data-sec="' + i + '"><span>' + t + '<small>' + (SET_DESC[t] ? esc(SET_DESC[t]()) : '') + '</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'; }).join(''); };
 function applySetSec(){ if (setSec == null) renderSetMenu(); $('#setTop').hidden = setSec != null; $('#setSubBar').hidden = setSec == null; setGroups.forEach((g, i) => { g.hidden = i !== setSec; g.classList.toggle('solo', i === setSec); }); }
-$('#setMenu').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; setSec = Number(b.dataset.sec); applySetSec(); window.scrollTo(0, 0); });
+$('#setMenu').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (!b) return; setSec = Number(b.dataset.sec); applySetSec(); window.scrollTo(0, 0); if (setGroups[setSec].querySelector('#wearBox')) { Wearables.render(); Wearables.check(); } });
 $('#setBack').addEventListener('click', () => { setSec = null; applySetSec(); window.scrollTo(0, 0); });
 $('#openEditor').addEventListener('click', () => openEditor());
 $('#edBack').addEventListener('click', () => { closeEditor(); renderSettings(); window.scrollTo(0, 0); });
@@ -3857,18 +3877,20 @@ document.addEventListener('visibilitychange', () => {
   const t = new Date(); t.setHours(0, 0, 0, 0);
   if (!same(t, TODAY)) { const wasToday = same(cur, TODAY); TODAY = t; if (wasToday) cur = new Date(TODAY); setView(view); }
   if (lateAt) { toast('Rest ended ' + mmss(Date.now() - lateAt) + ' ago'); lateAt = 0; }
-  renderTimer(); if (sync) syncNow(false);
+  renderTimer(); if (sync) syncNow(false); Health.pull(false, key(cur));
 });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('A new version is ready', () => location.reload(), 'Reload'); });
 }
-setView('today');
-/* Phones drop a home-screen app between sets; reopening mid-workout lands back on the current exercise */
-{ const r = peek(TODAY); if (r && r.gymIn && !r.gOut && r.lifts.length && $('.excard.active')) $('.excard.active').scrollIntoView({block:'start'}); }
+Home.init(); Wearables.init();
+/* Phones drop a home-screen app between sets; reopening mid-workout lands back on the current exercise, and mid-run on the run. Otherwise start at Home */
+{ const r = peek(TODAY), gym = !!(r && r.gymIn && !r.gOut && r.lifts.length); setView(gym || timers.run || window.noHome ? 'today' : 'home'); if (gym && $('.excard.active')) $('.excard.active').scrollIntoView({block:'start'}); }
+Wearables.returned();
 renderTimer();
 if (migrated) toast('Blocks is now a gym and run tracker. Your lift and run history carried over.');
 if (sync) syncNow(false);
+Health.pull(false, key(cur));
 </script>
 </body>
 </html>
