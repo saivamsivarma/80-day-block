@@ -1,5 +1,5 @@
 // Blocks offline cache. Bump CACHE when the app changes.
-const V = '63', CACHE = 'blocks-v' + V, FONTS = 'blocks-fonts-1';
+const V = '64', CACHE = 'blocks-v' + V, FONTS = 'blocks-fonts-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './home.css?v=' + V, './health.js?v=' + V, './home.js?v=' + V, './wearables.js?v=' + V];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));

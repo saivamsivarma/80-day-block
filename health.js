@@ -26,11 +26,13 @@ window.Health = (() => {
   const bodyLive = () => anyOn() || Object.values(load().days).some(d => Object.values(d).some(v => v && (v.sl || v.hrv || v.rhr)));
   const runLive = () => bodyLive() || Object.values(load().days).some(d => Object.values(d).some(v => v && v.runs && v.runs.length));
   const samples = () => S().ns !== true;
+  /* Slower than 30 minutes a mile isn't a run: the watch missed the distance or started by itself. A file you picked always counts */
+  const isRun = (r, src) => src === 'file' || !(n0(r.sec) > 0) || r.sec <= 1800 * (n0(r.mi) || 0);
   function merged(k){
     const x = load().days[k] || {}, o = {from:{}, runs:[]};
     for (const s of ORDER) { const v = x[s]; if (!v || typeof v !== 'object') continue;
       for (const f of ['sl', 'hrv', 'rhr', 'st', 'sc', 'hr']) if (o[f] == null && v[f] != null) { o[f] = v[f]; o.from[f] = s; }
-      for (const r of Array.isArray(v.runs) ? v.runs : []) if (r && r.id && !o.runs.some(q => Math.abs(Date.parse(q.s) - Date.parse(r.s)) < 6e5)) o.runs.push(Object.assign({src:s, day:k}, r)); }
+      for (const r of Array.isArray(v.runs) ? v.runs : []) if (r && r.id && isRun(r, s) && !o.runs.some(q => Math.abs(Date.parse(q.s) - Date.parse(r.s)) < 6e5)) o.runs.push(Object.assign({src:s, day:k}, r)); }
     if (o.sl && !(n0(o.sl.m) > 0)) delete o.sl; for (const f of ['hrv', 'rhr', 'st', 'sc']) { const v = n0(o[f]); if (v == null) delete o[f]; else o[f] = v; }
     if (o.hr && !(Array.isArray(o.hr) && o.hr.length > 1)) delete o.hr; return o;
   }

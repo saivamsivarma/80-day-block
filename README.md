@@ -8,7 +8,7 @@ Gym and run tracker for a 2027 race season with a "Dorito" (V-taper) lifting blo
 - Progress: a six-number summary, then one line per section that opens when you tap it: readiness for the next key race (long runs and easy pace against the plan, finish estimate), weekly running distance, a muscle map with sets per muscle against your plan, lift records with trends and recent sessions, two weeks of protein, and miles on each pair of shoes
 - Setup: edit the program (follow the race plan or set your own runs), move, skip or add races and set goal times, units, rest timer and alerts, appearance, cloud sync and backup
 
-Open it on your phone at https://saivamsivarma.github.io/80-day-block/ and use Add to Home Screen. It works offline after the first visit.
+Open it on your phone at https://80-day-block.vercel.app and use Add to Home Screen. It works offline after the first visit.
 
 Blocks reminds you to save a backup when the last one is more than two weeks old. Data stays in your browser unless you turn on Cloud sync (Setup → Cloud sync), which stores it in your own free Supabase project. With sync on, Setup → Rest timer can also reach you while the phone is locked: when a rest ends, and for every jog/walk change, interval recovery, halfway point and planned finish on a run, and every checkpoint and gel in a race. Alerts are encrypted on your phone and sent by that same project, using a script you copy from Setup and run once (run it again when Setup says it has been updated).
 

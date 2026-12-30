@@ -67,6 +67,12 @@ test('home: a GPX or TCX file becomes the latest run, with its route', H(), asyn
   await t.reload(); t.assert.ok(await t.page.$('.hroute')); await t.page.setInputFiles('#hFile', {name:'x.gpx', mimeType:'text/xml', buffer:Buffer.from('<gpx><nope>')}); await t.wait(300); t.assert.match(await t.text('#toast'), /Couldn't find a run/); await t.tap('[data-h=dropfile]'); t.assert.match(await t.text('.hc-run'), /Sample/);
   const g = await t.js(() => Health.parseTrack('<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="37" lon="-122"><ele>5</ele><time>2026-12-29T15:00:00Z</time></trkpt><trkpt lat="37.01" lon="-122"><ele>15</ele><time>2026-12-29T15:06:00Z</time></trkpt></trkseg></trk></gpx>')); t.assert.deepStrictEqual([g.mi, g.sec, g.el, g.hr], [.69, 360, 10, undefined]);
 });
+test('home: a run with almost no distance is skipped, a slow one is kept', H(), async t => {
+  const run = (id, s, sec, mi) => ({id, s, sec, mi, hr:120, gps:false}), d28 = {src:'google', d:'2026-12-28', data:{runs:[run('1', '2026-12-28T07:00', 1624, 1.19), run('2', '2026-12-28T18:00', 1620, .38)]}}, d29 = {src:'google', d:'2026-12-29', data:{runs:[run('3', '2026-12-29T07:00', 1106, .22), run('4', '2026-12-29T19:00', 900, 0)]}};
+  await live(t, nights(GOOD).filter(x => x.d !== '2026-12-28' && x.d !== '2026-12-29').concat(d28, d29)); t.assert.match(await t.text('.hc-run'), /Mon, Dec 28, from Fitbit.*1\.19 mi.*27:04/s);
+  t.assert.deepStrictEqual(await t.js(() => [Health.allRuns().map(r => r.id).join(), Health.runOn('2026-12-29'), Health.runOn('2026-12-28').id]), ['1', null, '1']);
+  await t.page.setInputFiles('#hFile', {name:'walk.tcx', mimeType:'text/xml', buffer:Buffer.from(tcx())}); await t.wait(300); t.assert.match(await t.text('.hc-run'), /from a file/);
+});
 test('home: a Fitbit GPS run fetches its route', H(), async t => { const w = await live(t, nights(GOOD).concat({src:'google', d:DAY, data:Object.assign({}, GOOD, {runs:[{id:'88', s:DAY + 'T07:00', sec:1180, mi:3.7, gps:true}]})}), {tcx:tcx()}); await t.wait(400); t.assert.ok(w.calls.some(c => c[0] === 'route' && c[1].id === '88')); t.assert.ok(await t.page.$('.hroute')); });
 test('wearables: each set-up step in turn, then Google', {now:NOW}, async t => {
   await t.js(() => Wearables.open()); const on = () => t.js(() => [...document.querySelectorAll('.wsteps li')].map(l => l.classList.contains('ok') ? 'ok' : l.classList.contains('on') ? 'on' : '-').join(' ')); t.assert.strictEqual(await on(), 'on - - - -', 'cloud sync first'); const w = {}; await cloud(t, w);

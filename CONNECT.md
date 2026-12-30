@@ -90,6 +90,7 @@ Export a run as GPX or TCX from Garmin Connect or the COROS app, then tap **Impo
 | `access_denied` from Google | Add your email under Audience → Test users |
 | Fitbit asks you to sign in every week | Publish the app, Fitbit step 7 |
 | "not allowed" next to a data type | Disconnect, connect again and tick every box |
+| A run from your watch is missing | Blocks skips anything slower than 30 minutes a mile, because the distance is usually wrong. Log it in Today, or import its file |
 | Connected, but no sleep today | Open the Google Health app so your Fitbit syncs, then tap Sync now |
 
 To remove everything: Setup → Wearables → Disconnect. That deletes the sign-in and its stored days, and for Fitbit tells Google to end the access.
