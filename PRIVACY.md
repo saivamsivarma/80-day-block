@@ -1,6 +1,6 @@
 # Blocks privacy policy
 
-Last updated: December 30, 2026
+Last updated: January 1, 2027
 
 Blocks is a personal training and health dashboard. It has no company, no ads, no analytics and no shared server behind it. Each person who uses it connects their own accounts and stores their data in their own Supabase project.
 
@@ -12,7 +12,7 @@ If you choose to connect a wearable, Blocks reads, and never changes, the follow
 - **WHOOP or Oura:** sleep, recovery or readiness, heart rate data, steps where available, and runs
 - **Apple Health:** only what you set your iPhone to send
 
-It also keeps what you type in yourself: workouts, runs, bodyweight, daily goals and supplements.
+It also keeps what you type in yourself: workouts, runs, bodyweight, calories and protein, daily goals and supplements.
 
 ## What it's used for
 

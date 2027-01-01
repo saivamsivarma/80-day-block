@@ -100,6 +100,18 @@
 .hadd button:active{background:var(--accent-soft)}
 .hadd button:first-child{color:var(--muted);min-width:34px}
 .hadd button:disabled{opacity:.4}
+.hadd button.food{padding:0 14px;color:var(--accent);min-width:0}
+
+/* recomp */
+.hc-rc .hstats{margin-top:18px}
+.hc-rc .hbig+.hsub{margin-top:6px}
+.rcgo{display:grid;gap:8px;margin-top:14px}
+.rcs{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;align-items:center;gap:10px;font-size:14px}
+.rcs>div{display:flex;gap:3px}
+.rcs i{flex:1;height:12px;border-radius:3px;background:var(--surface-2)}
+.rcs i.c{box-shadow:inset 0 0 0 2px var(--accent)}
+.rcs i.d{background:var(--accent)}
+.rcs b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .hstreak{font-size:14px;color:var(--muted);margin-bottom:8px}
 .hstreak b{font-family:var(--font-display);font-size:29px;font-weight:700;letter-spacing:-.03em;color:var(--fg);line-height:1}
 .hsups li+li{border-top:1px solid var(--line)}
@@ -237,7 +249,7 @@
 
 @media (max-width:350px){.hhero{padding-inline:15px}.hscore,.hgauge{width:104px}.hadd button{min-width:36px;padding:0 6px}.hgoal{gap:9px}.hr,.hring{width:40px;height:40px}.hr>svg:last-child:not(.hring){inset:10px;width:20px;height:20px}.hstat b{font-size:25px}.hkv b{font-size:17px}.tab{font-size:11px}}
 @media (min-width:560px){.at-home .app{max-width:760px}.hhero{padding:18px 26px 24px}.hscore,.hgauge{width:170px}.hscore b{font-size:16px}.hstats{grid-template-columns:repeat(4,minmax(0,1fr))}.hkv{grid-template-columns:repeat(6,minmax(0,1fr))}.hc{padding:18px 20px 20px}}
-@media (min-width:760px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.hc-rec,.hc-fit,.hc-run,.hc-plan{grid-column:1/-1}.hc-shoe{grid-column:1/-1}.hfit{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}.hplan{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px}.hside h3{margin-top:20px}.hhello h1{font-size:40px}.hwhy{font-size:16px}}
+@media (min-width:760px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.hc-rec,.hc-rc,.hc-fit,.hc-run,.hc-plan{grid-column:1/-1}.hc-shoe{grid-column:1/-1}.hfit{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}.hplan{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px}.hside h3{margin-top:20px}.hhello h1{font-size:40px}.hwhy{font-size:16px}}
 /* desktop: tabs become a rail on the left, and Home uses the whole width */
 @media (min-width:1000px){
   body{padding-left:92px}
@@ -261,4 +273,4 @@
 }
 @media (hover:hover){.hcal button:not(:disabled):hover,.hadd button:not(:disabled):hover{filter:brightness(.97)}.hsess:hover{background:rgba(255,255,255,.18)}}
 /* phones: what you tap every day comes first */
-@media (max-width:759px){.hc-goal{order:1}.hc-sup{order:2}.hc-rec{order:3}.hc-plan{order:4}.hc-run{order:5}.hc-fit{order:6}.hc-shoe{order:7}}
+@media (max-width:759px){.hc-goal{order:1}.hc-rc{order:2}.hc-sup{order:3}.hc-rec{order:4}.hc-plan{order:5}.hc-run{order:6}.hc-fit{order:7}.hc-shoe{order:8}}

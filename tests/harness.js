@@ -20,7 +20,7 @@ function sample(){
   put('2026-12-19', {lifts:push(10), dur:55, gymIn:'09:10', gOut:'10:05', bw:71.1, pr:148, so:2});
   put('2026-12-20', {lifts:legs(20), dur:64, gymIn:'10:00', gOut:'11:04', bw:71.0, pr:155, so:2});
   put('2026-12-21', {lifts:pull(10), dur:58, gymIn:'17:40', gOut:'18:38', bw:70.9, pr:90, so:3});
-  return {version:7, settings:{u:1, start:'2026-12-19', units:{lift:'lb', dist:'mi', body:'kg'}, goal:70, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:20, protein:150, ramp:'', race:'', k5:'', preset:4, season:'half'}, days};
+  return {version:7, settings:{u:1, start:'2026-12-19', units:{lift:'lb', dist:'mi', body:'kg'}, goal:70, deload:6, ov:{}, rest:120, autoRest:true, notify:false, exset:{}, program:null, pv:21, protein:150, ramp:'', race:'', k5:'', preset:4, season:'half'}, days};
 }
 
 const list = [];
